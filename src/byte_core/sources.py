@@ -119,6 +119,13 @@ class SourceStore:
         CREATE TABLE IF NOT EXISTS faults (
             fault_id TEXT PRIMARY KEY, occurred_at TEXT NOT NULL, operation TEXT NOT NULL,
             error_type TEXT NOT NULL, source_keys_json TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS source_operations (
+            operation_id TEXT PRIMARY KEY, request_digest TEXT NOT NULL,
+            operation_digest TEXT NOT NULL, receipt_json TEXT NOT NULL);
+        CREATE TRIGGER IF NOT EXISTS source_operation_no_update BEFORE UPDATE ON source_operations
+            BEGIN SELECT RAISE(ABORT,'immutable source operation'); END;
+        CREATE TRIGGER IF NOT EXISTS source_operation_no_delete BEFORE DELETE ON source_operations
+            BEGIN SELECT RAISE(ABORT,'immutable source operation'); END;
         CREATE TRIGGER IF NOT EXISTS immutable_version_update BEFORE UPDATE ON versions
             BEGIN SELECT RAISE(ABORT,'immutable version'); END;
         CREATE TRIGGER IF NOT EXISTS immutable_version_delete BEFORE DELETE ON versions
@@ -133,6 +140,60 @@ class SourceStore:
 
     def __exit__(self, *args: Any) -> None:
         self.close()
+
+    @staticmethod
+    def new_request_digest(item: dict[str, Any]) -> str:
+        """Complete create-only request digest, including fixed ingestion time."""
+        required(isinstance(item, dict) and set(item) == {"source_key", "document", "read_scopes", "trusted_source", "ingested_at"}, "new source request fields mismatch")
+        value = validated(item)
+        doc = deepcopy(value["document"])
+        for key in ("published_at", "effective_from"):
+            if doc[key] is not None:
+                doc[key] = instant(doc[key]).astimezone(timezone.utc).isoformat()
+        canonical = {"source_key": list(value["key"]), "document": doc,
+                     "read_scopes": value["read_scopes"], "trusted_source": value["trusted_source"],
+                     "ingested_at": instant(value["ingested_at"]).astimezone(timezone.utc).isoformat()}
+        return hashlib.sha256(encoded(canonical).encode()).hexdigest()
+
+    def publish_new_once(self, item: dict[str, Any], operation_id: str, operation_digest: str) -> dict[str, Any]:
+        """Atomic create-only source + durable operation receipt; no ACL grant.
+
+        Replays return the original receipt without reactivating its version.
+        This is a trusted administrative API; callers enforce current authority.
+        """
+        request_digest = self.new_request_digest(item)
+        value = validated(item)
+        required(all(isinstance(x, str) and bool(x.strip()) for x in (operation_id, operation_digest)), "operation identity and digest required")
+        db = self.connection
+        if db.in_transaction:
+            raise RuntimeError("create-only publication requires idle connection")
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            old = db.execute("SELECT * FROM source_operations WHERE operation_id=?", (operation_id,)).fetchone()
+            if old:
+                result = ({**json.loads(old["receipt_json"]), "replayed": True}
+                          if old["request_digest"] == request_digest and old["operation_digest"] == operation_digest
+                          else {"status": "conflict"})
+                db.execute("COMMIT")
+                return result
+            if db.execute("SELECT 1 FROM sources WHERE namespace=? AND upstream_source_id=?", value["key"]).fetchone():
+                db.execute("ROLLBACK")
+                return {"status": "conflict"}
+            sid, vid, rid = uuid4().hex, uuid4().hex, uuid4().hex
+            db.execute("INSERT INTO releases VALUES (?,?)", (rid, datetime.now(timezone.utc).isoformat()))
+            db.execute("INSERT INTO sources VALUES (?,?,?,?,?)", (sid, *value["key"], vid, value["event_epoch"]))
+            db.execute("INSERT INTO versions VALUES (?,?,?,?,?,?,?,?,?)", (vid, sid, rid, value["state_hash"], encoded(value["document"]), encoded(value["read_scopes"]), encoded(value["trusted_source"]), value["ingested_at"], value["event_epoch"]))
+            db.execute("INSERT INTO release_entries VALUES (?,?,?)", (rid, sid, vid))
+            result = {"status": "published", "operation_id": operation_id, "operation_digest": operation_digest,
+                      "request_digest": request_digest, "source_key": deepcopy(item["source_key"]),
+                      "version_id": vid, "release_id": rid, "replayed": False}
+            db.execute("INSERT INTO source_operations VALUES (?,?,?,?)", (operation_id, request_digest, operation_digest, encoded(result)))
+            db.execute("COMMIT")
+            return result
+        except Exception as error:
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+            return {"status": "failed", "error_type": type(error).__name__}
 
     def publish_batch(self, items: list[dict[str, Any]], *, before_activate: Callable[[], None] | None = None) -> dict[str, Any]:
         """Publish explicit sources atomically; operational retries don't version state.

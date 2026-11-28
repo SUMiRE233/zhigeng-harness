@@ -1,0 +1,26 @@
+{
+  "scope": "synthetic_publication_component_test",
+  "operation_count": 7,
+  "normal": {
+    "status": "publication_linked"
+  },
+  "collision": {
+    "status": "conflict"
+  },
+  "after_link_failure": {
+    "status": "incomplete",
+    "outcome": "publication_unconfirmed"
+  },
+  "recovered": {
+    "status": "publication_linked"
+  },
+  "versions_before_recovery": 3,
+  "versions_after_recovery": 3,
+  "link_count": 2,
+  "pending_state": "pending",
+  "fixtures_unchanged": true,
+  "not_run": [
+    "real_business_approval",
+    "C02_C03_end_to_end_resume"
+  ]
+}
