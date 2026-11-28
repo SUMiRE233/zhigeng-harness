@@ -1,0 +1,80 @@
+{
+  "version": "0.3-review",
+  "kind": "static_definition_validation",
+  "passed": true,
+  "counts": {
+    "sources": 14,
+    "business_sequences": 10,
+    "natural_variants": 4,
+    "core_groups": 5,
+    "enhancement_groups": 3,
+    "confirmation_branches": 3,
+    "watch_branches": 6,
+    "core_history_authorization_branches": 1,
+    "source_identity_branches": 1,
+    "planned_sequence_runs_per_business_group": 42,
+    "checked_local_links": 20
+  },
+  "checks": [
+    "unique IDs and paragraph anchors",
+    "source hashes",
+    "snapshot publication/ingestion ordering",
+    "case evidence within snapshot and role",
+    "variant removal and criteria isolation",
+    "six exact watch boundary calculations",
+    "multi-turn sequence lengths",
+    "authority comparison fixture with identical full content hashes",
+    "core history authorization and source identity branch definitions",
+    "core permission gate references",
+    "approval pending and no runtime claims",
+    "local Markdown links"
+  ],
+  "watch_boundary_calculations": [
+    {
+      "id": "inside",
+      "finite_expiry_before_manual_watch": "2026-11-28T10:00:01+08:00",
+      "manual_watch_active": false,
+      "eligible_by_time": true,
+      "expected": true
+    },
+    {
+      "id": "equal",
+      "finite_expiry_before_manual_watch": "2026-11-28T10:00:00+08:00",
+      "manual_watch_active": false,
+      "eligible_by_time": false,
+      "expected": false
+    },
+    {
+      "id": "outside",
+      "finite_expiry_before_manual_watch": "2026-11-28T09:59:59+08:00",
+      "manual_watch_active": false,
+      "eligible_by_time": false,
+      "expected": false
+    },
+    {
+      "id": "future_plan",
+      "finite_expiry_before_manual_watch": "2026-12-01T00:00:00+08:00",
+      "manual_watch_active": false,
+      "eligible_by_time": true,
+      "expected": true
+    },
+    {
+      "id": "manual",
+      "finite_expiry_before_manual_watch": "2026-11-27T10:00:00+08:00",
+      "manual_watch_active": true,
+      "eligible_by_time": true,
+      "expected": true
+    },
+    {
+      "id": "cancel_plan",
+      "finite_expiry_before_manual_watch": "2026-11-27T10:00:00+08:00",
+      "manual_watch_active": false,
+      "eligible_by_time": false,
+      "expected": false
+    }
+  ],
+  "errors": [],
+  "limits": "未运行模型、应用、自动建关系、同步监听、权限服务或 UI；时间计算只验证用例预期，不证明待实现系统通过。",
+  "runtime_results": null,
+  "approved_by_sumire": false
+}

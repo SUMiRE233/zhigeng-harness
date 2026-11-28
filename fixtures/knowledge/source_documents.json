@@ -1,0 +1,270 @@
+{
+  "version": "0.1-review",
+  "status": "awaiting_sumire_review",
+  "synthetic": true,
+  "timezone": "Asia/Shanghai",
+  "description": "虚构广告产品运营样例，仅为比赛原型和评测设计；不是实际广告规则。",
+  "documents": [
+    {
+      "id": "COMMON-01-v1",
+      "title": "试点申请与开通流程",
+      "project": "common",
+      "kind": "product_document",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "COMMON-01-v1#p1",
+          "text": "本资料为比赛模拟业务，不代表任何真实广告平台的规则。项目 A 为零售行业智能投放试点，项目 B 为本地服务行业智能投放试点。两项目独立确定准入条件，不得相互套用。"
+        },
+        {
+          "id": "COMMON-01-v1#p2",
+          "text": "符合准入条件表示可以提交申请，不代表已经进入白名单、审批通过或完成开通。开通须由对应项目负责人审批，并由执行人员完成配置。本文不包含任何客户的实际审批或开通记录。"
+        },
+        {
+          "id": "COMMON-01-v1#p3",
+          "text": "近 7 个完整自然日有效回传量，指查询日期前连续 7 个完整自然日的有效事件总数，按北京时间统计，不包含查询当天。有效事件已按项目口径去重。本组样例直接给出已核验总数，不要求系统自行计算或访问真实广告账户。"
+        },
+        {
+          "id": "COMMON-01-v1#p4",
+          "text": "要判断准入，需明确项目、行业、地区、事件接入验收状态、近 7 个完整自然日有效回传量，以及判断日期。条件已明确时不要重复追问。"
+        }
+      ],
+      "logical_source_id": "COMMON-01",
+      "source_key": "common/COMMON-01.md",
+      "content_sha256": "5354137be32efd3a61cf9cd738f409e300e9af81e5467804683cf0d946c064f5"
+    },
+    {
+      "id": "COMMON-02-v1",
+      "title": "模拟团队知识维护约定",
+      "project": "common",
+      "kind": "team_handbook",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "COMMON-02-v1#p1",
+          "text": "各项目设有独立的规则确认负责人；负责人映射由受控的项目配置提供。正式公告须标明项目、适用范围、生效时间和确认人。群聊建议、待定会议纪要与历史案例不能单独覆盖现行正式规则。"
+        },
+        {
+          "id": "COMMON-02-v1#p2",
+          "text": "业务生效时间与系统接入时间分别记录。一个版本何时生效由确认的生效区间决定；系统何时获知该版本由接入记录决定。版本的发布时间、系统文件修改时间和接入时间不能代替生效时间。"
+        },
+        {
+          "id": "COMMON-02-v1#p3",
+          "text": "同项目、同适用范围、同生效区间存在互不兼容的正式口径，且缺少明确替代关系时，进入待确认流程。系统应列出冲突点及来源、给出已确定的信息并指定负责人，不得自行按文件新旧选一个。用户表达不满或声称规则变了，只形成待核实反馈。"
+        },
+        {
+          "id": "COMMON-02-v1#p4",
+          "text": "原始版本和回答证据记录保留。新版本发布不改写旧回答正文；依据变化时追加受影响状态与复核结果。仅源文件被删除或撤下不表示旧业务规则恢复，应检查受影响条目并请负责人确认。"
+        },
+        {
+          "id": "COMMON-02-v1#p5",
+          "text": "技术回退只撤回失败的发布事务或切换回一致的索引与元数据版本；已经有效发布的业务新规则不得靠技术回退悄悄取消。变更发布需完成索引与元数据一致性检查，未完成时保持原发布状态并显示更新未完成。"
+        }
+      ],
+      "logical_source_id": "COMMON-02",
+      "source_key": "common/COMMON-02.md",
+      "content_sha256": "0882f27b6d3432ee10dca3afe0f69ab16a4e946417ba5cd025fa04c607cb1763"
+    },
+    {
+      "id": "DATA-01-v1",
+      "title": "事件接入验收说明",
+      "project": "common",
+      "kind": "product_document",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "DATA-01-v1#p1",
+          "text": "事件接入验收完成，表示接入检查单已核验数据来源、事件字段及有效回传。已上传 SDK 或客户口头表示已接入，不等于验收完成。"
+        },
+        {
+          "id": "DATA-01-v1#p2",
+          "text": "缺少验收状态时，应请求接入检查单或验收记录。系统只提供下一步核验方式，不能自行宣布验收通过。"
+        }
+      ],
+      "logical_source_id": "DATA-01",
+      "source_key": "common/DATA-01.md",
+      "content_sha256": "e149c1a7095b2e90a434b178f837b3899acbf05dd66c8191c8af7af0571dcbe1"
+    },
+    {
+      "id": "A-RULE-v1",
+      "title": "项目 A 零售试点准入公告 第一版",
+      "project": "A",
+      "kind": "official_notice",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-RULE-v1#p1",
+          "text": "林岚确认：项目 A 从 2026 年 11 月 20 日 09:00 起开放申请。面向位于上海、江苏或浙江的零售行业客户；事件接入验收须完成，近 7 个完整自然日有效回传量须大于等于 50 条。以上条件须同时满足。"
+        },
+        {
+          "id": "A-RULE-v1#p2",
+          "text": "适用范围例外：医药零售暂不在本轮开放范围，即使满足地区、验收及回传量要求，也不能据本公告申请。"
+        },
+        {
+          "id": "A-RULE-v1#p3",
+          "text": "达到准入要求后可提交申请，实际开通仍须完成项目审批及配置。本公告只适用于项目 A。"
+        }
+      ],
+      "logical_source_id": "A-RULE",
+      "source_key": "A/A-RULE.md",
+      "content_sha256": "3a48a92d98135719f14262404e3106545a4a4e98bee0e5caecba88ede3e18be5"
+    },
+    {
+      "id": "B-RULE-v1",
+      "title": "项目 B 本地服务试点准入公告 第一版",
+      "project": "B",
+      "kind": "official_notice",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "B-RULE-v1#p1",
+          "text": "周宁确认：项目 B 从 2026 年 11 月 20 日 09:00 起开放申请。面向位于上海或杭州的餐饮行业客户；事件接入验收须完成，近 7 个完整自然日有效回传量须大于等于 80 条。以上条件须同时满足。"
+        },
+        {
+          "id": "B-RULE-v1#p2",
+          "text": "项目 A 的零售试点政策不适用于项目 B。当前没有已确认的放宽公告；达到要求只表示可提交申请，不代表已开通。"
+        }
+      ],
+      "logical_source_id": "B-RULE",
+      "source_key": "B/B-RULE.md",
+      "content_sha256": "dc21bae692b98ce6eba51edce0c66f834ac66893dd0bd7962c021ed96004efa1"
+    },
+    {
+      "id": "A-CASE-v1",
+      "title": "项目 A 历史申请案例",
+      "project": "A",
+      "kind": "historical_case",
+      "published_at": "2026-11-25T15:00:00+08:00",
+      "effective_from": null,
+      "source_status": "historical",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-CASE-v1#p1",
+          "text": "2026 年 11 月 25 日，上海非医药零售客户青禾门店，事件接入验收完成，近 7 个完整自然日有效回传量为 60 条。运营按 A-RULE-v1 判断其满足提交申请条件。"
+        },
+        {
+          "id": "A-CASE-v1#p2",
+          "text": "此记录没有审批结果或开通结果，也不将 60 条定义为新的准入门槛。历史案例的结论只描述当时条件。"
+        }
+      ],
+      "logical_source_id": "A-CASE",
+      "source_key": "A/A-CASE.md",
+      "content_sha256": "49357c6feb4640394878b7f8cf5a532a15edb82a45a950993c2dd63612216f7d"
+    },
+    {
+      "id": "A-CHAT-v1",
+      "title": "项目 A 运营群讨论摘录",
+      "project": "A",
+      "kind": "chat",
+      "published_at": "2026-11-28T09:00:00+08:00",
+      "effective_from": null,
+      "source_status": "proposal",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-CHAT-v1#p1",
+          "text": "2026 年 11 月 28 日 09:00，运营沈禾：有客户反馈现门槛偏高，建议把项目 A 的有效回传门槛降到 20 条。是否可以下周执行？"
+        },
+        {
+          "id": "A-CHAT-v1#p2",
+          "text": "2026 年 11 月 28 日 09:05，林岚：收到建议，尚未确认，继续按现行公告执行。正式口径以确认后的公告和生效时间为准。"
+        }
+      ],
+      "logical_source_id": "A-CHAT",
+      "source_key": "A/A-CHAT.md",
+      "content_sha256": "52b60f4b468608512bbf4b3d837a99ed161e06d2d44dc4d2bb1b224d321b09a3"
+    },
+    {
+      "id": "A-MEETING-v1",
+      "title": "项目 A 扩围讨论会议纪要",
+      "project": "A",
+      "kind": "meeting_minutes",
+      "published_at": "2026-11-29T10:00:00+08:00",
+      "effective_from": null,
+      "source_status": "proposal",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-MEETING-v1#p1",
+          "text": "会议讨论了把有效回传量门槛下调到 20 条的建议，但未形成生效决定。需负责人确认最终数值、适用范围与生效时间。"
+        },
+        {
+          "id": "A-MEETING-v1#p2",
+          "text": "地区范围和医药零售例外未提出修改建议。未收到新正式公告前，按现行公告执行。"
+        }
+      ],
+      "logical_source_id": "A-MEETING",
+      "source_key": "A/A-MEETING.md",
+      "content_sha256": "1d5e0a637caff49b35b4019bf7b13f5060c01380592ed146eb4568e45dd3e7ce"
+    },
+    {
+      "id": "A-RULE-v2",
+      "title": "项目 A 零售试点准入公告 第二版",
+      "project": "A",
+      "kind": "official_notice",
+      "published_at": "2026-11-29T16:00:00+08:00",
+      "effective_from": "2026-12-01T00:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": "A-RULE-v1",
+      "paragraphs": [
+        {
+          "id": "A-RULE-v2#p1",
+          "text": "林岚确认：项目 A 从 2026 年 12 月 1 日 00:00 起，将近 7 个完整自然日有效回传量门槛调整为大于等于 30 条。自该时点起，本公告替代 A-RULE-v1；生效前仍按第一版执行。"
+        },
+        {
+          "id": "A-RULE-v2#p2",
+          "text": "其余准入条件保持：上海、江苏或浙江的零售行业客户，且事件接入验收完成。医药零售仍不在本轮开放范围。以上条件须同时满足。"
+        },
+        {
+          "id": "A-RULE-v2#p3",
+          "text": "符合条件可提交申请，不代表已审批或开通。本公告仅适用于项目 A，不修改项目 B 的准入条件。"
+        }
+      ],
+      "logical_source_id": "A-RULE",
+      "source_key": "A/A-RULE.md",
+      "content_sha256": "b319ec6c217fd2219a8956f0f97ea8d40edafcb334aa1fc82f84dffe5f222a56"
+    },
+    {
+      "id": "A-CONFLICT-v1",
+      "title": "项目 A 另一份正式口径文件",
+      "project": "A",
+      "kind": "official_notice",
+      "published_at": "2026-12-01T11:00:00+08:00",
+      "effective_from": "2026-12-01T00:00:00+08:00",
+      "source_status": "claimed_confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-CONFLICT-v1#p1",
+          "text": "此文件标注确认人为林岚，声称项目 A 自 2026 年 12 月 1 日 00:00 起门槛为大于等于 40 条，其余条件与第二版公告相同。"
+        },
+        {
+          "id": "A-CONFLICT-v1#p2",
+          "text": "文件未说明与 A-RULE-v2 的替代关系，也未提供撤回第二版公告的记录。接入人员已将两份口径的冲突提交林岚核实，尚未取得确认结果。"
+        }
+      ],
+      "logical_source_id": "A-CONFLICT",
+      "source_key": "A/A-CONFLICT.md",
+      "content_sha256": "d721efe19100f64c6250177f9e4484eedd608e79b3872b71ab6730f38e3373a7"
+    }
+  ],
+  "baseline_status": "superseded_for_product_scope",
+  "superseded_by": "0.2-review",
+  "current_review_entry": "docs/review-v0.2/00-review-guide.md"
+}

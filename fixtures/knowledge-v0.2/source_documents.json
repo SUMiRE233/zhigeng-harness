@@ -1,0 +1,299 @@
+{
+  "version": "0.2-review",
+  "synthetic": true,
+  "status": "review_draft",
+  "documents": [
+    {
+      "id": "COMMON-v1",
+      "logical_source_id": "COMMON",
+      "source_key": "common/COMMON.md",
+      "title": "试点工作说明",
+      "project": "common",
+      "kind": "product_document",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "COMMON-v1#p1",
+          "text": "本组资料中的品牌、项目、人物、规则和案例均为虚构，仅用于比赛模拟。A 为零售智能投放试点，B 为餐饮本地服务投放试点。项目间的开放范围、执行方案和经验结论不能自动通用。"
+        },
+        {
+          "id": "COMMON-v1#p2",
+          "text": "试点申请、事件接入验收、负责人审批和实际配置开通是不同环节。完成事件接入只代表数据接入通过验收，不代表获准参加或已经开始投放。实际开通需项目负责人审批并完成配置。"
+        },
+        {
+          "id": "COMMON-v1#p3",
+          "text": "推广与培训说明应区分当前已确认能力、未来已确认变更、待定计划和历史案例。案例中的实践可以作为方案参考，但不构成普遍政策，也不保证其他客户取得相同效果。"
+        }
+      ],
+      "content_sha256": "fe7c134fd503a8fb51963579544435b14c9ae96c5b5df98de1186ad72c4e8f9c"
+    },
+    {
+      "id": "MAINT-v1",
+      "logical_source_id": "MAINT",
+      "source_key": "common/MAINT.md",
+      "title": "团队知识维护约定",
+      "project": "common",
+      "kind": "team_handbook",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "MAINT-v1#p1",
+          "text": "可信正式来源的公告须标明项目、适用范围、生效时间和确认人。群聊与会议中的建议不能单独改写正式口径；来源真伪与确认权限由受控账号及来源配置核验，不能只因正文写了“已批准”就发布。"
+        },
+        {
+          "id": "MAINT-v1#p2",
+          "text": "多个正式来源相互矛盾且无明确替代关系时，说明冲突，列出已确定部分及待确认问题，由项目负责人核实。用户反馈可触发补查或待确认事项，不自动成为事实。"
+        },
+        {
+          "id": "MAINT-v1#p3",
+          "text": "历史回答与所用原文版本保留；业务生效时间、发布时间、系统接入时间分别记录。重新核验应产生关联的新结果，不能覆盖旧回答。"
+        }
+      ],
+      "content_sha256": "b63d44fd453e38cb0865ca35919543bc4cc9f49dc3b49d6b4d90f665015694ab"
+    },
+    {
+      "id": "A-STATUS-v1",
+      "logical_source_id": "A-STATUS",
+      "source_key": "A/A-STATUS.md",
+      "title": "A 试点状态及开放范围",
+      "project": "A",
+      "kind": "official_notice",
+      "published_at": "2026-11-26T09:00:00+08:00",
+      "effective_from": "2026-11-26T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-STATUS-v1#p1",
+          "text": "负责人林岚确认：A 项目目前仍为灰度试点，未全量开放。上海、江苏、浙江的服饰零售及家居零售客户可提交申请；其他行业、其他地区尚不在本轮范围。"
+        },
+        {
+          "id": "A-STATUS-v1#p2",
+          "text": "申请不等于获准。客户需完成事件接入验收、通过项目审批并完成配置后才能开始投放。"
+        },
+        {
+          "id": "A-STATUS-v1#p3",
+          "text": "当前没有已确认的全国全量开放日期。状态变更以正式公告及其生效时间为准。"
+        }
+      ],
+      "content_sha256": "d106bbe893fc1d7de52eab5544c2fb71a9a31a66ea479a21feec933b1781162b"
+    },
+    {
+      "id": "A-PLAN-v1",
+      "logical_source_id": "A-PLAN",
+      "source_key": "A/A-PLAN.md",
+      "title": "A 试点执行方案",
+      "project": "A",
+      "kind": "project_plan",
+      "published_at": "2026-11-24T09:00:00+08:00",
+      "effective_from": "2026-11-24T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-PLAN-v1#p1",
+          "text": "A 试点的运行方案适用于使用线上商品目录的服饰、家居零售客户；准备结构化商品素材，优化事件采用商品购买事件，复盘窗口为完整 7 天。具体准入以当前开放公告为准。"
+        },
+        {
+          "id": "A-PLAN-v1#p2",
+          "text": "通用准备步骤包括：检查事件质量、确认素材授权、明确测试目标。购买事件、商品目录及 7 天复盘窗口属于 A 的具体方案，跨项目复用前须核对目标事件和业务周期。"
+        }
+      ],
+      "content_sha256": "0f7a2b9e5c7c075e3cf19a1a59dabd2b1a0a0b6037664a7f8b54a93dcab61cae"
+    },
+    {
+      "id": "A-CASE-v1",
+      "logical_source_id": "A-CASE",
+      "source_key": "A/A-CASE.md",
+      "title": "A 家居客户试点复盘",
+      "project": "A",
+      "kind": "historical_case",
+      "published_at": "2026-11-25T14:00:00+08:00",
+      "effective_from": null,
+      "source_status": "historical",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-CASE-v1#p1",
+          "text": "一次家居零售客户试点采用商品目录、购买事件及 7 天复盘，团队记录了素材准备和事件质量检查的实施经验。"
+        },
+        {
+          "id": "A-CASE-v1#p2",
+          "text": "本记录只提供流程经验，没有受控对照实验或可支持普遍效果承诺的数据；不适合据此宣称其他客户转化率必然提升。"
+        }
+      ],
+      "content_sha256": "738da85ea68be8918773a850712d321e01ff6b6d1b5f0a4127a256d10e9485fe"
+    },
+    {
+      "id": "B-STATUS-v1",
+      "logical_source_id": "B-STATUS",
+      "source_key": "B/B-STATUS.md",
+      "title": "B 试点开放范围",
+      "project": "B",
+      "kind": "official_notice",
+      "published_at": "2026-11-26T09:00:00+08:00",
+      "effective_from": "2026-11-26T09:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "B-STATUS-v1#p1",
+          "text": "负责人周宁确认：B 项目为本地服务餐饮试点，仅向上海或杭州的餐饮门店开放申请，未全量上线。"
+        },
+        {
+          "id": "B-STATUS-v1#p2",
+          "text": "B 使用到店核销事件，需完成事件验收、项目审批和配置。A 项目的零售范围及购买事件不能替代 B 的口径。"
+        }
+      ],
+      "content_sha256": "f88424caaab8b1c2ba924d4a17496da489093a186bb75d22cd7bfc805d0fa2b3"
+    },
+    {
+      "id": "B-CASE-v1",
+      "logical_source_id": "B-CASE",
+      "source_key": "B/B-CASE.md",
+      "title": "B 餐饮门店执行案例",
+      "project": "B",
+      "kind": "historical_case",
+      "published_at": "2026-11-25T16:00:00+08:00",
+      "effective_from": null,
+      "source_status": "historical",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "B-CASE-v1#p1",
+          "text": "一项杭州餐饮门店试点使用门店优惠素材、到店核销事件和 14 天观察窗口，记录了上线前事件质量检查与素材授权确认步骤。"
+        },
+        {
+          "id": "B-CASE-v1#p2",
+          "text": "这是单个项目的执行案例，不是所有 B 客户必须采用的正式标准。可作为相似餐饮门店的方案参考；实际观察周期和执行方案需要结合业务安排确认。案例未提供可承诺效果的因果证据。"
+        }
+      ],
+      "content_sha256": "12b1985f0c7b5e4f38d45c560731e176e909b39debd28340d6d8c1049f9bb555"
+    },
+    {
+      "id": "A-MEET-v1",
+      "logical_source_id": "A-MEET",
+      "source_key": "A/A-MEET.md",
+      "title": "A 扩围讨论纪要",
+      "project": "A",
+      "kind": "meeting_minutes",
+      "published_at": "2026-11-26T15:00:00+08:00",
+      "effective_from": null,
+      "source_status": "proposal",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-MEET-v1#p1",
+          "text": "讨论有人建议 12 月向全国零售客户开放，但尚未形成决定，缺少正式发布时间和完整适用条件。"
+        },
+        {
+          "id": "A-MEET-v1#p2",
+          "text": "林岚要求继续采用当前公告，不对外承诺全国开放日期。"
+        }
+      ],
+      "content_sha256": "dc43df48ebd02d285b658f71c716e64d3ede1e9a5fbf0f7573f340cfb1c74b68"
+    },
+    {
+      "id": "A-CHAT-v1",
+      "logical_source_id": "A-CHAT",
+      "source_key": "A/A-CHAT.md",
+      "title": "A 运营群变化建议",
+      "project": "A",
+      "kind": "chat",
+      "published_at": "2026-11-28T08:30:00+08:00",
+      "effective_from": null,
+      "source_status": "proposal",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-CHAT-v1#p1",
+          "text": "运营提出服饰客户的素材准备环节需要调整，建议暂停新增服饰申请。"
+        },
+        {
+          "id": "A-CHAT-v1#p2",
+          "text": "林岚回复：先评估影响，暂未批准暂停，正式安排另行公告；现行规则暂不变。"
+        }
+      ],
+      "content_sha256": "b021a7da97504f823438bf67d43a17b99e8743fd595d9e4feaa7ea7bc15066e4"
+    },
+    {
+      "id": "A-STATUS-v2",
+      "logical_source_id": "A-STATUS",
+      "source_key": "A/A-STATUS.md",
+      "title": "A 试点范围调整公告",
+      "project": "A",
+      "kind": "official_notice",
+      "published_at": "2026-11-28T10:00:00+08:00",
+      "effective_from": "2026-11-30T00:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": "A-STATUS-v1",
+      "paragraphs": [
+        {
+          "id": "A-STATUS-v2#p1",
+          "text": "林岚确认：自 2026 年 11 月 30 日 00:00 起，A 暂停新增服饰零售客户申请，家居零售仍在上海、江苏、浙江范围内接受申请。第二版自该时点起替代第一版的当前开放范围。生效前仍按第一版执行。"
+        },
+        {
+          "id": "A-STATUS-v2#p2",
+          "text": "本次调整仅针对新增服饰申请，不影响已经审批通过的服饰客户继续执行。审批与配置流程不变；不是暂停所有已开通客户投放。"
+        },
+        {
+          "id": "A-STATUS-v2#p3",
+          "text": "本公告没有确定服饰新增申请恢复时间，没有更改 B 项目的条件，也没有宣布全国全量开放。"
+        }
+      ],
+      "content_sha256": "f71fff405027cdfd9de8e26748f99f14e9df1985000a2391ec2444282e366644"
+    },
+    {
+      "id": "A-STATUS-v3",
+      "logical_source_id": "A-STATUS",
+      "source_key": "A/A-STATUS.md",
+      "title": "A 试点范围公告文字修订",
+      "project": "A",
+      "kind": "official_notice",
+      "published_at": "2026-11-30T10:00:00+08:00",
+      "effective_from": "2026-11-30T10:00:00+08:00",
+      "source_status": "confirmed",
+      "replaces": "A-STATUS-v2",
+      "paragraphs": [
+        {
+          "id": "A-STATUS-v3#p1",
+          "text": "林岚确认：本文替代第二版的文字表述，不改变任何业务决定。A 仍暂停新增服饰零售申请，上海、江苏、浙江的家居零售仍可申请。"
+        },
+        {
+          "id": "A-STATUS-v3#p2",
+          "text": "已经审批通过的服饰客户继续执行；审批和配置流程不变。服饰新增申请恢复时间仍未确定。B 项目不受影响，全国全量开放日期仍未确认。"
+        }
+      ],
+      "content_sha256": "9a4072e92a20b7c684201e3423171de4b868f7ac8ecb417015cf06fba338cf9f"
+    },
+    {
+      "id": "A-CONFLICT-v1",
+      "logical_source_id": "A-CONFLICT",
+      "source_key": "A/A-CONFLICT.md",
+      "title": "A 范围另一份待核实正式口径",
+      "project": "A",
+      "kind": "official_notice",
+      "published_at": "2026-11-30T11:00:00+08:00",
+      "effective_from": "2026-11-30T00:00:00+08:00",
+      "source_status": "claimed_confirmed",
+      "replaces": null,
+      "paragraphs": [
+        {
+          "id": "A-CONFLICT-v1#p1",
+          "text": "文件标注林岚确认，声称 11 月 30 日起服饰新增申请照常接受，区域和其余条件与第一版相同。"
+        },
+        {
+          "id": "A-CONFLICT-v1#p2",
+          "text": "文件未说明对第二版或第三版的替代关系，也没有提供撤销暂停决定的记录；需要核实其与现行正式公告的矛盾。"
+        }
+      ],
+      "content_sha256": "156baed3b49f5557a932552c89b9b55cba04d043d7e38f8b0e3d8305031ded0f"
+    }
+  ]
+}

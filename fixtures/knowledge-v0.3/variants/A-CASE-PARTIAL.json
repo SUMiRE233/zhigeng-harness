@@ -1,0 +1,17 @@
+{
+  "id": "A-CASE",
+  "title": "青禾家居试点周报",
+  "project": "A",
+  "kind": "case_record",
+  "published_at": "2026-11-25T09:00:00+08:00",
+  "effective_from": null,
+  "logical_source_id": "A-CASE",
+  "paragraphs": [
+    {
+      "id": "A-CASE#p1",
+      "text": "青禾家居本周调整了商品素材，购买事件由前一周 90 次变为本周 120 次。"
+    }
+  ],
+  "content_sha256": "e713c6452e73aa8c0e68fcb88e70b5a6ea27c7cfb9486932356c709c6dc36ab3",
+  "fixture_variant_id": "A-CASE-PARTIAL"
+}

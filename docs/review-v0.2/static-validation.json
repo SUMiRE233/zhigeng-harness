@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "scope": "设计包静态一致性；非模型评测或产品验收",
+  "source_versions": 12,
+  "question_cards": 12,
+  "event_groups": 8,
+  "event_subchecks": 13,
+  "checked": [
+    "JSON 可解析",
+    "证据锚点存在",
+    "快照可见性与时间顺序",
+    "原文哈希",
+    "角色引用范围",
+    "本地文档链接",
+    "文档与机器定义用例数量",
+    "未伪造审批或运行成绩"
+  ]
+}

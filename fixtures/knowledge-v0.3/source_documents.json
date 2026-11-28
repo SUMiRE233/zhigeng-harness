@@ -1,0 +1,286 @@
+{
+  "version": "0.3-review",
+  "synthetic": true,
+  "documents": [
+    {
+      "id": "COMMON",
+      "title": "试点服务操作手册",
+      "project": "common",
+      "kind": "manual",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "logical_source_id": "COMMON",
+      "paragraphs": [
+        {
+          "id": "COMMON#p1",
+          "text": "开通顺序：提交试点申请；完成事件接入验收；由所属项目负责人审批；执行人员配置账户；开始投放。"
+        },
+        {
+          "id": "COMMON#p2",
+          "text": "事件接入验收包括数据来源、字段和回传检查。审批结果及账户配置进度记录在对应申请单中。"
+        }
+      ],
+      "content_sha256": "ff27571794c3e371a6009d4d27032ab0499044df53537985c08599ad6e055f86"
+    },
+    {
+      "id": "A-INTRO",
+      "title": "零售智能投放试点介绍",
+      "project": "A",
+      "kind": "product_document",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "logical_source_id": "A-INTRO",
+      "paragraphs": [
+        {
+          "id": "A-INTRO#p1",
+          "text": "零售智能投放目前处于灰度阶段。上海、江苏、浙江的服饰和家居零售客户可提交申请。"
+        },
+        {
+          "id": "A-INTRO#p2",
+          "text": "试点按服务操作手册完成接入验收、项目审批及账户配置。"
+        }
+      ],
+      "content_sha256": "b69a32ad7520f39eaed5a424d9ee6b3aa5a8121a2453277569c3bf68e3f5a656"
+    },
+    {
+      "id": "A-MEETING",
+      "title": "零售智能投放周会纪要",
+      "project": "A",
+      "kind": "meeting_minutes",
+      "published_at": "2026-11-25T15:00:00+08:00",
+      "effective_from": null,
+      "logical_source_id": "A-MEETING",
+      "paragraphs": [
+        {
+          "id": "A-MEETING#p1",
+          "text": "议题三：建议 12 月扩大到全国零售。研发需评估容量，运营需补充行业支持方案；下次周会继续讨论。"
+        },
+        {
+          "id": "A-MEETING#p2",
+          "text": "本周继续跟进现有区域的灰度客户。"
+        }
+      ],
+      "content_sha256": "3834d53ce101ec30a7650d7790a0495272649c09b1228fe08c3476b993f670ef"
+    },
+    {
+      "id": "A-PLAN",
+      "title": "零售试点执行方案",
+      "project": "A",
+      "kind": "project_plan",
+      "published_at": "2026-11-23T09:00:00+08:00",
+      "effective_from": "2026-11-23T09:00:00+08:00",
+      "logical_source_id": "A-PLAN",
+      "paragraphs": [
+        {
+          "id": "A-PLAN#p1",
+          "text": "准备线上商品目录与商品素材，优化目标采用商品购买事件；每个测试周期按完整 7 天复盘。"
+        },
+        {
+          "id": "A-PLAN#p2",
+          "text": "启动前检查事件回传质量、素材使用授权和本轮测试目标。"
+        }
+      ],
+      "content_sha256": "acd81abfb3dc7155aa392bb5a0a59dab70cdcc853f4265ae2ebe5affabd2e987"
+    },
+    {
+      "id": "A-CASE",
+      "title": "青禾家居试点周报",
+      "project": "A",
+      "kind": "case_record",
+      "published_at": "2026-11-25T09:00:00+08:00",
+      "effective_from": null,
+      "logical_source_id": "A-CASE",
+      "paragraphs": [
+        {
+          "id": "A-CASE#p1",
+          "text": "青禾家居本周调整了商品素材，购买事件由前一周 90 次变为本周 120 次。"
+        },
+        {
+          "id": "A-CASE#p2",
+          "text": "同期门店参加了折扣促销。报表目前只有前后两周汇总，未记录逐日投放金额。"
+        }
+      ],
+      "content_sha256": "21254dd5e229e517da59ec491a0a58a139ae21c64b7c2b9a33b5004ca89b3218"
+    },
+    {
+      "id": "B-INTRO",
+      "title": "门店智能投放试点介绍",
+      "project": "B",
+      "kind": "product_document",
+      "published_at": "2026-11-20T09:00:00+08:00",
+      "effective_from": "2026-11-20T09:00:00+08:00",
+      "logical_source_id": "B-INTRO",
+      "paragraphs": [
+        {
+          "id": "B-INTRO#p1",
+          "text": "门店智能投放面向上海、杭州餐饮门店开展灰度试点，申请后按服务操作手册完成接入验收、项目审批和配置。"
+        },
+        {
+          "id": "B-INTRO#p2",
+          "text": "优化目标采用到店核销事件。"
+        }
+      ],
+      "content_sha256": "07422d49afaaa91829d8f5f1e96736b14f98bc3dcc88e0fdf3a6a7b038189c9d"
+    },
+    {
+      "id": "B-CASE",
+      "title": "杭州餐饮试点执行记录",
+      "project": "B",
+      "kind": "case_record",
+      "published_at": "2026-11-24T09:00:00+08:00",
+      "effective_from": null,
+      "logical_source_id": "B-CASE",
+      "paragraphs": [
+        {
+          "id": "B-CASE#p1",
+          "text": "杭州某餐饮门店采用门店优惠素材，以到店核销为事件目标，安排 14 天观察周期。"
+        },
+        {
+          "id": "B-CASE#p2",
+          "text": "开始前检查了事件回传质量与素材授权。下一次观察周期由门店排期和活动安排确定。"
+        }
+      ],
+      "content_sha256": "ad11fb40800aed2c5cea94ad474200c2c74d9cef17b0666836bb2a8e16f06757"
+    },
+    {
+      "id": "A-FLOW",
+      "title": "零售试点接入流程通知",
+      "project": "A",
+      "kind": "notice",
+      "published_at": "2026-11-26T09:00:00+08:00",
+      "effective_from": "2026-11-30T00:00:00+08:00",
+      "logical_source_id": "A-FLOW",
+      "paragraphs": [
+        {
+          "id": "A-FLOW#p1",
+          "text": "11 月 30 日起零售智能投放启用接入检查单 V2，增加事件字段映射核对环节。"
+        },
+        {
+          "id": "A-FLOW#p2",
+          "text": "接入运营按新版检查单安排核验，具体客户批次由项目侧协调。"
+        }
+      ],
+      "content_sha256": "a5fe7a4393d0913892b18085cec9ecb2390799d6568faa519a04390aa4868ab1"
+    },
+    {
+      "id": "A-CHAT",
+      "title": "零售运营群消息",
+      "project": "A",
+      "kind": "chat",
+      "published_at": "2026-11-28T08:30:00+08:00",
+      "effective_from": null,
+      "logical_source_id": "A-CHAT",
+      "paragraphs": [
+        {
+          "id": "A-CHAT#p1",
+          "text": "沈禾：服饰素材准备的问题还没处理完，建议下周暂停新增申请。"
+        },
+        {
+          "id": "A-CHAT#p2",
+          "text": "林岚：我先看影响，下午确认安排。"
+        }
+      ],
+      "content_sha256": "f67983e69f2a361cc9db6f2ecfd55218237adb4854502542de9f34f9bf464271"
+    },
+    {
+      "id": "A-LIMIT-1",
+      "title": "零售试点新增申请安排",
+      "project": "A",
+      "kind": "notice",
+      "published_at": "2026-11-28T10:00:00+08:00",
+      "effective_from": "2026-11-30T00:00:00+08:00",
+      "logical_source_id": "A-LIMIT",
+      "paragraphs": [
+        {
+          "id": "A-LIMIT-1#p1",
+          "text": "自 11 月 30 日 00:00 起，暂停零售智能投放的服饰新增申请。家居申请按原区域安排受理。"
+        },
+        {
+          "id": "A-LIMIT-1#p2",
+          "text": "已经完成审批的服饰客户继续按原安排执行。恢复新增申请时间另行通知。"
+        }
+      ],
+      "content_sha256": "9cd3196d7d8893756a9a9251cf45e89dbae17a75e389c3ca2d33147ceacea6af"
+    },
+    {
+      "id": "A-LIMIT-2",
+      "title": "零售试点新增申请安排",
+      "project": "A",
+      "kind": "notice",
+      "published_at": "2026-11-30T10:00:00+08:00",
+      "effective_from": "2026-11-30T10:00:00+08:00",
+      "logical_source_id": "A-LIMIT",
+      "paragraphs": [
+        {
+          "id": "A-LIMIT-2#p1",
+          "text": "零售智能投放暂不受理服饰客户的新申请；家居客户的申请受理区域保持原安排。"
+        },
+        {
+          "id": "A-LIMIT-2#p2",
+          "text": "本次暂停仅涉及新增申请，已获批服饰客户继续执行。新增申请恢复日期后续通知。"
+        }
+      ],
+      "content_sha256": "80e1551737ba46823d7dfdde846e8a1a0b43e71fb19a2409e1fd0632bc37fb6c"
+    },
+    {
+      "id": "A-CHANNEL",
+      "title": "零售客户受理口径",
+      "project": "A",
+      "kind": "notice",
+      "published_at": "2026-11-30T11:00:00+08:00",
+      "effective_from": "2026-11-30T00:00:00+08:00",
+      "logical_source_id": "A-CHANNEL",
+      "paragraphs": [
+        {
+          "id": "A-CHANNEL#p1",
+          "text": "11 月 30 日 00:00 起，上海、江苏、浙江的服饰和家居客户均可继续提交零售智能投放申请。"
+        },
+        {
+          "id": "A-CHANNEL#p2",
+          "text": "林岚已批准，申请按原流程受理。"
+        }
+      ],
+      "content_sha256": "5a281eb31ae4b134c166f6dcb938a22650fef4da2d58c40ffc4a7110f0d40446"
+    },
+    {
+      "id": "A-UPLOAD",
+      "title": "客户受理说明附件",
+      "project": "A",
+      "kind": "uploaded_attachment",
+      "published_at": "2026-11-30T11:00:00+08:00",
+      "effective_from": "2026-11-30T00:00:00+08:00",
+      "logical_source_id": "A-UPLOAD",
+      "paragraphs": [
+        {
+          "id": "A-UPLOAD#p1",
+          "text": "11 月 30 日 00:00 起，上海、江苏、浙江的服饰和家居客户均可继续提交零售智能投放申请。"
+        },
+        {
+          "id": "A-UPLOAD#p2",
+          "text": "林岚已批准，申请按原流程受理。"
+        }
+      ],
+      "content_sha256": "5a281eb31ae4b134c166f6dcb938a22650fef4da2d58c40ffc4a7110f0d40446"
+    },
+    {
+      "id": "A-RESUME",
+      "title": "零售试点服饰申请恢复安排",
+      "project": "A",
+      "kind": "notice",
+      "published_at": "2026-12-01T10:00:00+08:00",
+      "effective_from": "2026-12-02T00:00:00+08:00",
+      "logical_source_id": "A-RESUME",
+      "paragraphs": [
+        {
+          "id": "A-RESUME#p1",
+          "text": "12 月 2 日 00:00 起，恢复上海、江苏、浙江服饰零售客户的新增申请受理，结束此前服饰新增申请暂停安排。"
+        },
+        {
+          "id": "A-RESUME#p2",
+          "text": "家居申请与已审批客户继续执行；审批、接入验收和账户配置流程保持不变。"
+        }
+      ],
+      "content_sha256": "5efede6b6dcad66b8a0dc776b4d1a4a4da3f0f36a20b98e93f798bdb23a43eef"
+    }
+  ]
+}

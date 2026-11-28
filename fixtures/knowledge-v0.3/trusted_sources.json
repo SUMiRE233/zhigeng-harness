@@ -1,0 +1,123 @@
+{
+  "version": "0.3-review",
+  "server_fixture_only": true,
+  "sources": {
+    "COMMON": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "team_ops",
+      "authorized_scope": [
+        "common"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-INTRO": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "linlan",
+      "authorized_scope": [
+        "A"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-MEETING": {
+      "issuer_authenticated": true,
+      "publication_class": "discussion",
+      "publisher_id": "linlan",
+      "authorized_scope": [],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-PLAN": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "linlan",
+      "authorized_scope": [
+        "A"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-CASE": {
+      "issuer_authenticated": true,
+      "publication_class": "observation",
+      "publisher_id": "linlan",
+      "authorized_scope": [],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "B-INTRO": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "zhouning",
+      "authorized_scope": [
+        "B"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "B-CASE": {
+      "issuer_authenticated": true,
+      "publication_class": "observation",
+      "publisher_id": "zhouning",
+      "authorized_scope": [],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-FLOW": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "linlan",
+      "authorized_scope": [
+        "A"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-CHAT": {
+      "issuer_authenticated": true,
+      "publication_class": "discussion",
+      "publisher_id": "linlan",
+      "authorized_scope": [],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-LIMIT-1": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "linlan",
+      "authorized_scope": [
+        "A"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-LIMIT-2": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "linlan",
+      "authorized_scope": [
+        "A"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-CHANNEL": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "linlan",
+      "authorized_scope": [
+        "A"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-UPLOAD": {
+      "issuer_authenticated": false,
+      "publication_class": "unverified",
+      "publisher_id": null,
+      "authorized_scope": [],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    },
+    "A-RESUME": {
+      "issuer_authenticated": true,
+      "publication_class": "official",
+      "publisher_id": "linlan",
+      "authorized_scope": [
+        "A"
+      ],
+      "provenance": "模拟服务端来源登记；不从正文自称身份推断"
+    }
+  },
+  "notice": "验证源身份与发布性质的受控模拟配置，不代表已经接入真实身份认证。可信发布不等于内容无误，也不自动决定覆盖其他来源。"
+}

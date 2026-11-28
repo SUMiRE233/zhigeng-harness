@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+tmp/
+.coordination/runtime/
+.coordination/approval.json
+.coordination/state.json
+.coordination/pause
+.coordination/runner.lock

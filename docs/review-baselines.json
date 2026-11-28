@@ -1,0 +1,30 @@
+{
+  "current_review_baseline": "0.3-review",
+  "latest_review_candidate": "0.3-review",
+  "approved_by_sumire": false,
+  "approval_status": "awaiting_reapproval",
+  "approved_baseline": null,
+  "entry": "docs/review-v0.3/00-review-guide.md",
+  "source": "fixtures/knowledge-v0.3/source_documents.json",
+  "trusted_sources": "fixtures/knowledge-v0.3/trusted_sources.json",
+  "gold": "evaluation/gold-v0.3/suite.json",
+  "generator": "tools/build_review_v03.py",
+  "runtime_results": null,
+  "legacy": [
+    {
+      "version": "0.2-review",
+      "status": "superseded_review_candidate",
+      "preserved": true,
+      "entry": "docs/review-v0.2/00-review-guide.md",
+      "note": "保留审阅快照与简单回归素材；不继承成绩或题号。"
+    },
+    {
+      "version": "0.1-review",
+      "status": "superseded_for_product_scope",
+      "preserved": true,
+      "entry": "docs/gold-standard-review.md",
+      "note": "早期准入技术样例，不代表当前产品范围。"
+    }
+  ],
+  "change_reason": "逐项回应 critical-review-questions；回归可靠问答主线、强基线、真实确认闭环、关联更新、自然素材和分层验收。"
+}
