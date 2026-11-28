@@ -1,0 +1,41 @@
+{
+  "scope": "confirmation_input_component_test",
+  "operation_count": 9,
+  "without_confirmation_authority": {
+    "status": "unavailable"
+  },
+  "authorized_submit": {
+    "status": "input_recorded"
+  },
+  "other_principal_result": {
+    "status": "unavailable"
+  },
+  "retry_result": {
+    "status": "unchanged"
+  },
+  "confirmation_revoked_retry": {
+    "status": "unavailable"
+  },
+  "historical_receipt_state": "input_recorded",
+  "read_revoked_result": {
+    "status": "unavailable"
+  },
+  "pending_state": "pending",
+  "event_count": 1,
+  "source_versions_before": 1,
+  "source_versions_after": 1,
+  "fixtures_unchanged": true,
+  "fixture_hashes_before": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "fixture_hashes_after": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "not_run": [
+    "C02_real_confirmation_publication_resume",
+    "C03_end_to_end",
+    "real_model_call"
+  ]
+}
