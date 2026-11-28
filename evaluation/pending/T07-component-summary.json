@@ -1,0 +1,32 @@
+{
+  "scope": "pending_issue_component_test",
+  "operation_count": 9,
+  "create_status": "stored",
+  "retry_status": "unchanged",
+  "conflict_status": "conflict",
+  "unanswered_states": [
+    "pending",
+    "pending",
+    "pending"
+  ],
+  "other_owner_result": {
+    "status": "unavailable"
+  },
+  "after_revoke_result": {
+    "status": "unavailable"
+  },
+  "fixture_hashes_before": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "fixture_hashes_after": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "fixtures_unchanged": true,
+  "not_run": [
+    "C02_confirmation_publication_resume",
+    "C03_confirmation_branches",
+    "real_model_call"
+  ]
+}
