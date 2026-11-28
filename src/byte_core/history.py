@@ -145,6 +145,10 @@ class HistoryStore:
                 parent = self._authorized(row, current_principal_id, current_read_scopes, now)
                 if parent is None:
                     return unavailable()
+                # Derivation cannot become visible before its parent. Compare
+                # timezone-aware instants, allow equality, never rewrite input.
+                if instant(value["created_at"]) < instant(parent["record"]["created_at"]):
+                    return unavailable()
                 parents.append(parent["record"])
             value["required_scopes"] = sorted(set(value["required_scopes"]).union(*(set(p["required_scopes"]) for p in parents)))
             value["dependencies"] = normalize_dependencies(value["dependencies"] + [d for p in parents for d in p["dependencies"]])
