@@ -1,6 +1,8 @@
 # byte 比赛方案审阅
 
-当前候选版本 **0.3-review，待 sumire 重新审批**。本轮只完成设计与 Gold，尚未搭建应用或运行模型评测。
+当前设计基线 **v0.3 已获 sumire 批准**。T01 离线 B0/B1 执行器已通过独立审阅；尚无真实业务模型成绩，也未完成应用核心闭环。
+
+当前迭代为 [T02：离线人工审阅与汇总](docs/coordination/T02-iteration.md)，由 Reviewer 提出任务、Builder 实施、Reviewer 对固定提交复审。[T01 使用说明](docs/implementation/T01-offline-runner.md) 可用于运行现有离线基线。
 
 从 [v0.3 审阅入口](docs/review-v0.3/00-review-guide.md) 开始，包含 12 项评审回应、搭建大纲、演示与 Gold、模拟原始资料、对照实验协议。
 
@@ -10,4 +12,4 @@ v0.1/v0.2 保留为历史参考，不与新版混用。见 [版本登记](docs/r
 
 当前生成源为 [tools/build_review_v03.py](tools/build_review_v03.py)，执行 `python tools/build_review_v03.py` 可重建本版审阅包；它不是评测执行器。直接改输出时应同步生成源，避免重建覆盖。旧 tools/build_review_pack.py 仅对应 v0.2，不应再作为当前入口执行。
 
-双对话协作机制已单独搭建，业务开发仍待审批：[首批审批单](docs/coordination/APPROVAL.md)、[启动/暂停/恢复说明](docs/coordination/RUNBOOK.md)、[通信与故障测试记录](docs/coordination/VERIFICATION.md)。
+双对话协作机制已运行 T01；以下首批审批单保留为历史快照，T02 以其独立授权记录为准：[首批审批单](docs/coordination/APPROVAL.md)、[启动/暂停/恢复说明](docs/coordination/RUNBOOK.md)、[通信与故障测试记录](docs/coordination/VERIFICATION.md)。
