@@ -1,8 +1,8 @@
 # byte 比赛方案审阅
 
-当前设计基线 **v0.3 已获 sumire 批准**。T01 离线 B0/B1 执行器及 T02 人工审阅汇总工具已通过独立审阅；尚无真实业务模型成绩，也未完成应用核心闭环。
+当前设计基线 **v0.3 已获 sumire 批准**。T01 离线 B0/B1 执行器、T02 人工审阅汇总及 T03 来源组件已通过独立审阅；尚无真实业务模型成绩，也未完成应用核心闭环。
 
-当前迭代为 [T03：来源版本发布与权限读取](docs/coordination/T03-iteration.md)，由 Reviewer 提出任务、Builder 实施、Reviewer 对固定提交复审。[T01 使用说明](docs/implementation/T01-offline-runner.md) 可用于运行现有离线基线，[T02 使用说明](docs/implementation/T02-human-review.md) 用于逐项审阅与汇总。
+当前迭代为 [T04：历史问答与恢复上下文权限](docs/coordination/T04-iteration.md)，由 Reviewer 提出任务、Builder 实施、Reviewer 对固定提交复审。[T01 使用说明](docs/implementation/T01-offline-runner.md) 可用于运行现有离线基线，[T02 使用说明](docs/implementation/T02-human-review.md) 用于逐项审阅与汇总。[T03 接口说明](docs/implementation/T03-source-store.md) 介绍来源发布与权限读取。
 
 从 [v0.3 审阅入口](docs/review-v0.3/00-review-guide.md) 开始，包含 12 项评审回应、搭建大纲、演示与 Gold、模拟原始资料、对照实验协议。
 
