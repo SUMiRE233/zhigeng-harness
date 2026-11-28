@@ -74,13 +74,26 @@ class SyntheticPublication:
         row = self.db.execute("SELECT payload FROM publication_intents WHERE command_id=?", (command_id,)).fetchone()
         return json.loads(row[0]) if row else None
 
+    def _phase_clock_visible(self, intent, now):
+        """Conservative current-state API: never travel before a known phase.
+
+        Compare actual instants, not ISO strings. Failed/unconfirmed attempts are
+        knowledge too and must not be bypassed by backdating a recovery call.
+        """
+        cid = intent["command"]["command_id"]
+        times = [intent["received_at"]]
+        times.extend(r[0] for r in self.db.execute("SELECT clock FROM publication_facts WHERE command_id=?", (cid,)))
+        times.extend(r[0] for r in self.db.execute("SELECT linked_at FROM publication_links WHERE command_id=?", (cid,)))
+        clock = instant(now)
+        return all(instant(value) <= clock for value in times)
+
     def _auth(self, command, auth_context, now, intent=None):
         clock = instant(now)
         auth = deepcopy(auth_context)
         if not isinstance(auth, dict) or set(auth) != {"principal_id", "authenticated"} or auth["authenticated"] is not True or not isinstance(auth["principal_id"], str):
             return None
         principal = auth["principal_id"]
-        if intent and (intent["principal_id"] != principal or clock < instant(intent["received_at"])):
+        if intent and (intent["principal_id"] != principal or not self._phase_clock_visible(intent, now)):
             return None
         grant = self.registry.snapshot(principal)
         if not grant or not grant["active"] or clock < instant(grant["valid_from"]) or (grant["valid_to"] and clock >= instant(grant["valid_to"])):
@@ -98,6 +111,8 @@ class SyntheticPublication:
         return principal, grant, event["record"]
 
     def _fact(self, cid, stage, outcome, now, revision):
+        intent = self._load(cid)
+        required(intent is not None and self._phase_clock_visible(intent, now), "clock precedes persisted publication phase")
         self.db.execute("INSERT INTO publication_facts(command_id,stage,outcome,clock,revision,wall_time) VALUES (?,?,?,?,?,?)", (cid, stage, outcome, now, revision, datetime.now(timezone.utc).isoformat()))
 
     def prepare_command(self, command, *, auth_context, now):
@@ -129,6 +144,8 @@ class SyntheticPublication:
             existing = self._load(command["command_id"])
             if existing:
                 if original is None or existing["digest"] != original["digest"]:
+                    return {"status": "unavailable"}
+                if not self._phase_clock_visible(existing, now):
                     return {"status": "unavailable"}
                 return {"status": "intent_recorded" if existing["digest"] == binding else "conflict"}
             self.db.execute("INSERT INTO publication_intents VALUES (?,?,?,?)", (command["command_id"], principal, binding, encoded(payload)))
@@ -174,6 +191,8 @@ class SyntheticPublication:
             return {"status": "unavailable"}
         try:
             with self._tx():
+                if not self._phase_clock_visible(intent, now):
+                    return {"status": "unavailable"}
                 existing = self.db.execute("SELECT 1 FROM publication_links WHERE command_id=?", (command_id,)).fetchone()
                 if not existing:
                     self.db.execute("INSERT INTO publication_links VALUES (?,?,?,?)", (command_id, encoded(receipt), now, link_grant["revision"]))
@@ -191,13 +210,17 @@ class SyntheticPublication:
         if authorization is None:
             return {"status": "unavailable"}
         _, grant, _ = authorization
-        row = self.db.execute("SELECT receipt FROM publication_links WHERE command_id=?", (command_id,)).fetchone()
+        row = self.db.execute("SELECT receipt,linked_at FROM publication_links WHERE command_id=?", (command_id,)).fetchone()
         if row:
+            if instant(row[1]) > instant(now) or not self._phase_clock_visible(intent, now):
+                return {"status": "unavailable"}
             receipt = json.loads(row[0])
             if not self._verify_receipt(intent, receipt, grant, now):
                 return {"status": "unavailable"}
             return {"status": "publication_linked", "intent": deepcopy(intent), "receipt": receipt}
         attempted = self.db.execute("SELECT 1 FROM publication_facts WHERE command_id=? AND stage='publication'", (command_id,)).fetchone()
+        if not self._phase_clock_visible(intent, now):
+            return {"status": "unavailable"}
         if attempted:
             if self.sources.read_current(intent["command"]["source_item"]["source_key"], current_read_scopes=grant["read_scopes"], now=now)["status"] != "available":
                 return {"status": "unavailable"}

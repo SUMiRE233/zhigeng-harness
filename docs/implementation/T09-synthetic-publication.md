@@ -32,6 +32,10 @@
 
 意图尚未执行时返回 intent_recorded；已经尝试而未关联时最多返回 incomplete/publication_unconfirmed。若无法通过公开读取确认目标当前可读，则保守 unavailable；不会将不可读与不存在的同一结果当成目标为空，也不会推断尚未发布。恢复必须显式 execute，通过原操作回执确认版本。
 
+查询、执行、显式恢复及既有指令 prepare 重试采用同一保守阶段时间门禁：now 不得早于意图首次 received_at、任一已持久化 publication_facts.clock 或关联 linked_at。所有时间解析为带时区实际时刻比较，不使用 ISO 字符串大小或只检查来源元数据。未来阶段事实即使为 failed/unconfirmed，也不能被倒退时钟跳过；早于已知阶段统一 unavailable，不输出回执、不调用发布API、不追加倒退阶段事实。等于该时刻允许，包括其等价时区表达。本接口不重建任意历史阶段视图。
+
+写事务追加阶段事实及关联时再次检查阶段门禁，避免晚阶段已提交后再追加更早的操作时钟。原意图、固定来源时间、操作回执和失败记录不修改。正常后续恢复仍使用原 operation_id 获取原版本，再补一次关联；不能靠改写时间把它伪装为早已完成。
+
 已发布来源不会因后续事件/发布授权撤销而自动删除；来源自身 ACL 独立管理。后续活动版本变化不回退；当前/历史权限不满足时保持未关联，拒绝敏感输出。关系、历史、事项与消费者协议不变，事项仍 pending。
 
 ## 复现与边界
@@ -59,3 +63,13 @@ python -B -X utf8 evaluation/publication/demo_publication.py --output .coordinat
 演示实际完成 7 步：正常 publication_linked、碰撞 conflict、来源已提交但关联故障时 incomplete/publication_unconfirmed；重开后取原回执补关联，原版本数与恢复后版本数均为 3，重复恢复不增加发布或关联，最终正常与恢复指令共 2 条关联。事项仍 pending，素材字节不变。
 
 短摘要为 evaluation/publication/T09-component-summary.json。只对 sources.py 做公开能力及必需 schema 的加法，旧 publish_batch 方法体不变，不修改任何旧测试。数据库和完整证据不提交，仍待独立 Reviewer 验收；真实业务批准与 C02/C03 完整恢复保持 not_run。
+
+## T09-R1：统一阶段时间可见性
+
+请求 9475e14f10ca42eab04680bb4db600de，修复基线 8374061a74603428baaf8fd23097041f79a3944e。原协调端 time-probe-results.json 保留未改；其中 14:00 准备、15:00 关联、14:30 查询错误返回未来 publication_linked/receipt 的事实不被覆盖。
+
+本轮先增加 5 项回归，修复前实际 publication 17 项中 5 项失败、原 12 项通过。修复后 17 项全通过；confirmation/pending/relations/consumption/history/core/evaluation 分别 14/12/17/15/20/14/46 项全通过，各组原始日志和退出码保存于忽略目录 `.coordination/runtime/T09-R1-verification/`。
+
+新增回归涵盖未来关联的 read/execute/prepare 重试拒绝；恰好截止时刻与等价 UTC 表达；来源提交后响应丢失的倒退恢复；关联失败后重开时的倒退恢复；来源事务失败的阶段事实同样阻止倒退重试。拒绝时不重新调用发布、不改变意图或失败事实；正常后续恢复仍取原回执，版本和关联不重复。
+
+原样重跑已核对的协调端 probe_T09_time.py，实际结果为 prepare_at_14=intent_recorded、execute_at_15=publication_linked、read_at_1430_status=unavailable、receipt_visible=false；新输出保存为 T09-R1-verification/probe-after.log。另以全新 T09-demo-R1 目录复核正常演示，恢复前后版本数仍为 3，关联数 2，事项仍 pending。仅修改 T09 协调模块、追加测试与本文，不改来源API、旧素材、旧运行证据或固定时间。仍待独立复审，不进入下一阶段。

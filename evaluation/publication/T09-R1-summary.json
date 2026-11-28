@@ -1,0 +1,89 @@
+{
+  "scope": "synthetic_publication_component_test",
+  "repair": "T09-R1",
+  "before_fix": {
+    "publication_tests": 17,
+    "failures": 5
+  },
+  "after_fix": [
+    {
+      "suite": "publication",
+      "exit_code": 0,
+      "summary": [
+        "Ran 17 tests in 1.210s",
+        "OK"
+      ]
+    },
+    {
+      "suite": "confirmation",
+      "exit_code": 0,
+      "summary": [
+        "Ran 14 tests in 0.602s",
+        "OK"
+      ]
+    },
+    {
+      "suite": "pending",
+      "exit_code": 0,
+      "summary": [
+        "Ran 12 tests in 0.381s",
+        "OK"
+      ]
+    },
+    {
+      "suite": "relations",
+      "exit_code": 0,
+      "summary": [
+        "Ran 17 tests in 0.701s",
+        "OK"
+      ]
+    },
+    {
+      "suite": "consumption",
+      "exit_code": 0,
+      "summary": [
+        "Ran 15 tests in 0.699s",
+        "OK"
+      ]
+    },
+    {
+      "suite": "history",
+      "exit_code": 0,
+      "summary": [
+        "Ran 20 tests in 0.754s",
+        "OK"
+      ]
+    },
+    {
+      "suite": "core",
+      "exit_code": 0,
+      "summary": [
+        "Ran 14 tests in 0.327s",
+        "OK"
+      ]
+    },
+    {
+      "suite": "evaluation",
+      "exit_code": 0,
+      "summary": [
+        "Ran 46 tests in 4.023s",
+        "OK"
+      ]
+    }
+  ],
+  "original_probe_after_fix": {
+    "prepare_at_14": {
+      "status": "intent_recorded"
+    },
+    "execute_at_15": {
+      "status": "publication_linked"
+    },
+    "read_at_1430_status": "unavailable",
+    "receipt_visible": false
+  },
+  "original_failure_evidence_preserved": ".coordination/runtime/12e17c3c629742cabc4487f1c2db0ec4/time-probe-results.json",
+  "not_run": [
+    "real_business_approval",
+    "C02_C03_end_to_end_resume"
+  ]
+}

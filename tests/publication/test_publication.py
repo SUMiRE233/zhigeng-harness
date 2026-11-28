@@ -227,5 +227,86 @@ class PublicationTests(unittest.TestCase):
         changed["source_item"]["trusted_source"]["provenance"] = "changed"
         self.assertEqual(self.prepare(changed), {"status": "conflict"})
 
+    def test_stage_time_future_link_hidden_from_read_execute_and_prepare_retry(self):
+        self.prepare(now="2026-12-03T14:00:00+08:00")
+        self.execute(now="2026-12-03T15:00:00+08:00")
+        before = self.counts()
+        facts = self.sources.connection.execute("SELECT * FROM publication_facts ORDER BY id").fetchall()
+        early = "2026-12-03T14:30:00+08:00"
+        result = self.service.read_command("cmd", auth_context=AUTH, now=early)
+        self.assertEqual(result, {"status": "unavailable"})
+        self.assertNotIn("receipt", result)
+        with patch.object(self.sources, "publish_new_once", wraps=self.sources.publish_new_once) as publish:
+            self.assertEqual(self.execute(now=early), {"status": "unavailable"})
+            self.assertEqual(publish.call_count, 0)
+        self.assertEqual(self.prepare(now=early), {"status": "unavailable"})
+        self.assertEqual(self.counts(), before)
+        self.assertEqual(self.sources.connection.execute("SELECT * FROM publication_facts ORDER BY id").fetchall(), facts)
+
+    def test_stage_time_equal_instant_different_timezone_and_exact_boundary(self):
+        self.prepare()
+        self.execute(now="2026-12-03T15:00:00+08:00")
+        before = self.counts()
+        for now in ("2026-12-03T07:00:00Z", "2026-12-03T15:00:00+08:00"):
+            self.assertEqual(self.service.read_command("cmd", auth_context=AUTH, now=now)["status"], "publication_linked")
+            self.assertEqual(self.execute(now=now), {"status": "publication_linked"})
+        self.assertEqual(self.counts(), before)
+        self.assertEqual(self.execute(now="2026-12-03T06:59:59.999999Z"), {"status": "unavailable"})
+
+    def test_stage_time_lost_response_cannot_recover_using_earlier_clock(self):
+        self.prepare()
+        original = self.sources.publish_new_once
+        def lost(*args):
+            result = original(*args)
+            self.lost_version = result["version_id"]
+            raise OSError("synthetic response lost after source commit")
+        with patch.object(self.sources, "publish_new_once", lost):
+            self.assertEqual(self.execute(now="2026-12-03T15:00:00+08:00")["status"], "incomplete")
+        before = self.counts()
+        original_intent = self.sources.connection.execute("SELECT payload FROM publication_intents WHERE command_id='cmd'").fetchone()[0]
+        early = "2026-12-03T14:30:00+08:00"
+        self.assertEqual(self.service.read_command("cmd", auth_context=AUTH, now=early), {"status": "unavailable"})
+        with patch.object(self.sources, "publish_new_once", wraps=original) as publish:
+            self.assertEqual(self.execute(now=early), {"status": "unavailable"})
+            self.assertEqual(publish.call_count, 0)
+        self.assertEqual(self.execute(now="2026-12-03T07:00:00+00:00"), {"status": "publication_linked"})
+        view = self.service.read_command("cmd", auth_context=AUTH, now="2026-12-03T15:00:00+08:00")
+        self.assertEqual(view["receipt"]["version_id"], self.lost_version)
+        self.assertEqual(self.counts()["versions"], before["versions"])
+        self.assertEqual(self.sources.connection.execute("SELECT payload FROM publication_intents WHERE command_id='cmd'").fetchone()[0], original_intent)
+
+    def test_stage_time_link_failure_reopen_preserves_gate_and_later_recovers(self):
+        self.prepare()
+        self.sources.connection.executescript("CREATE TRIGGER publication_test_late_link_fault AFTER INSERT ON publication_links BEGIN SELECT RAISE(ABORT,'late link fault'); END;")
+        self.assertEqual(self.execute(now="2026-12-03T15:00:00+08:00")["status"], "incomplete")
+        self.sources.connection.execute("DROP TRIGGER publication_test_late_link_fault")
+        before = self.counts()
+        self.writer.close()
+        self.sources.close()
+        self.sources = SourceStore(self.path)
+        self.pending = PendingStore(self.sources)
+        self.writer = sqlite3.connect(str(self.path), isolation_level=None)
+        self.intake = ConfirmationIntake(self.pending, self.confirm_registry, self.writer)
+        self.service = SyntheticPublication(self.sources, self.intake, self.registry)
+        with patch.object(self.sources, "publish_new_once", wraps=self.sources.publish_new_once) as publish:
+            self.assertEqual(self.execute(now="2026-12-03T14:30:00+08:00"), {"status": "unavailable"})
+            self.assertEqual(publish.call_count, 0)
+        self.assertEqual(self.execute(now="2026-12-03T16:00:00+08:00"), {"status": "publication_linked"})
+        self.assertEqual(self.counts()["versions"], before["versions"])
+        self.assertEqual(self.counts()["publication_links"], 1)
+        self.assertEqual(self.service.read_command("cmd", auth_context=AUTH, now="2026-12-03T15:30:00+08:00"), {"status": "unavailable"})
+
+    def test_stage_time_failed_publication_fact_also_blocks_backdated_retry(self):
+        self.prepare()
+        self.sources.connection.executescript("CREATE TRIGGER publication_test_late_source_fault AFTER INSERT ON source_operations BEGIN SELECT RAISE(ABORT,'late source fault'); END;")
+        self.assertEqual(self.execute(now="2026-12-03T15:00:00+08:00")["status"], "incomplete")
+        self.sources.connection.execute("DROP TRIGGER publication_test_late_source_fault")
+        before = self.counts()
+        with patch.object(self.sources, "publish_new_once", wraps=self.sources.publish_new_once) as publish:
+            self.assertEqual(self.execute(now="2026-12-03T14:30:00+08:00"), {"status": "unavailable"})
+            self.assertEqual(publish.call_count, 0)
+        self.assertEqual(self.counts(), before)
+        self.assertEqual(self.execute(now="2026-12-03T15:00:00+08:00"), {"status": "publication_linked"})
+
 
 if __name__ == "__main__": unittest.main()
