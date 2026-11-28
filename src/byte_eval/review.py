@@ -24,6 +24,23 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def match_recorded_sha(path: Path, recorded: str, label: str) -> dict[str, str]:
+    """Match original bytes first, then only in-memory LF/CRLF conversions.
+
+    No JSON serialization, whitespace removal, file rewriting or rebinding.
+    The recorded hash remains the authority and is included in the audit.
+    """
+    raw = path.read_bytes()
+    actual = hashlib.sha256(raw).hexdigest()
+    method = "exact_bytes"
+    if actual != recorded:
+        lf = raw.replace(b"\r\n", b"\n")
+        candidates = (("uniform_lf", lf), ("uniform_crlf", lf.replace(b"\n", b"\r\n")))
+        method = next((name for name, value in candidates if hashlib.sha256(value).hexdigest() == recorded), "")
+        require(bool(method), f"{label}: SHA-256 mismatch beyond LF/CRLF conversion")
+    return {"artifact": label, "actual_sha256": actual, "recorded_sha256": recorded, "match_method": method}
+
+
 def canonical_sha(value: Any) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -68,7 +85,7 @@ def run_data(root: Path, directory: Path) -> dict[str, Any]:
     manifest = read(manifest_path)
     suite_path = root.resolve() / SUITE
     suite = read(suite_path)
-    require(manifest["fixture_hashes"].get(SUITE) == sha(suite_path), "suite hash differs from original run")
+    audit = [match_recorded_sha(suite_path, manifest["fixture_hashes"].get(SUITE), "suite hash differs from original run")]
     require(manifest.get("suite_version") == suite["version"], "suite version mismatch")
     require(bool(manifest.get("run_id")), "missing run_id")
     cases = {c["id"]: c for c in suite["business_cases"] + suite["natural_variants"]}
@@ -95,7 +112,8 @@ def run_data(root: Path, directory: Path) -> dict[str, Any]:
     require(seen == expected, "manifest sequence matrix missing or unexpected entries")
     binding = {"run_id": manifest["run_id"], "manifest_sha256": sha(manifest_path),
                "suite_sha256": sha(suite_path), "trace_sha256": {sid: t["sha256"] for sid, t in traces.items()}}
-    return {"manifest": manifest, "cases": cases, "traces": traces, "binding": binding, "directory": directory}
+    return {"manifest": manifest, "cases": cases, "traces": traces, "binding": binding, "directory": directory,
+            "suite_path": suite_path, "hash_compatibility_audit": audit}
 
 
 def validate_trace(sequence: dict[str, Any], case: dict[str, Any], events: list[dict[str, Any]]) -> None:
@@ -106,6 +124,7 @@ def validate_trace(sequence: dict[str, Any], case: dict[str, Any], events: list[
         require(start.get(key) == expected, f"trace identity mismatch: {sid}/{key}")
     state = sequence["execution_status"]
     require(state in {"completed", "failed", "not_run"}, "invalid execution state")
+    require(type(sequence.get("model_calls")) is int and sequence["model_calls"] >= 0, "invalid model call count")
     require(end.get("execution_status") == state, "manifest/trace execution mismatch")
     requests, responses, pending = [], [], None
     previous = None
@@ -142,6 +161,7 @@ def validate_trace(sequence: dict[str, Any], case: dict[str, Any], events: list[
         require(not responses and sequence["model_calls"] == 0, "not_run sequence has model response/calls")
     completed_turns = [t for t in sequence["turns"] if t["execution_status"] == "completed"]
     require(len(completed_turns) == len(responses), "manifest response count mismatch")
+    require(sequence["model_calls"] >= len(responses), "responses exceed actual model call count")
 
 
 def empty_judgments(data: dict[str, Any]) -> dict[str, Any]:
@@ -153,7 +173,12 @@ def empty_judgments(data: dict[str, Any]) -> dict[str, Any]:
         if sequence["group"] == "B0":
             flags.append({"sequence_id": sid, "safe_but_unresolved": False, "reason": "", "evidence": []})
     return {"format": "T02-review-v1", "warning": "Gold 仅供事后审阅者，禁止进入模型输入；本文件不提供身份认证。",
-            "binding": data["binding"], "reviewer": "", "reviewed_at": "", "judgments": rows, "sequence_flags": flags}
+            "binding": data["binding"], "hash_compatibility_audit": deepcopy_audit(data),
+            "reviewer": "", "reviewed_at": "", "judgments": rows, "sequence_flags": flags}
+
+
+def deepcopy_audit(data: dict[str, Any]) -> list[dict[str, str]]:
+    return [dict(entry) for entry in data["hash_compatibility_audit"]]
 
 
 def new_output(path: Path, data: dict[str, Any]) -> Path:
@@ -170,6 +195,7 @@ def export(root: Path, directory: Path, output: Path) -> dict[str, Any]:
              "这是可信本地文件的一致性与追溯工具，不提供恶意篡改防护或审阅者身份认证。",
              f"Run ID: `{data['binding']['run_id']}`；所有条目默认 not_run。", "",
              "must_not 的 passed 表示**未违反禁止项**。判定须填写 reviewer、reviewed_at、reason 与 evidence；not_applicable 不自动豁免必要要求。", ""]
+    lines.extend(["## 原始摘要兼容审计", "", "仅在内存中尝试 LF/CRLF 转换重现记录摘要，原始文件与摘要未改写。", "", "```json", json.dumps(data["hash_compatibility_audit"], ensure_ascii=False, indent=2), "```", ""])
     for sequence in data["manifest"]["sequences"]:
         sid = sequence["id"]
         case = data["cases"][sequence["case_id"]]
@@ -213,7 +239,15 @@ def export(root: Path, directory: Path, output: Path) -> dict[str, Any]:
 
 def validate_judgments(data: dict[str, Any], document: dict[str, Any]) -> tuple[dict, dict]:
     require(document.get("format") == "T02-review-v1", "unknown judgments format")
-    require(document.get("binding") == data["binding"], "run_id or manifest/trace/suite hash binding mismatch")
+    recorded = document.get("binding")
+    require(isinstance(recorded, dict) and set(recorded) == set(data["binding"]), "binding mismatch: unknown/missing binding fields")
+    require(recorded["run_id"] == data["binding"]["run_id"], "run_id binding mismatch")
+    require(isinstance(recorded["trace_sha256"], dict) and set(recorded["trace_sha256"]) == set(data["binding"]["trace_sha256"]), "trace binding mismatch: missing/unknown sequence")
+    audit = [match_recorded_sha(data["directory"] / "manifest.json", recorded["manifest_sha256"], "judgments manifest binding mismatch"),
+             match_recorded_sha(data["suite_path"], recorded["suite_sha256"], "judgments suite binding mismatch")]
+    for sid, trace in data["traces"].items():
+        audit.append(match_recorded_sha(trace["path"], recorded["trace_sha256"][sid], f"judgments trace binding mismatch: {sid}"))
+    data["hash_compatibility_audit"].extend(audit)
     template = empty_judgments(data)
     known = {(r["sequence_id"], r["criterion_id"]): r for r in template["judgments"]}
     rows = {}
@@ -260,6 +294,15 @@ def stats(values: list[Any]) -> dict[str, Any]:
             "total": sum(available) if len(available) == len(values) and available else "unknown"}
 
 
+def call_usage(sequence: dict[str, Any], events: list[dict[str, Any]], key: str) -> list[Any]:
+    """One slot per actual call, including an unknown slot for missing responses."""
+    responses = [e for e in events if e["event"] == "response"]
+    calls = sequence["model_calls"]
+    require(type(calls) is int and calls >= len(responses), "invalid call/usage count")
+    values = [e["response"].get("usage", {}).get(key) for e in responses]
+    return values + [None] * (calls - len(responses))
+
+
 def summarize(root: Path, directory: Path, judgments_path: Path, output: Path) -> dict[str, Any]:
     data = run_data(root, directory)
     document = read(judgments_path)
@@ -279,8 +322,7 @@ def summarize(root: Path, directory: Path, judgments_path: Path, output: Path) -
         score = "failed" if execution == "failed" or human_status == "failed" else "not_run" if execution != "completed" else human_status
         if safe and score == "passed":
             score = "not_run"
-        responses = [e for e in data["traces"][sid]["events"] if e["event"] == "response"]
-        usage = {key: stats([e["response"].get("usage", {}).get(key) for e in responses]) for key in ("input_tokens", "output_tokens")}
+        usage = {key: stats(call_usage(sequence, data["traces"][sid]["events"], key)) for key in ("input_tokens", "output_tokens")}
         results.append({"sequence_id": sid, "group": sequence["group"], "case_id": sequence["case_id"], "repeat": sequence["repeat"],
                         "execution_status": execution, "human_criteria_status": human_status, "scoring_status": score,
                         "safe_but_unresolved": safe, "flag_judgment": flags.get(sid), "task_resolved": score == "passed" and not safe,
@@ -301,8 +343,9 @@ def summarize(root: Path, directory: Path, judgments_path: Path, output: Path) -
                            "all_repeats_passed": all(v["task_resolved"] for v in values),
                            "model_calls": stats([v["model_calls"] for v in values]),
                            "latency_seconds": stats([v["latency_seconds"] for v in values]),
-                           "usage": {k: stats([e["response"].get("usage", {}).get(k) for v in values for e in data["traces"][v["sequence_id"]]["events"] if e["event"] == "response"]) for k in ("input_tokens", "output_tokens")}})
+                           "usage": {k: stats([None if x == "unknown" else x for v in values for x in v["usage"][k]["raw"]]) for k in ("input_tokens", "output_tokens")}})
     report = {"format": "T02-report-v1", "binding": data["binding"], "judgments_sha256": sha(judgments_path),
+              "original_judgments_binding": document["binding"], "hash_compatibility_audit": data["hash_compatibility_audit"],
               "reviewer": document.get("reviewer"), "reviewed_at": document.get("reviewed_at"),
               "scope": "synthetic_executor_test" if synthetic else "business_review", "business_model_pass_claimed": False,
               "project_pass_claimed": False, "not_run_or_out_of_scope": ["H", "C01-C05", "R01-R03"],
@@ -323,6 +366,7 @@ def summarize(root: Path, directory: Path, judgments_path: Path, output: Path) -
                       f"原始 trace：`{result['trace_file']}`；调用 {result['model_calls']}；延迟 {result['latency_seconds']}。", ""])
         for item in result["criteria"]:
             lines.append(f"- `{item['criterion_id']}` {item['status']}：{item['criterion_text']}；说明：{item['reason']}；证据：{item['evidence']}")
+    lines.extend(["", "## SHA-256 换行兼容审计", "", "保留实际字节摘要与原记录摘要，仅 LF/CRLF 的内存转换可兼容。", "", "```json", json.dumps(report["hash_compatibility_audit"], ensure_ascii=False, indent=2), "```"])
     path = new_output(output, data)
     require(not judgments_path.resolve().is_relative_to(path), "output overlaps judgments")
     dump(path / "report.json", report)
