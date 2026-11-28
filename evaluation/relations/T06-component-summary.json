@@ -1,0 +1,34 @@
+{
+  "scope": "relation_component_test",
+  "operation_count": 9,
+  "registered_relations": 2,
+  "retry_status": "unchanged",
+  "conflict_status": "conflict",
+  "old_seed_relations": 1,
+  "old_seed_checks": 1,
+  "temporal_statuses": [
+    "future"
+  ],
+  "outside_counts": {
+    "relations": 0,
+    "checks": 0
+  },
+  "after_revoke_counts": {
+    "relations": 0,
+    "checks": 0
+  },
+  "fixtures_unchanged": true,
+  "fixture_hashes_before": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "fixture_hashes_after": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "not_run": [
+    "C01_end_to_end",
+    "automatic_relation_discovery",
+    "real_business_judgment"
+  ]
+}
