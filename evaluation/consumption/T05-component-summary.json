@@ -1,0 +1,41 @@
+{
+  "scope": "local_consumption_component_test",
+  "operation_count": 8,
+  "actual_consumer_calls": 3,
+  "accepted_fake_calls": 2,
+  "failing_fake_calls": 1,
+  "successful_statuses": [
+    "local_consumed",
+    "local_consumed"
+  ],
+  "delivered_message_counts": [
+    6,
+    2
+  ],
+  "failure": {
+    "status": "failed",
+    "stage": "consumer",
+    "consumer_attempted": true,
+    "outcome": "unconfirmed"
+  },
+  "all_revoked_result": {
+    "status": "unavailable",
+    "consumer_attempted": false
+  },
+  "all_revoked_new_calls": 0,
+  "fixtures_unchanged": true,
+  "fixture_hashes_before": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "fixture_hashes_after": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "not_run": [
+    "C02_end_to_end",
+    "real_model_call",
+    "real_resume"
+  ],
+  "authorization_boundary": "prepare_read_snapshot; revocation_window_before_handoff_remains"
+}
