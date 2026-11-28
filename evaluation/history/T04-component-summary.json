@@ -1,0 +1,24 @@
+{
+  "scope": "history_permission_component_test",
+  "operations": 12,
+  "saved_records": 3,
+  "first_prepared_message_count": 6,
+  "after_revoke_message_count": 2,
+  "owner_denied": true,
+  "A_and_child_filtered": true,
+  "B_preserved": true,
+  "fixture_hashes_before": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "fixture_hashes_after": {
+    "fixtures\\knowledge-v0.3\\source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures\\knowledge-v0.3\\trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e"
+  },
+  "fixtures_unchanged": true,
+  "end_to_end": {
+    "C02": "not_run",
+    "real_resume": "not_run"
+  },
+  "prepared_is_not_resume": true
+}
