@@ -1,8 +1,8 @@
 # byte 比赛方案审阅
 
-当前设计基线 **v0.3 已获 sumire 批准**。T01/T02 评测工具、T03 来源组件、T04 历史权限及 T05 离线消费组件已通过独立审阅；尚无真实业务模型成绩，也未完成应用核心闭环。
+当前设计基线 **v0.3 已获 sumire 批准**。T01/T02 评测工具、T03 来源组件、T04 历史权限、T05 离线消费及 T06 来源关系已通过独立审阅；尚无真实业务模型成绩，也未完成应用核心闭环。
 
-当前迭代为 [T06：显式来源关系登记与授权一跳展开](docs/coordination/T06-iteration.md)，由 Reviewer 规划、Builder 实现并由 Reviewer 对固定提交复审。前序接口说明见 [T01](docs/implementation/T01-offline-runner.md)、[T02](docs/implementation/T02-human-review.md)、[T03](docs/implementation/T03-source-store.md)、[T04](docs/implementation/T04-history-permissions.md)。
+当前迭代为 [T07：待确认事项的持久化与当前授权查看](docs/coordination/T07-iteration.md)，由 Reviewer 规划、Builder 实现并由 Reviewer 对固定提交复审。前序接口说明见 [T01](docs/implementation/T01-offline-runner.md)、[T02](docs/implementation/T02-human-review.md)、[T03](docs/implementation/T03-source-store.md)、[T04](docs/implementation/T04-history-permissions.md)。
 
 从 [v0.3 审阅入口](docs/review-v0.3/00-review-guide.md) 开始，包含 12 项评审回应、搭建大纲、演示与 Gold、模拟原始资料、对照实验协议。
 
