@@ -1,0 +1,83 @@
+{
+  "run_id": "21bc4ecee60b407ba82c5e1982a427d3",
+  "started_at": "2026-11-28T04:06:59.408941+00:00",
+  "finished_at": "2026-11-28T04:06:59.412243+00:00",
+  "suite_version": "0.3-review",
+  "runner_version": "T01-v1",
+  "purpose": "offline_executor_test",
+  "model": {
+    "model": "offline-injected-failure-v1",
+    "adapter": "fault-demo",
+    "is_real": false,
+    "sampling": {},
+    "output_token_budget": null
+  },
+  "real_calls_opt_in": false,
+  "groups": [
+    "B1"
+  ],
+  "cases": [
+    "Q02"
+  ],
+  "repeats": 1,
+  "context_char_budget": 200000,
+  "budget_unit": "unicode_characters_not_provider_tokens",
+  "prompt_version": "b0-b1-v1",
+  "prompt_sha256": "0685440df93dbe48798d14f1d9c8ff597dd2f49918c26344888ade50830901b9",
+  "fixture_hashes": {
+    "evaluation/gold-v0.3/suite.json": "68d638c37e193c54aef0ad0dbe9b4737bb14cf3d16ee6a6ca984fce7718db102",
+    "fixtures/knowledge-v0.3/source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures/knowledge-v0.3/trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e",
+    "fixtures/knowledge-v0.3/variants/A-CASE-PARTIAL.json": "c205917a2bf417126d059cf92c3788cb7b1929eebf620182383fcdc823894e8a"
+  },
+  "sequences": [
+    {
+      "id": "B1-Q02-1",
+      "group": "B1",
+      "case_id": "Q02",
+      "repeat": 1,
+      "session_id": "4eab969bdcd44953bb18eaf36f8fa55c",
+      "execution_status": "failed",
+      "scoring": {
+        "status": "not_run",
+        "reason": "execution or scoring failed"
+      },
+      "trace_file": "B1-Q02-1.jsonl",
+      "model_calls": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "execution_status": "completed",
+          "latency_seconds": 3.060000017285347e-05,
+          "usage": {}
+        },
+        {
+          "turn": 2,
+          "execution_status": "failed"
+        }
+      ],
+      "started_at": "2026-11-28T04:06:59.410304+00:00",
+      "context_sha256": "ea8ff90ad1cafd38645eae731694cbd243a2fc30287b367708c2c650728bdaef",
+      "error": {
+        "type": "RuntimeError",
+        "message": "intentional offline failure at second turn"
+      },
+      "latency_seconds": 0.001084900000023481,
+      "finished_at": "2026-11-28T04:06:59.411387+00:00"
+    }
+  ],
+  "business_results_claimed": false,
+  "fixture_hashes_after": {
+    "evaluation/gold-v0.3/suite.json": "68d638c37e193c54aef0ad0dbe9b4737bb14cf3d16ee6a6ca984fce7718db102",
+    "fixtures/knowledge-v0.3/source_documents.json": "2eb04f2cdf7de53d911520f62fae3d2b92dae59d9a69596ee1635ffa2124aae1",
+    "fixtures/knowledge-v0.3/trusted_sources.json": "960d3a7f6571c1e7dfe095da5357cbb9473deaa5a1702ba617a33a4ca2ac974e",
+    "fixtures/knowledge-v0.3/variants/A-CASE-PARTIAL.json": "c205917a2bf417126d059cf92c3788cb7b1929eebf620182383fcdc823894e8a"
+  },
+  "fixtures_unchanged": true,
+  "execution_counts": {
+    "failed": 1
+  },
+  "scoring_counts": {
+    "not_run": 1
+  }
+}
