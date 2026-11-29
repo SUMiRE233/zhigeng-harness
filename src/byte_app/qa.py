@@ -61,7 +61,7 @@ class QuestionAnswerApp:
                 refs.append(deepcopy(ref))
         return value["answer"], refs
 
-    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now):
+    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None):
         run_id, record_id = uuid4().hex, uuid4().hex
         calls, stage, usage = 0, "input", {"input_tokens": "unknown", "output_tokens": "unknown"}
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
@@ -83,6 +83,13 @@ class QuestionAnswerApp:
                 return result("unavailable")
             if self.adapter.info.is_real and not self.allow_real:
                 return result("blocked", reason="real_adapter_requires_explicit_opt_in")
+            parents = deepcopy(parent_record_ids) if parent_record_ids is not None else []
+            if not isinstance(parents, list) or not all(isinstance(p, str) and p.strip() for p in parents):
+                return result("unavailable")
+            for parent_id in parents:
+                parent = self.history.read_record(parent_id, current_principal_id=principal, current_read_scopes=scopes, now=clock)
+                if parent["status"] != "available" or parent["record"]["session_id"] != session_id:
+                    return result("unavailable")
             stage = "context"
             listing = self.sources.list_current(current_read_scopes=scopes, now=clock)
             selected = [s for s in listing.get("sources", []) if s["document"]["project"] in {project, "common"}]
@@ -115,7 +122,7 @@ class QuestionAnswerApp:
                         "run_id": run_id, "simulation": not self.adapter.info.is_real}
             record = {"record_id": record_id, "session_id": session_id, "owner_id": principal, "question": question,
                       "answer": encoded(envelope), "required_scopes": sorted({project, *(s["document"]["project"] for s in selected)}),
-                      "created_at": clock, "dependencies": dependencies, "parent_record_ids": []}
+                      "created_at": clock, "dependencies": dependencies, "parent_record_ids": parents}
             # HistoryStore rechecks every sent paragraph under current ACLs in its
             # own write transaction; a model's sparse citation list cannot narrow it.
             saved = self.history.append_record(record, current_principal_id=principal, current_read_scopes=scopes, now=clock)
