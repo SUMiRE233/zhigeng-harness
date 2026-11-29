@@ -2,7 +2,7 @@
 
 当前设计基线 **v0.3 已获 sumire 批准**。T01—T11 已完成对应离线与整合验收；[T10—T11 主线交付](docs/releases/T10-T11-mainline.md)记录真实网关问答、引用和阶段结果。完整应用与 C01—C05 业务验收尚未完成。
 
-当前阶段已通过：单轮问答CLI、历史保存、原版本引用及撤权检查；使用项目指定网关完成5次真实合成资料请求。使用说明见 [T11](docs/implementation/T11-gateway-model.md)，前序版本见 [T01—T07](docs/releases/T01-T07-validated.md)、[T08](docs/releases/T08-validated.md)。下一步为确认后的原问题恢复。
+当前推进 [T12：授权确认后的原问题恢复](docs/coordination/T12-iteration.md)。已验收的单轮问答CLI、真实网关与引用主线见 [T10—T11交付](docs/releases/T10-T11-mainline.md)，现复用T07—T11接通确认后的新回答。
 
 从 [v0.3 审阅入口](docs/review-v0.3/00-review-guide.md) 开始，包含 12 项评审回应、搭建大纲、演示与 Gold、模拟原始资料、对照实验协议。
 
