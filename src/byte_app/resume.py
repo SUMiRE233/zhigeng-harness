@@ -53,7 +53,14 @@ class ResumeApp:
             return {"status": "unavailable", "model_calls": 0}
         record = original["record"]
         row = self.db.execute("SELECT record_id FROM app_issue_bindings WHERE issue_id=?", (issue_id,)).fetchone()
-        if row and row[0] != record_id: return {"status": "conflict", "model_calls": 0}
+        if row:
+            # Existing identifiers are not an existence/conflict oracle. Check
+            # the original history and pending issue through their public APIs
+            # under this actor before exposing any binding comparison.
+            if self.bound(issue_id, auth, now) is None:
+                return {"status": "unavailable", "model_calls": 0}
+            if row[0] != record_id:
+                return {"status": "conflict", "model_calls": 0}
         issue = {"issue_id": issue_id, "owner_id": record["owner_id"], "question": record["question"], "gap": gap,
                  "required_confirmation_scopes": confirmation_scopes, "required_read_scopes": record["required_scopes"],
                  "evidence_refs": record["dependencies"], "created_at": now}

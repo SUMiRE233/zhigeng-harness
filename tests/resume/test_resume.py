@@ -1,6 +1,7 @@
 from contextlib import redirect_stdout
 from copy import deepcopy
 import importlib.util
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -81,6 +82,45 @@ class ResumeTests(unittest.TestCase):
         self.app.confirm(self.event, auth=self.auth, now=NOW)
         self.assertEqual(self.resume()["model_calls"], 0)
         self.assertEqual(len(self.stub.calls), 1)
+
+    def test_create_other_owner_existing_binding_unavailable_without_calls(self):
+        other_auth = {"principal_id": "other", "authenticated": True}
+        other_identity = self.app.identity(other_auth, NOW)
+        own = self.app.qa.ask("other own question", "A", "other-session", **other_identity)
+        self.assertEqual(own["status"], "saved")
+        count = len(self.stub.calls)
+        self.assertEqual(self.app.pending.read_pending("issue", **other_identity)["status"], "unavailable")
+        value = self.app.create(own["record_id"], "issue", "gap", ["A"], auth=other_auth, now=NOW)
+        self.assertEqual(value, {"status": "unavailable", "model_calls": 0})
+        self.assertEqual(len(self.stub.calls), count)
+        self.assertEqual(self.app.status("issue", auth=self.auth, now=NOW)["record_id"], self.rid)
+
+    def test_create_revoked_existing_binding_unavailable_with_readable_new_record(self):
+        # The proposed common-only record stays readable; the original A record
+        # and issue are revoked. A comparison must not expose their binding.
+        own = self.app.qa.ask("common-only question", "common", "common-session", **self.identity)
+        self.assertEqual(own["status"], "saved")
+        source = self.app.qa.sources.list_current(current_read_scopes=["A"], now=NOW)["sources"][0]
+        revoked = {key: deepcopy(source[key]) for key in ("source_key", "document", "trusted_source")}
+        revoked.update(read_scopes=[], ingested_at=LATER)
+        self.assertEqual(self.app.qa.sources.publish_batch([revoked])["status"], "published")
+        current = self.identity | {"now": LATER}
+        self.assertEqual(self.app.qa.read_history(own["record_id"], **current)["status"], "available")
+        self.assertEqual(self.app.pending.read_pending("issue", **current)["status"], "unavailable")
+        count = len(self.stub.calls)
+        value = self.app.create(own["record_id"], "issue", "gap", ["A"], auth=self.auth, now=LATER)
+        self.assertEqual(value, {"status": "unavailable", "model_calls": 0})
+        self.assertEqual(len(self.stub.calls), count)
+
+    def test_create_authorized_owner_binding_conflict_without_calls(self):
+        own = self.app.qa.ask("another own question", "common", "own-session", **self.identity)
+        self.assertEqual(own["status"], "saved")
+        self.assertEqual(self.app.pending.read_pending("issue", **self.identity)["status"], "available")
+        count = len(self.stub.calls)
+        value = self.app.create(own["record_id"], "issue", "gap", ["A"], auth=self.auth, now=NOW)
+        self.assertEqual(value, {"status": "conflict", "model_calls": 0})
+        self.assertEqual(len(self.stub.calls), count)
+        self.assertEqual(self.app.status("issue", auth=self.auth, now=NOW)["record_id"], self.rid)
 
     def test_wrong_issue_event_command_and_other_owner_zero_calls(self):
         self.ready()
@@ -176,9 +216,28 @@ class ResumeTests(unittest.TestCase):
         self.assertEqual(len(self.stub.calls), 2)
 
     def test_full_actual_cli_demo(self):
-        summary = demo.demo(Path(self.temp.name) / "full-demo", demo.EvidenceStub())
+        output = Path(self.temp.name) / "full-demo"
+        adapter = demo.EvidenceStub()
+        summary = demo.demo(output, adapter)
         self.assertTrue(summary["passed"])
         self.assertEqual(summary["actual_calls"], 2)
+        command = json.loads((output / "publication-command.json").read_text(encoding="utf8"))
+        document = command["source_item"]["document"]
+        text = document["paragraphs"][0]["text"]
+        for fragment in ("A-LIMIT-1", "A-CHANNEL", "2026-11-30T00:00:00+08:00", "上海", "服饰新增", "家居新增", "原流程补件", "不替代", "本人", "假设", "非真实组织审批", "未决条件"):
+            self.assertIn(fragment, text)
+        self.assertEqual(document["content_sha256"], hashlib.sha256(text.encode("utf8")).hexdigest())
+        original_context = json.loads(adapter.calls[0][1]["content"])
+        resumed_context = json.loads(adapter.calls[1][1]["content"])
+        self.assertFalse(any(d["source_key"]["namespace"] == "synthetic-resume" for d in original_context["documents"]))
+        supplied = [d for d in resumed_context["documents"] if d["source_key"] == command["source_item"]["source_key"]]
+        self.assertEqual(len(supplied), 1)
+        self.assertEqual(supplied[0]["document"], document)
+        steps = json.loads((output / "cli-steps.json").read_text(encoding="utf8"))
+        opened = [s["result"] for s in steps if s["argv"][0] == "open-citation" and s["result"].get("reference", {}).get("source_key") == command["source_item"]["source_key"]]
+        self.assertEqual(len(opened), 1)
+        self.assertEqual(opened[0]["source"]["paragraph"], document["paragraphs"][0])
+        self.assertIn("不判断业务结论", summary["resume"]["answer"]["answer"])
 
     def test_cli_fake_gateway_shared_two_calls_and_explicit_guard(self):
         from byte_app.gateway import GatewayAdapter

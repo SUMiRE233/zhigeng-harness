@@ -57,10 +57,10 @@ def demo(output, adapter, *, allow_real=False):
     pending = call("status", times[0], "--issue-id", "issue")
     resume_args = ["--issue-id", "issue", "--event-id", "event", "--command-id", "command", "--attempt-id", "attempt"]
     no_input = call("resume", times[0], *resume_args)
-    event = write("event.json", {"event_id": "event", "issue_id": "issue", "statement": "【合成】本人显式提交适用关系说明，完整正文须由独立发布指令提供。", "occurred_at": times[1]})
+    event = write("event.json", {"event_id": "event", "issue_id": "issue", "statement": "【本人合成推演，非组织批准】我设定 A-LIMIT-1 的服饰新增暂停继续有效，A-CHANNEL 的继续受理仅指三地家居新增和已审批服饰原流程补件，不包括上海服饰新申请。此为假设，真实适用关系仍需有权主体确认；完整正文须由独立发布指令提供。", "occurred_at": times[1]})
     call("confirm", times[1], "--input", event)
     no_publication = call("resume", times[1], *resume_args)
-    paragraphs = [{"id": "SYNTHETIC-RELATION#p1", "text": "【合成演示补充，仅用于流程测试】本说明仅适用于项目A本次演示中的通知适用关系。发布通知与上传材料属于不同来源身份；同文不代表同等发布效力。演示范围内以本补充明确的适用说明联合原通知查证，上传材料不能单独替代发布身份。该文字是本人合成输入，不是主办方或真实组织的批准。"}]
+    paragraphs = [{"id": "SYNTHETIC-RELATION#p1", "text": "【本人明确设定的合成推演，仅用于项目A流程演示，非真实组织审批】针对原问题‘现在上海服饰还能提交零售试点新申请吗？’，本人设定如下假设适用关系：自2026-11-30T00:00:00+08:00起，A-LIMIT-1《零售试点新增申请安排》的服饰新增申请暂停仍适用于上海、江苏、浙江，恢复新增的日期未设定；已经审批的服饰客户继续按原安排执行。在本推演中，A-CHANNEL《零售客户受理口径》的‘继续提交’仅限这三地家居新增申请，以及已审批服饰客户的原流程补件，不包括服饰新客户或服饰新增试点申请。因此在上述日期起的本合成假设内，上海服饰新申请仍暂停，A-CHANNEL不替代A-LIMIT-1的服饰新增暂停范围。该限定是本人新给定的假设，不是两份原通知已证实的真实口径；原通知字面冲突及其发布身份仍须保留并查证，上传材料不因正文相同而获得正式发布身份。本补充只证明本人提交了该合成推演，不证明真实组织批准、冲突已正式解决或业务可执行；真实回答可以保留需有权主体确认适用关系及恢复日期等未决条件。"}]
     document = {"id": "SYNTHETIC-RELATION", "title": "合成通知适用关系补充", "project": "A", "kind": "synthetic_supplement", "published_at": times[2], "effective_from": times[2], "logical_source_id": "synthetic-relation", "paragraphs": paragraphs, "content_sha256": hashlib.sha256(paragraphs[0]["text"].encode()).hexdigest()}
     item = {"source_key": {"namespace": "synthetic-resume", "upstream_source_id": "supplement"}, "document": document, "read_scopes": ["A"], "ingested_at": times[2],
             "trusted_source": {"issuer_authenticated": True, "publication_class": "synthetic_personal_supplement", "publisher_id": "synthetic-owner", "authorized_scope": ["A"], "provenance": "local synthetic operator", "confirmation_status": "synthetic_input_not_organization_approval"}}

@@ -75,3 +75,13 @@ python -B -X utf8 -m unittest discover -s tests/resume -p "test_*.py" -v
 本轮实际执行：恢复专项 13 项与冻结 187 项全部通过，共 200 项。冻结目录使用同一 unittest discover 命令，仅替换目录为 gateway、app、publication、confirmation、pending、relations、consumption、history、core、evaluation。完整命令、退出码和逐目录日志位于 `.coordination/runtime/T12-offline-verification/results.json` 及同目录日志。独立命令行演示位于 `.coordination/runtime/T12-offline-demo/`，summary.passed=true，actual_calls=2；fake 网关完整演示也由专项实际执行，两次请求均为内存 fake opener。
 
 开发中曾出现测试夹具错误：同接入时刻修改来源触发既有冲突门禁，另一次将 read_current 返回误当作含 source_key。已修正夹具为明确较晚接入时间、先断言发布成功，并显式使用原引用的 source_key；不改冻结组件或降低拒绝判据。最终结果以上述完整回归日志为准。
+
+## 第一次局部修复：R1 / R2
+
+R1：create 遇到已有应用绑定时，先以当前主体调用公开 API 重新授权原历史记录、原问答展示和原 pending 事项；任一不可读统一 unavailable，只有全部可读后才比较 record_id 并返回本人绑定 conflict。新增三个回归分别覆盖：other 持有自己合法记录和相同资料权限但不可探测他人绑定；原 A 依据撤权后，即使新提议的 common-only 记录仍可读，也不暴露原绑定冲突；本人当前有权读取已有绑定时仍可得到合法 conflict。三种创建操作均断言零新增模型调用。
+
+R2：补充来源明确给出**本人合成推演**，不是声称查明真实通知口径：自 2026-11-30T00:00:00+08:00 起，假设 A-LIMIT-1 的服饰新增暂停继续覆盖上海、江苏、浙江；假设 A-CHANNEL 的继续受理只覆盖三地家居新增及已审批服饰的原流程补件，不覆盖服饰新客户或新增试点申请，且不替代该暂停。恢复日期未设定。该假设与原问题直接对应，同时明确原通知字面冲突、发布身份及真实适用关系仍待有权主体确认，模型可以保留未决条件。
+
+输入回执同样标明本人假设；完整正文仍经独立发布命令、完整哈希和原有授权机制接入。没有更换成真实组织发布身份，没有修改 Gold 或原素材，也没有把模拟输出改成业务结论。专项对生成的 publication-command.json、实际适配器第二次接收的完整 document、实际展开引用的 paragraph 做内容一致性校验，并断言原第一次模型输入不含该补充。两次调用与原有 completed 判定保持原样，不强迫真实模型采纳合成结论。
+
+修复后实际执行：恢复专项 16 项及冻结 187 项全部通过，共 203 项。逐目录命令、退出码、原始日志与独立演示日志位于 `.coordination/runtime/T12-R1-R2-offline-verification/`，汇总为 `results.json`。新独立离线演示位于 `.coordination/runtime/T12-R1-R2-offline-demo/`，实际两次 stub 调用；原初版演示和测试证据保持不变。本轮没有读取真实 `.env`、发起网络或真实模型请求。
