@@ -1,18 +1,18 @@
 # byte 比赛方案审阅
 
-当前设计基线 **v0.3 已获 sumire 批准**。现已具备[可直接操作的中文终端闭环](docs/releases/T13-usable-workbench.md)：T01—T13 完成对应阶段验收。完整应用与 C01—C05 业务验收尚未完成。
+当前设计基线 **v0.3 已获 sumire 批准**。现已具备[可直接试用的本地页面](docs/releases/T14-local-web.md)：T01—T14 完成对应阶段验收。完整应用与 C01—C05 业务验收尚未完成。
 
-当前入口无需手写 JSON、ID 或时间：文本导入 → 问答/引用 → 待确认 → 本人输入 → 独立发布 → 原问题新答 → 新旧对照，支持退出重开。使用与范围见 [T13操作说明](docs/implementation/T13-terminal-workbench.md)。
+当前可在浏览器完成：文本导入 → 问答/引用 → 待确认 → 本人输入 → 独立发布 → 原问题新答 → 新旧对照，支持刷新续用。见 [页面说明](docs/implementation/T14-local-web.md)；[终端入口](docs/implementation/T13-terminal-workbench.md)继续可用。
 
 ## 开始使用
 
 在仓库根目录运行（真实模式，当前仅合成资料外发授权）：
 
 ```powershell
-python -B -X utf8 evaluation/app/workbench.py --workspace my-work --adapter gateway --allow-real
+python -B -X utf8 evaluation/app/web.py --workspace my-work --adapter gateway --allow-real
 ```
 
-按中文菜单操作，先导入 UTF-8 文本。退出后用同名 workspace 继续；网关读取项目 `.env`，不回退原生地址。省略 `--adapter gateway --allow-real` 为离线流程模拟。
+打开终端打印的本机地址，默认 http://127.0.0.1:8765/ ，按页面分区操作；按 Ctrl+C 停止。重启同名 workspace 继续，CLI与网页共享数据和预算。网关读取项目 `.env`，不回退原生地址。省略 `--adapter gateway --allow-real` 为离线流程模拟。
 
 从 [v0.3 审阅入口](docs/review-v0.3/00-review-guide.md) 开始，包含 12 项评审回应、搭建大纲、演示与 Gold、模拟原始资料、对照实验协议。
 
