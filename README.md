@@ -1,8 +1,18 @@
 # byte 比赛方案审阅
 
-当前设计基线 **v0.3 已获 sumire 批准**。T01—T12 已完成对应阶段验收；[T12 主线交付](docs/releases/T12-confirmation-resume.md)记录确认、发布、原问题新回答及真实网关验证。完整应用与 C01—C05 业务验收尚未完成。
+当前设计基线 **v0.3 已获 sumire 批准**。现已具备[可直接操作的中文终端闭环](docs/releases/T13-usable-workbench.md)：T01—T13 完成对应阶段验收。完整应用与 C01—C05 业务验收尚未完成。
 
-当前已接通本人合成资料的 CLI 闭环：原回答 → 待确认 → 显式输入 → 独立授权发布 → 原问题新回答 → 原版本引用与撤权检查。操作见 [T12](docs/implementation/T12-confirmation-resume.md)，前一阶段见 [T10—T11交付](docs/releases/T10-T11-mainline.md)。
+当前入口无需手写 JSON、ID 或时间：文本导入 → 问答/引用 → 待确认 → 本人输入 → 独立发布 → 原问题新答 → 新旧对照，支持退出重开。使用与范围见 [T13操作说明](docs/implementation/T13-terminal-workbench.md)。
+
+## 开始使用
+
+在仓库根目录运行（真实模式，当前仅合成资料外发授权）：
+
+```powershell
+python -B -X utf8 evaluation/app/workbench.py --workspace my-work --adapter gateway --allow-real
+```
+
+按中文菜单操作，先导入 UTF-8 文本。退出后用同名 workspace 继续；网关读取项目 `.env`，不回退原生地址。省略 `--adapter gateway --allow-real` 为离线流程模拟。
 
 从 [v0.3 审阅入口](docs/review-v0.3/00-review-guide.md) 开始，包含 12 项评审回应、搭建大纲、演示与 Gold、模拟原始资料、对照实验协议。
 
