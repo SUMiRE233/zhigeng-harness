@@ -47,7 +47,7 @@ adapter = GatewayAdapter(env_file=project_env, model="gpt-6.1-sol",
 
 只接收正常 2xx、非空字符串 content、finish_reason=stop。HTTP错误、超时、空/畸形响应、其他结束原因及 length 截断均失败，不伪装成完整回答。prompt_tokens/completion_tokens 的有效非负整数映射为 input_tokens/output_tokens；缺失字段保持未知，应用/审阅层显示 unknown，不填零、不估费用。原请求 JSON 保留 model、reasoning_effort、max_completion_tokens、messages。
 
-API key 和 Authorization 请求头不进入 AdapterInfo、调用记录或异常。原始 HTTP 错误正文不读取、不回显给 QA trace；错误只有固定分类码。正常 HTTP 响应正文可作为受控证据保留，但已知密钥和敏感键先脱敏，包括响应意外回显 key 的情况。请求头只用于 urllib Request，在测试内存检查，不写证据。
+API key 和 Authorization 请求头不进入 AdapterInfo、调用记录或异常。原始 HTTP 错误正文不读取、不回显给 QA trace；错误只有固定分类码。2xx 响应先完整解析 JSON，再统一脱敏后保存结构化 response；不保存解析前的 response_text，畸形或无法解析的原响应保守丢弃。脱敏覆盖 JSON 转义回显、嵌套 JSON 字符串中的敏感字段，以及字符串中多层转义后可恢复的已知密钥；发现已知密钥时可保守遮蔽整个字符串。成功和失败路径共用这一份安全表示，结构化响应不保证原字节格式。请求头只用于 urllib Request，在测试内存检查，不写证据。
 
 ## 协调端小量实测
 
@@ -65,7 +65,7 @@ python -B -X utf8 evaluation/app/real_smoke.py --output .coordination/runtime/T1
 
 ## 离线验证与结果限制
 
-本轮实际执行结果（Builder）：gateway 新增 12 项全部通过；冻结 app 16 项及其余 155 项回归全部通过，共 183 项。各目录原始日志和退出码位于 `.coordination/runtime/T11-offline-verification/`，汇总为其中 `results.json`。每个目录使用下方同一 unittest discover 命令，仅替换 `tests/gateway` 为对应目录：app、publication、confirmation、pending、relations、consumption、history、core、evaluation。
+初次交付实际执行结果（Builder）：gateway 新增 12 项全部通过；冻结 app 16 项及其余 155 项回归全部通过，共 183 项。初次日志保留在 `.coordination/runtime/T11-offline-verification/`，不覆盖失败审阅证据。每个目录使用下方同一 unittest discover 命令，仅替换 `tests/gateway` 为对应目录：app、publication、confirmation、pending、relations、consumption、history、core、evaluation。
 
 其中 mock smoke 实际共享同一适配器执行 4 次 fake opener 调用，两条应用问答均保存并展开引用，撤权后的历史/引用不可见且再问零新增调用；这不是四次真实请求。Builder 未读取真实 `.env`、未发起网络请求，真实网关验证由协调端执行。
 
@@ -76,3 +76,9 @@ python -B -X utf8 -m unittest discover -s tests/gateway -p "test_*.py" -v
 专项使用临时假 key、fake opener 和本地合成库，无真实配置和网络。覆盖指定来源、路径保留、无回退/重定向/重试、正常 TLS、上限计数、错误脱敏、usage、截断、CLI 显式开关及共享四次驱动。冻结 app 16 项与前序 155 项按原目录回归。
 
 小量真实运行也只证明特定网关、配置和这几个样本可运行。尚未证明优于 B1、覆盖完整知识库、C01—C05 完整业务通过。真实批准、确认后原问题恢复、UI 和提醒仍留后续；mock 通过不能替代真实网关结果。
+
+## T11-R1/R2 局部修复验证
+
+usage 提取已与回答有效性分离：在检查 choices、content 和 finish_reason 前，逐字段保留有效非负整数。截断、空 choices 等失败仍保留已知用量；一项无效不会抹掉另一项有效值，无效 usage 仍使调用失败。驱动 summary 的每次调用均提供 input_tokens/output_tokens，缺失或无效字段为 unknown，保留真实零值。失败状态、请求计数、上限和零自动重试保持不变。
+
+本轮实际执行 gateway 16 项及冻结 171 项，共 187 项全部通过。命令仍为上述 unittest discover，逐目录日志、完整命令及退出码位于 `.coordination/runtime/T11-R1-R2-offline-verification/results.json` 和同目录日志。新增回归覆盖成功、截断、非法结构、畸形原字节、多层 JSON 转义和嵌套敏感字段；对持久化 JSON 递归解码检查假密钥不能恢复，并核对失败 smoke 的已知/unknown 用量槽位。成功和失败 smoke 均实际检查生成的 JSON 证据。仅使用临时假密钥及 fake opener；没有读取真实 `.env` 或发起网络请求。

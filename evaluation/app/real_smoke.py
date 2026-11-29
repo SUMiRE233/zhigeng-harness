@@ -75,7 +75,7 @@ def execute_smoke(output, adapter):
                "B1_execution": baseline["execution_counts"], "B1_scoring": baseline["scoring_counts"],
                "app_saved": sum(r.get("answer", {}).get("status") == "saved" for r in results),
                "revocation_checks": [r["revocation"] for r in results], "elapsed_seconds": time.perf_counter()-started,
-               "calls": [{"number": c["number"], "status": c["status"], "latency_seconds": c["latency_seconds"], "usage": c.get("usage", "unknown"), "error": c.get("error")} for c in calls],
+               "calls": [{"number": c["number"], "status": c["status"], "latency_seconds": c["latency_seconds"], "usage": {key: c.get("usage", {}).get(key, "unknown") for key in ("input_tokens", "output_tokens")}, "error": c.get("error")} for c in calls],
                "strict_B1_H_gain_claimed": False, "not_run": ["C01-C05_complete_business_acceptance", "real_approval", "UI", "reminders"]}
     summary["path_checks_passed"] = all(r["history"] == "available" and isinstance(r["citations"], list) and bool(r["citations"]) and all(v == "available" for v in r["citations"])
                                             and r["revocation"] == {"history": "unavailable", "citation": "unavailable", "ask": "unavailable", "new_network_calls": 0, "app_attempts": 0}

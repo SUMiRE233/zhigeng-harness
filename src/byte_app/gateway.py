@@ -78,7 +78,26 @@ class GatewayAdapter:
         return deepcopy(self._calls)
 
     def _redact(self, value):
-        if isinstance(value, str): return value.replace(self.__key, "[REDACTED]")
+        if isinstance(value, str):
+            # Inspect JSON escape layers too: the original representation must
+            # not let a reader recover a credential by decoding it later.
+            decoded = value
+            escape = r'\\u[dD][89aAbB][0-9a-fA-F]{2}\\u[dD][c-fC-F][0-9a-fA-F]{2}|\\u[0-9a-fA-F]{4}|\\["\\/bfnrt]'
+            while True:
+                if self.__key in decoded:
+                    return "[REDACTED]"
+                expanded = re.sub(escape, lambda m: json.loads('"' + m[0] + '"'), decoded)
+                if expanded == decoded:
+                    break
+                decoded = expanded
+            # Content can itself be a serialized JSON answer or nested metadata.
+            try:
+                nested = json.loads(value)
+            except (ValueError, RecursionError):
+                return value
+            if isinstance(nested, (dict, list, str)) and nested != value:
+                return json.dumps(self._redact(nested), ensure_ascii=False)
+            return value
         if isinstance(value, list): return [self._redact(v) for v in value]
         if isinstance(value, dict):
             return {self._redact(str(k)): "[REDACTED]" if str(k).lower() in {"authorization", "api_key", "openai_api_key", "x-api-key"} else self._redact(v) for k, v in value.items()}
@@ -103,27 +122,38 @@ class GatewayAdapter:
                 raw = response.read(8_000_001)
             if len(raw) > 8_000_000:
                 raise GatewayError("gateway_response_too_large")
-            call["response_text"] = self._redact(raw.decode("utf-8", errors="replace"))
             try:
                 body = json.loads(raw.decode("utf-8"))
+                if not isinstance(body, dict):
+                    raise GatewayError("gateway_invalid_response")
+                # Persist only this sanitized representation, including failures.
+                # Malformed raw bytes are deliberately never retained.
+                safe_body = self._redact(body)
+                call["response"] = safe_body
+                usage = {}
+                raw_usage = body.get("usage")
+                invalid_usage = raw_usage is not None and not isinstance(raw_usage, dict)
+                if isinstance(raw_usage, dict):
+                    for raw_key, key in (("prompt_tokens", "input_tokens"), ("completion_tokens", "output_tokens")):
+                        if raw_key in raw_usage:
+                            amount = raw_usage[raw_key]
+                            if type(amount) is int and amount >= 0:
+                                usage[key] = amount
+                            else:
+                                invalid_usage = True
+                call["usage"] = deepcopy(usage)
+                if invalid_usage:
+                    raise GatewayError("gateway_invalid_usage")
                 choice = body["choices"][0]
                 reason = choice["finish_reason"]
                 content = choice["message"]["content"]
                 if reason == "length": raise GatewayError("gateway_output_truncated")
                 if reason != "stop" or not isinstance(content, str) or not content.strip():
                     raise GatewayError("gateway_invalid_response")
-                usage = {}
-                raw_usage = body.get("usage") or {}
-                for raw_key, key in (("prompt_tokens", "input_tokens"), ("completion_tokens", "output_tokens")):
-                    if raw_key in raw_usage:
-                        amount = raw_usage[raw_key]
-                        if type(amount) is not int or amount < 0: raise GatewayError("gateway_invalid_usage")
-                        usage[key] = amount
             except GatewayError:
                 raise
             except Exception:
                 raise GatewayError("gateway_invalid_response") from None
-            safe_body = self._redact(body)
             call.update(status="completed", response=safe_body, usage=deepcopy(usage))
             return Response(self._redact(content), usage=usage, provider_metadata={"gateway_call": call["number"], "response": safe_body, "latency_seconds": time.perf_counter() - started})
         except GatewayError as error:

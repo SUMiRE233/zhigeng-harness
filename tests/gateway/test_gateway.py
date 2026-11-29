@@ -134,6 +134,105 @@ class GatewayTests(unittest.TestCase):
             kwargs[field] = value
             with self.assertRaises(GatewayError): GatewayAdapter(**kwargs)
 
+    def assert_no_recoverable_key(self, value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                self.assert_no_recoverable_key(key)
+                self.assert_no_recoverable_key(item)
+        elif isinstance(value, list):
+            for item in value: self.assert_no_recoverable_key(item)
+        elif isinstance(value, str):
+            self.assertNotIn(KEY, value)
+            try: decoded = json.loads(value)
+            except (ValueError, RecursionError): return
+            if decoded != value: self.assert_no_recoverable_key(decoded)
+
+    def test_escaped_credentials_cannot_be_recovered_from_persisted_responses(self):
+        for reason, choices in (("stop", None), ("length", None), ("stop", [])):
+            with self.subTest(reason=reason, choices=choices):
+                # The wire does not contain the plaintext key; JSON decoding does.
+                nested = json.dumps({"authorization": "OTHER-SECRET", "value": KEY})
+                body = {"choices": choices if choices is not None else [{"finish_reason": reason, "message": {"content": nested}}],
+                        "api_key": KEY, "metadata": {"nested": json.dumps({"api_key": "OTHER-SECRET"})},
+                        "usage": {"prompt_tokens": 12, "completion_tokens": 1024}}
+                raw = json.dumps(body).replace("fake", r"f\u0061ke").encode()
+                self.assertNotIn(KEY.encode(), raw)
+                adapter = self.adapter(FakeOpener(Reply(raw)))
+                artifacts = {}
+                if reason == "stop" and choices is None:
+                    response = adapter.generate([])
+                    artifacts.update(content=response.content, metadata=response.provider_metadata)
+                else:
+                    with self.assertRaises(GatewayError): adapter.generate([])
+                artifacts["calls"] = adapter.calls
+                path = Path(self.temp.name) / "persisted.json"
+                path.write_text(json.dumps(artifacts), encoding="utf8")
+                persisted = json.loads(path.read_text(encoding="utf8"))
+                self.assert_no_recoverable_key(persisted)
+                self.assertNotIn("OTHER-SECRET", json.dumps(persisted))
+                self.assertNotIn("response_text", persisted["calls"][0])
+                self.assertEqual(adapter.request_count, 1)
+
+    def test_nested_escape_echo_and_malformed_bytes_are_not_persisted(self):
+        # Repeated JSON string escaping also cannot survive content/request traces.
+        encoded = KEY.replace("a", r"\u0061")
+        for _ in range(3): encoded = json.dumps(encoded)
+        body = {"choices": [{"finish_reason": "stop", "message": {"content": encoded}}]}
+        adapter = self.adapter(FakeOpener(Reply(body)))
+        response = adapter.generate([{"role": "user", "content": encoded}])
+        self.assert_no_recoverable_key(json.loads(json.dumps([adapter.calls, response.content, response.provider_metadata])))
+        self.assertEqual(response.content, "[REDACTED]")
+        malformed = b'{"api_key":"' + KEY.replace("a", r"\u0061").encode() + b'", BROKEN'
+        adapter = self.adapter(FakeOpener(Reply(malformed)))
+        with self.assertRaisesRegex(GatewayError, "gateway_invalid_response"): adapter.generate([])
+        self.assertNotIn("response", adapter.calls[0])
+        self.assertNotIn("response_text", adapter.calls[0])
+        self.assert_no_recoverable_key(adapter.calls)
+        self.assertEqual(adapter.calls[0]["status"], "failed")
+
+    def test_failed_responses_keep_each_valid_usage_field(self):
+        for choices, usage, expected in (
+            ([{"finish_reason": "length", "message": {"content": "partial"}}], {"prompt_tokens": 12, "completion_tokens": 1024}, {"input_tokens": 12, "output_tokens": 1024}),
+            ([], {"prompt_tokens": 12, "completion_tokens": 1024}, {"input_tokens": 12, "output_tokens": 1024}),
+            ([], {"prompt_tokens": 12}, {"input_tokens": 12}),
+            ([], {"prompt_tokens": 12, "completion_tokens": -1}, {"input_tokens": 12}),
+            ([], {"prompt_tokens": True, "completion_tokens": 0}, {"output_tokens": 0}),
+            ([], None, {})):
+            opener = FakeOpener(Reply({"choices": choices, "usage": usage}))
+            adapter = self.adapter(opener, max_requests=1)
+            with self.assertRaises(GatewayError): adapter.generate([])
+            self.assertEqual(adapter.calls[0]["usage"], expected)
+            self.assertEqual(adapter.calls[0]["status"], "failed")
+            with self.assertRaisesRegex(GatewayError, "gateway_request_limit"): adapter.generate([])
+            self.assertEqual((adapter.request_count, len(opener.requests)), (1, 1))
+
+    def test_smoke_failed_usage_summary_preserves_known_and_unknown_slots(self):
+        spec = importlib.util.spec_from_file_location("gateway_failed_smoke_test", ROOT / "evaluation/app/real_smoke.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        class Opener:
+            def __init__(self): self.count = 0
+            def open(self, request, timeout):
+                self.count += 1
+                usage = {"prompt_tokens": 12, "completion_tokens": 1024} if self.count % 2 else {"prompt_tokens": 7, "completion_tokens": -1}
+                body = {"choices": [{"finish_reason": "length", "message": {"content": "partial"}}], "usage": usage, "api_key": KEY}
+                return Reply(json.dumps(body).replace("fake", r"f\u0061ke").encode())
+        adapter = self.adapter(Opener())
+        root = ROOT / ".coordination/runtime"
+        root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=root) as parent:
+            output = Path(parent) / "failed-smoke"
+            report = module.execute_smoke(output, adapter)
+            self.assertEqual(report, json.loads((output / "summary.json").read_text(encoding="utf8")))
+            self.assertEqual(report["request_count"], 4)
+            self.assertEqual(report["app_saved"], 0)
+            self.assertFalse(report["path_checks_passed"])
+            self.assertTrue(all(c["status"] == "failed" for c in report["calls"]))
+            self.assertEqual([c["usage"] for c in report["calls"]], [
+                {"input_tokens": 12, "output_tokens": 1024}, {"input_tokens": 7, "output_tokens": "unknown"}] * 2)
+            for artifact in output.rglob("*.json"):
+                self.assert_no_recoverable_key(json.loads(artifact.read_text(encoding="utf8")))
+
     def test_cli_opt_in_and_history_do_not_construct_gateway_without_allow(self):
         runtime_root = ROOT / ".coordination/runtime"
         runtime_root.mkdir(parents=True, exist_ok=True)
@@ -182,7 +281,9 @@ class GatewayTests(unittest.TestCase):
                     doc = json.loads(messages[1]["content"])["documents"][0]
                     content = json.dumps({"answer": "synthetic mock only", "citations": [{"source_key": doc["source_key"], "version_id": doc["version_id"], "paragraph_id": doc["document"]["paragraphs"][0]["id"]}]})
                 else: content = "synthetic baseline mock only"
-                return Reply({"choices": [{"finish_reason": "stop", "message": {"content": content}}], "usage": {"prompt_tokens": 10, "completion_tokens": 20}})
+                body = {"choices": [{"finish_reason": "stop", "message": {"content": content}}], "usage": {"prompt_tokens": 10, "completion_tokens": 20},
+                        "api_key": KEY, "metadata": json.dumps({"authorization": "OTHER-SECRET"})}
+                return Reply(json.dumps(body).replace("fake", r"f\u0061ke").encode())
         adapter = self.adapter(Opener())
         root = ROOT / ".coordination/runtime"
         root.mkdir(parents=True, exist_ok=True)
@@ -193,6 +294,10 @@ class GatewayTests(unittest.TestCase):
             self.assertTrue(report["path_checks_passed"])
             self.assertTrue(all(v["new_network_calls"] == 0 for v in report["revocation_checks"]))
             self.assertNotIn(KEY, "".join(p.read_text(encoding="utf8") for p in (Path(parent)/"new-smoke").rglob("*.json")))
+            for artifact in (Path(parent) / "new-smoke").rglob("*.json"):
+                value = json.loads(artifact.read_text(encoding="utf8"))
+                self.assert_no_recoverable_key(value)
+                self.assertNotIn("OTHER-SECRET", json.dumps(value))
 
 
 if __name__ == "__main__": unittest.main()
