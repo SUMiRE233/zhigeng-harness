@@ -19,9 +19,19 @@ def text(value):
 
 
 class WebApp:
-    def __init__(self, runtime, *, mode="stub", factory=None):
+    def __init__(self, runtime, *, mode="stub", factory=None, projects=None):
         self.runtime, self.mode = Path(runtime), mode
+        fresh = not (self.runtime / "operator.json").exists()
+        if projects is not None and (not projects or any(p not in {"A","B"} for p in projects)):
+            raise ValueError("only authorized local A/B projects")
         bootstrap(self.runtime)
+        if fresh and projects is not None:
+            config = json.loads((self.runtime / "operator.json").read_text(encoding="utf8"))
+            grants = config["principals"][config["operator"]]
+            chosen = sorted(set(projects))
+            grants["confirmation"].update(read_scopes=chosen+["common"], confirmation_scopes=chosen)
+            grants["publication"].update(projects=chosen, read_scopes=chosen+["common"], grantable_read_scopes=chosen)
+            (self.runtime / "operator.json").write_text(json.dumps(config,ensure_ascii=False,indent=2),encoding="utf8")
         self.index = Index(self.runtime)
         self.adapter = LazyAdapter(self.index, self.runtime, mode, factory)
 
@@ -37,33 +47,52 @@ class WebApp:
                   "answer": {"record_id"}, "citation": {"record_id", "index"}, "create": {"record_id", "gap"},
                   "confirm": {"issue_id", "statement"}, "publish": {"issue_id", "title", "text", "confirmed"},
                   "resume": {"issue_id", "new_attempt"}, "compare": {"issue_id"}}
-        if action not in fields or not isinstance(data, dict) or set(data) != fields[action]:
+        combinations = [fields[action]] if action in fields else []
+        if action == "import": combinations.append(fields[action] | {"project"})
+        if action == "ask": combinations += [fields[action] | {"project"}, fields[action] | {"project","continue_record_id"}]
+        if not isinstance(data, dict) or set(data) not in combinations:
             return {"status": "rejected", "message": "未知操作或输入字段。"}
         identity = app.identity(auth, now())
         if identity is None:
             return {"status": "unavailable", "records": [], "issues": [], "message": "本人当前授权不可用。"}
+        projects = [p for p in ("A","B") if p in identity["current_read_scopes"]]
+        if action in {"import","ask"} and data.get("project","A") not in projects:
+            return {"status":"unavailable","model_calls":0}
         if action == "state":
             records, issues = [], []
             for row in self.index.db.execute("SELECT id FROM records ORDER BY rowid"):
                 value = app.qa.read_history(row[0], **identity)
-                if value["status"] == "available": records.append({"record_id": row[0], "question": value["question"]})
+                if value["status"] == "available": records.append({"record_id": row[0], "question": value["question"], "project":value["project"]})
             for row in self.index.db.execute("SELECT * FROM issues ORDER BY rowid"):
                 value = app.status(row["id"], auth=auth, now=now())
                 if value["status"] == "pending":
+                    original = app.qa.read_history(row["record_id"], **identity)
+                    if original["status"] != "available": continue
                     event = app.intake.read_event(row["event_id"], auth_context=auth, now=now()) if row["event_id"] else {"status": "not_recorded"}
                     publication = app.publication.read_command(row["command_id"], auth_context=auth, now=now()) if row["command_id"] else {"status": "not_published"}
                     attempt = app.read_attempt(row["attempt_id"], auth=auth, now=now()) if row["attempt_id"] else {"status": "not_started"}
-                    issues.append({"issue_id": row["id"], "question": value["issue"]["question"], "gap": value["issue"]["gap"], "state": "pending",
+                    issues.append({"issue_id": row["id"], "question": value["issue"]["question"], "gap": value["issue"]["gap"], "state": "pending", "project":original["project"],
                                    "input_status": event["status"], "publication_status": publication["status"], "attempt_status": attempt["status"]})
             used = self.index.count(self.mode)
-            return {"status": "available", "workspace": self.runtime.name, "mode": self.mode, "reserved": used,
+            return {"status": "available", "workspace": self.runtime.name, "mode": self.mode, "reserved": used, "projects":projects,
                     "remaining": max(0, 6-used) if self.mode == "gateway" else None, "records": records, "issues": issues}
         if action == "import":
             if data["confirmed"] is not True: return {"status": "cancelled", "model_calls": 0}
-            item = source_item(text(data["title"]), text(data["text"]), auth["principal_id"], now())
+            item = source_item(text(data["title"]), text(data["text"]), auth["principal_id"], now(), project=data.get("project","A"))
             return app.qa.sources.publish_batch([item])
         if action == "ask":
-            value = app.qa.ask(text(data["question"]), "A", self.index.db.execute("SELECT id FROM session").fetchone()[0], **identity)
+            project = data.get("project","A")
+            session = uuid4().hex if "project" in data else self.index.db.execute("SELECT id FROM session").fetchone()[0]
+            conversation = {}
+            if "continue_record_id" in data:
+                identifier = text(data["continue_record_id"])
+                prior = app.qa.history.read_record(identifier, **identity)
+                visible = app.qa.read_history(identifier, **identity)
+                if prior["status"] != "available" or visible["status"] != "available" or visible["project"] != project:
+                    return {"status":"unavailable","model_calls":0}
+                session = prior["record"]["session_id"]
+                conversation = {"conversation_record_ids": visible.get("conversation_record_ids",[]) + [identifier]}
+            value = app.qa.ask(text(data["question"]), project, session, **conversation, **identity)
             if value["status"] == "saved": self.index.db.execute("INSERT OR IGNORE INTO records VALUES (?)", (value["record_id"],))
             return value
         if action == "answer": return app.qa.read_history(text(data["record_id"]), **identity)
@@ -75,7 +104,9 @@ class WebApp:
             return {**value, "current_title": current["document"]["title"], "current_identity": current["trusted_source"]}
         if action == "create":
             identifier = uuid4().hex
-            value = app.create(text(data["record_id"]), identifier, text(data["gap"]), ["A"], auth=auth, now=now())
+            original = app.qa.read_history(text(data["record_id"]), **identity)
+            if original["status"] != "available" or original["project"] not in projects: return {"status":"unavailable","model_calls":0}
+            value = app.create(data["record_id"], identifier, text(data["gap"]), [original["project"]], auth=auth, now=now())
             if value["status"] == "pending": self.index.db.execute("INSERT INTO issues(id,record_id) VALUES (?,?)", (identifier, data["record_id"]))
             return value
         issue = self.index.db.execute("SELECT * FROM issues WHERE id=?", (text(data["issue_id"]),)).fetchone()
@@ -93,8 +124,10 @@ class WebApp:
             if not issue["event_id"]: return {"status": "not_ready", "model_calls": 0}
             if issue["command_id"]: return app.publication.read_command(issue["command_id"], auth_context=auth, now=now())
             identifier, clock = uuid4().hex, now()
+            original = app.qa.read_history(issue["record_id"], **identity)
+            if original["status"] != "available" or original["project"] not in projects: return {"status":"unavailable","model_calls":0}
             command = {"command_id": identifier, "event_id": issue["event_id"], "created_at": clock,
-                       "source_item": source_item(text(data["title"]), text(data["text"]), auth["principal_id"], clock)}
+                       "source_item": source_item(text(data["title"]), text(data["text"]), auth["principal_id"], clock, project=original["project"])}
             self.index.db.execute("UPDATE issues SET command_id=? WHERE id=?", (identifier, issue["id"]))
             (self.runtime / "traces" / (identifier + "-publication.json")).write_text(json.dumps(command, ensure_ascii=False), encoding="utf8")
             return app.publish(issue["id"], command, auth=auth, now=clock)
@@ -194,12 +227,13 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--adapter", choices=("stub", "gateway"), default="stub")
     parser.add_argument("--allow-real", action="store_true")
+    parser.add_argument("--projects", nargs="+", choices=("A","B"), help="仅首次新工作区建立本人合成项目授权，不提升已有登记")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[\w-]{1,64}", args.workspace): parser.error("无效工作区名称")
     if args.adapter == "gateway" and not args.allow_real:
         print("真实模式需要 --allow-real，未读取 .env，零调用。")
         return 2
-    app = WebApp(ROOT / ".coordination/runtime/workbench" / args.workspace, mode=args.adapter)
+    app = WebApp(ROOT / ".coordination/runtime/workbench" / args.workspace, mode=args.adapter, projects=args.projects)
     server = LocalServer(("127.0.0.1", args.port), app)
     print(f"本地页面：http://127.0.0.1:{server.server_port} ｜工作区 {args.workspace} ｜模式 {args.adapter}；仅合成资料，非生产认证。Ctrl+C 停止。", flush=True)
     try: server.serve_forever()

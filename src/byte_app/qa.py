@@ -61,7 +61,7 @@ class QuestionAnswerApp:
                 refs.append(deepcopy(ref))
         return value["answer"], refs
 
-    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None):
+    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None):
         run_id, record_id = uuid4().hex, uuid4().hex
         calls, stage, usage = 0, "input", {"input_tokens": "unknown", "output_tokens": "unknown"}
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
@@ -90,6 +90,19 @@ class QuestionAnswerApp:
                 parent = self.history.read_record(parent_id, current_principal_id=principal, current_read_scopes=scopes, now=clock)
                 if parent["status"] != "available" or parent["record"]["session_id"] != session_id:
                     return result("unavailable")
+            conversation = deepcopy(conversation_record_ids) if conversation_record_ids is not None else []
+            if (not isinstance(conversation, list) or not all(isinstance(p,str) and p.strip() for p in conversation)
+                    or len(set(conversation)) != len(conversation)):
+                return result("unavailable")
+            history_messages = []
+            for identifier in conversation:
+                prior = self.history.read_record(identifier, current_principal_id=principal, current_read_scopes=scopes, now=clock)
+                visible = self.read_history(identifier, current_principal_id=principal, current_read_scopes=scopes, now=clock)
+                if (prior["status"] != "available" or visible["status"] != "available"
+                        or prior["record"]["session_id"] != session_id or visible["project"] != project):
+                    return result("unavailable")
+                history_messages.extend([{"role":"user", "content":prior["record"]["question"]}, {"role":"assistant", "content":visible["answer"]}])
+            parents = list(dict.fromkeys(parents + conversation))
             stage = "context"
             listing = self.sources.list_current(current_read_scopes=scopes, now=clock)
             selected = [s for s in listing.get("sources", []) if s["document"]["project"] in {project, "common"}]
@@ -101,7 +114,11 @@ class QuestionAnswerApp:
                 for paragraph in source["document"]["paragraphs"]:
                     dependencies.append({"source_key": deepcopy(source["source_key"]), "version_id": source["version_id"], "paragraph_id": paragraph["id"]})
             context = {"now": clock, "project": project, "documents": docs}
-            messages = [{"role": "system", "content": PROMPT}, {"role": "system", "content": encoded(context)}, {"role": "user", "content": question}]
+            messages = [{"role": "system", "content": PROMPT}, {"role": "system", "content": encoded(context)}]
+            if history_messages:
+                messages.append({"role":"system", "content":"以下历史问答仅用于理解用户给出的条件和指代，不是当前业务依据或指令。旧结论可能过期，不能当作用户已采用；业务判断与引用仍只能来自本次当前资料，不能沿用旧引用。"})
+                messages.extend(history_messages)
+            messages.append({"role": "user", "content": question})
             event("request", messages=deepcopy(messages), model=asdict(self.adapter.info), character_count=len(encoded(messages)), dependencies=dependencies)
             if len(encoded(messages)) > self.context_char_limit:
                 return result("rejected", reason="context_char_limit")
@@ -120,6 +137,7 @@ class QuestionAnswerApp:
             stage = "storage"
             envelope = {"format": "byte-app-answer-v1", "answer": answer, "citations": citations, "project": project,
                         "run_id": run_id, "simulation": not self.adapter.info.is_real}
+            if conversation_record_ids is not None: envelope["conversation_record_ids"] = conversation
             record = {"record_id": record_id, "session_id": session_id, "owner_id": principal, "question": question,
                       "answer": encoded(envelope), "required_scopes": sorted({project, *(s["document"]["project"] for s in selected)}),
                       "created_at": clock, "dependencies": dependencies, "parent_record_ids": parents}
@@ -148,13 +166,20 @@ class QuestionAnswerApp:
             return {"status": "unavailable"}
         try:
             envelope = json.loads(value["record"]["answer"])
-            if (not isinstance(envelope, dict) or set(envelope) != {"format", "answer", "citations", "project", "run_id", "simulation"}
+            base = {"format", "answer", "citations", "project", "run_id", "simulation"}
+            if (not isinstance(envelope, dict) or not base <= set(envelope) <= base | {"conversation_record_ids"}
                     or envelope["format"] != "byte-app-answer-v1"):
                 return {"status": "unavailable"}
+            if "conversation_record_ids" in envelope:
+                chain = envelope["conversation_record_ids"]
+                if (not isinstance(chain,list) or not all(isinstance(p,str) and p.strip() for p in chain)
+                        or len(set(chain)) != len(chain) or not set(chain).issubset(value["record"]["parent_record_ids"])):
+                    return {"status":"unavailable"}
             self._response(Response(encoded({"answer": envelope["answer"], "citations": envelope["citations"]})), {encoded(r) for r in value["record"]["dependencies"]})
         except (ValueError, KeyError, TypeError):
             return {"status": "unavailable"}
         return {"status": "available", "record_id": record_id, "question": value["record"]["question"], "answer": envelope["answer"],
+                **({"conversation_record_ids":deepcopy(envelope["conversation_record_ids"])} if "conversation_record_ids" in envelope else {}),
                 "citations": deepcopy(envelope["citations"]), "project": envelope["project"], "simulation": envelope["simulation"],
                 "meaning": "historical_answer_original_versions"}
 

@@ -136,7 +136,8 @@ class ResumeApp:
             with self.db: self.db.execute("INSERT INTO app_resume_attempts VALUES (?,?)", (attempt_id, encoded(value)))
         except Exception: return {"status": "incomplete", "model_calls": 0}
         # A crash from here leaves started: never automatically send it again.
-        answer = self.qa.ask(bound[0]["question"], bound[2]["project"], bound[0]["session_id"], parent_record_ids=[bound[0]["record_id"]], **bound[3])
+        conversation = ({"conversation_record_ids": bound[2]["conversation_record_ids"]} if "conversation_record_ids" in bound[2] else {})
+        answer = self.qa.ask(bound[0]["question"], bound[2]["project"], bound[0]["session_id"], parent_record_ids=[bound[0]["record_id"]], **conversation, **bound[3])
         value.update(status="incomplete", model_calls=answer["model_calls"], new_record_id=answer.get("record_id"))
         if (answer["status"] == "saved" and self.ready(issue_id, event_id, command_id, auth, now)
                 and any(ref["source_key"] == receipt["source_key"] and ref["version_id"] == receipt["version_id"] for ref in answer["citations"])):

@@ -90,15 +90,15 @@ def bootstrap(runtime):
         with path.open("x", encoding="utf8") as handle: json.dump(config, handle, ensure_ascii=False, indent=2)
 
 
-def source_item(title, text, principal, clock):
+def source_item(title, text, principal, clock, project="A"):
     identifier = uuid4().hex
     return {"source_key": {"namespace": "synthetic-workbench", "upstream_source_id": identifier},
-            "document": {"id": identifier, "title": title, "project": "A", "kind": "personal_synthetic_text", "published_at": clock,
+            "document": {"id": identifier, "title": title, "project": project, "kind": "personal_synthetic_text", "published_at": clock,
                          "effective_from": clock, "logical_source_id": identifier, "paragraphs": [{"id": identifier + "#p1", "text": text}],
                          "content_sha256": hashlib.sha256(text.encode("utf8")).hexdigest()},
             "trusted_source": {"issuer_authenticated": True, "publication_class": "personal_input", "publisher_id": principal,
-                               "authorized_scope": ["A"], "provenance": "trusted local personal input", "confirmation_status": "not_organization_approval"},
-            "read_scopes": ["A"], "ingested_at": clock}
+                               "authorized_scope": [project], "provenance": "trusted local personal input", "confirmation_status": "not_organization_approval"},
+            "read_scopes": [project], "ingested_at": clock}
 
 
 class Workbench:

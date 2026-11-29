@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id);
 let token = "", busy = false, state = {records: [], issues: []};
 let importDraft = null, publishDraft = null;
+const projectControl = $("projects"); // Missing in an older cached page/DOM fixture.
+const currentProject = () => projectControl ? projectControl.value : "A";
 const labels = {available:"可读取",saved:"回答已生成并保存",published:"资料已导入",pending:"仍待确认",input_recorded:"本人输入已记录，尚不等于发布",already_recorded:"已记录输入，不会重复提交",publication_linked:"补充已独立发布并关联",completed:"新回答已保存，不等于采用或解决",not_ready:"尚未就绪，请先记录输入并独立发布",unavailable:"当前授权或关联不可用",incomplete:"结果未完成或未知，不会自动重试",failed:"操作失败，不会自动重试",started:"上次结果未知，不会自动重试",rejected:"请求被拒绝",cancelled:"已取消"};
 function message(value) { $("status").textContent = value; }
 function node(tag, value) { const el = document.createElement(tag); el.textContent = String(value); return el; }
@@ -20,7 +22,7 @@ async function api(action, data) {
   }
   return value;
 }
-function report(value) { message((labels[value.status] || "操作状态：" + value.status) + (value.model_calls !== undefined ? "；本次模型入口次数：" + value.model_calls : "") + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : "")); }
+function report(value) { message((value.reason === "context_char_limit" ? "完整上下文超过上限，未调用模型；请明确作为新问题" : labels[value.status] || "操作状态：" + value.status) + (value.model_calls !== undefined ? "；本次模型入口次数：" + value.model_calls : "") + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : "")); }
 function options(id, items, key, describe, empty) {
   const target = $(id), prior = target.value;
   target.replaceChildren(); const none = node("option", empty); none.value = ""; target.append(none);
@@ -40,12 +42,26 @@ async function refresh() {
   if (!response.ok) throw new Error("工作区暂不可读取。");
   const value = await response.json(); token = value.token; state = {...value, records:value.records || [], issues:value.issues || []};
   $("workspace").textContent = value.workspace ? `工作区：${value.workspace} · ${value.mode === "stub" ? "离线模拟（不判断业务结论）" : "真实模式（仅合成资料）"} · 保守预留 ${value.reserved} 次${value.remaining === null ? "" : " / 剩余 " + value.remaining + " 次"}` : "本人当前授权或工作区不可用";
-  options("records",state.records,"record_id",r=>r.question,"选择本人历史");
-  options("issues",state.issues,"issue_id",r=>r.gap,"选择待确认事项");
+  if(projectControl) {
+    const projects = state.projects || (value.status === "available" ? ["A"] : []);
+    const previous = projectControl.value;
+    options("projects",projects.map(project=>({project})),"project",r=>r.project,"选择已授权项目");
+    projectControl.value=projects.includes(previous) ? previous : projects[0] || "";
+  }
+  projectLists();
   if (!$("records").value) { $("answer").replaceChildren(); $("citation").replaceChildren(); }
   if (!$("issues").value) { $("old-answer").replaceChildren(); $("new-answer").replaceChildren(); $("comparison-note").textContent=""; }
   issueInfo();
 }
+function projectLists() {
+  options("records",state.records.filter(r=>(r.project || "A")===currentProject()),"record_id",r=>r.question,"选择本人历史");
+  options("issues",state.issues.filter(r=>(r.project || "A")===currentProject()),"issue_id",r=>r.gap,"选择待确认事项");
+}
+if(projectControl) projectControl.addEventListener("change",()=>{
+  clearReadPanels();cancelImport();cancelPublish();$("records").value="";$("issues").value="";
+  ["question","gap","statement","import-title","import-text","publish-title","publish-text"].forEach(id=>$(id).value="");
+  projectLists();issueInfo();message("已切换项目；原选择及显示已清除，不继承其他项目上下文。");
+});
 async function run(fn) {
   if (busy) return;
   busy = true; document.querySelectorAll("button,select").forEach(el=>el.disabled=true); message("正在处理，请稍候；不会自动重试…");
@@ -72,11 +88,17 @@ function renderCitation(value) {
   box.append(node("h3","引用原文"),node("p",`当前来源标题：${value.current_title}；当前登记身份：${identity.publication_class} / ${identity.publisher_id}`),node("p",`原版本：${s.version_id}；段落：${s.paragraph.id}\n发布：${s.published_at}；生效：${s.effective_from}；接入：${s.ingested_at}`),node("p",s.paragraph.text));
   box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-bind("import-preview",async()=>{importDraft={title:needed($("import-title").value,"请填写标题"),text:needed($("import-text").value,"请粘贴完整正文"),confirmed:true};$("import-preview-text").textContent=importDraft.title+"\n\n"+importDraft.text+"\n\n身份：本人输入，不是组织批准。";$("import-preview-text").hidden=false;$("import-confirm").hidden=false;message("请核对完整正文，确认后才会导入。");});
+bind("import-preview",async()=>{importDraft={title:needed($("import-title").value,"请填写标题"),text:needed($("import-text").value,"请粘贴完整正文"),confirmed:true,...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};$("import-preview-text").textContent=importDraft.title+"\n\n"+importDraft.text+"\n\n身份：本人输入，不是组织批准。";$("import-preview-text").hidden=false;$("import-confirm").hidden=false;message("请核对完整正文，确认后才会导入。");});
 $("import-cancel").addEventListener("click",()=>{cancelImport();message("已取消预览，没有发送导入请求。");});
 ["import-title","import-text"].forEach(id=>$(id).addEventListener("input",cancelImport));
 bind("import-confirm",async()=>{if(!importDraft)return;const value=await api("import",importDraft);cancelImport();await refresh();report(value);});
-bind("ask",async()=>{const value=await api("ask",{question:needed($("question").value,"请填写问题")});await refresh();if(value.status==="saved" && state.records.some(r=>r.record_id===value.record_id)){$("records").value=value.record_id;renderAnswer("answer",value);$("citation").replaceChildren();}report(value);});
+async function ask(continuing) {
+  const payload={question:needed($("question").value,"请填写问题"),...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};
+  if(continuing) {payload.project=currentProject();payload.continue_record_id=needed($("records").value,"请选择要继续的问答");}
+  const value=await api("ask",payload);await refresh();
+  if(value.status==="saved" && state.records.some(r=>r.record_id===value.record_id && (r.project || "A")===currentProject())){$("records").value=value.record_id;renderAnswer("answer",value);$("citation").replaceChildren();}report(value);
+}
+bind("ask",()=>ask(false));if($("continue-ask"))bind("continue-ask",()=>ask(true));
 bind("view",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择历史")});$("citation").replaceChildren();renderAnswer("answer",value);report(value);});
 $("records").addEventListener("change",()=>{$("answer").replaceChildren();$("citation").replaceChildren();});
 bind("create",async()=>{const value=await api("create",{record_id:needed($("records").value,"请选择原回答"),gap:needed($("gap").value,"请填写明确缺口")});await refresh();if(value.issue_id)$("issues").value=value.issue_id;issueInfo();report(value);});
