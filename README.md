@@ -1,6 +1,8 @@
 # byte 比赛方案审阅
 
-当前设计基线 **v0.3 已获 sumire 批准**。现已具备[可直接试用的本地页面](docs/releases/T14-local-web.md)：T01—T14 完成对应阶段验收。完整应用与 C01—C05 业务验收尚未完成。
+当前设计基线 **v0.3 已获 sumire 批准**。现已具备[支持项目选择与显式追问的本地候选页面](docs/releases/T15-project-followup.md)：T01—T14 完成对应阶段验收，T15 首批候选通过日常审查与小样验证。完整应用与 C01—C05 业务验收尚未完成。
+
+当前网页新增已授权 A/B 项目选择，以及“新问题/继续所选问答”；原追问恢复也保留条件。见 [T15使用与验证](docs/releases/T15-project-followup.md)、[19项覆盖与缺口](docs/implementation/T15-core-coverage.md)。
 
 当前可在浏览器完成：文本导入 → 问答/引用 → 待确认 → 本人输入 → 独立发布 → 原问题新答 → 新旧对照，支持刷新续用。见 [页面说明](docs/implementation/T14-local-web.md)；[终端入口](docs/implementation/T13-terminal-workbench.md)继续可用。
 
@@ -9,8 +11,10 @@
 在仓库根目录运行（真实模式，当前仅合成资料外发授权）：
 
 ```powershell
-python -B -X utf8 evaluation/app/web.py --workspace my-work --adapter gateway --allow-real
+python -B -X utf8 evaluation/app/web.py --workspace my-new-work --adapter gateway --allow-real --projects A B
 ```
+
+`--projects A B` 仅首次新工作区建立对应本地合成授权，已有配置不自动提升权限；旧默认仍为A。
 
 打开终端打印的本机地址，默认 http://127.0.0.1:8765/ ，按页面分区操作；按 Ctrl+C 停止。重启同名 workspace 继续，CLI与网页共享数据和预算。网关读取项目 `.env`，不回退原生地址。省略 `--adapter gateway --allow-real` 为离线流程模拟。
 
