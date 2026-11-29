@@ -2,7 +2,7 @@
 
 当前设计基线 **v0.3 已获 sumire 批准**。T01—T08 离线组件已通过独立审阅；版本与使用说明见 [T01—T07](docs/releases/T01-T07-validated.md)、[T08](docs/releases/T08-validated.md)。尚无真实业务模型成绩，也未完成应用核心闭环。
 
-当前迭代为 [T09：合成补充来源的幂等发布与关联恢复](docs/coordination/T09-iteration.md)，由 Builder 实现并由 Reviewer 对固定提交复审。
+当前迭代为 [T10：可运行单轮问答主线](docs/coordination/T10-iteration.md)，沿用原有四对话；Builder 实现、Reviewer 审查固定提交，Stage Reviewer 在完整阶段演示齐备后介入。
 
 从 [v0.3 审阅入口](docs/review-v0.3/00-review-guide.md) 开始，包含 12 项评审回应、搭建大纲、演示与 Gold、模拟原始资料、对照实验协议。
 
