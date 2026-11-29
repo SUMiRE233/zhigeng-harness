@@ -1,8 +1,8 @@
 # byte 比赛方案审阅
 
-当前设计基线 **v0.3 已获 sumire 批准**。T01—T11 已完成对应离线与整合验收；[T10—T11 主线交付](docs/releases/T10-T11-mainline.md)记录真实网关问答、引用和阶段结果。完整应用与 C01—C05 业务验收尚未完成。
+当前设计基线 **v0.3 已获 sumire 批准**。T01—T12 已完成对应阶段验收；[T12 主线交付](docs/releases/T12-confirmation-resume.md)记录确认、发布、原问题新回答及真实网关验证。完整应用与 C01—C05 业务验收尚未完成。
 
-当前推进 [T12：授权确认后的原问题恢复](docs/coordination/T12-iteration.md)。已验收的单轮问答CLI、真实网关与引用主线见 [T10—T11交付](docs/releases/T10-T11-mainline.md)，现复用T07—T11接通确认后的新回答。
+当前已接通本人合成资料的 CLI 闭环：原回答 → 待确认 → 显式输入 → 独立授权发布 → 原问题新回答 → 原版本引用与撤权检查。操作见 [T12](docs/implementation/T12-confirmation-resume.md)，前一阶段见 [T10—T11交付](docs/releases/T10-T11-mainline.md)。
 
 从 [v0.3 审阅入口](docs/review-v0.3/00-review-guide.md) 开始，包含 12 项评审回应、搭建大纲、演示与 Gold、模拟原始资料、对照实验协议。
 
