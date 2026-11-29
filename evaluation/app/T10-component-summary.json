@@ -1,0 +1,17 @@
+{
+  "scope": "offline_qa_application_test",
+  "cli_steps": 8,
+  "first_ask_status": "saved",
+  "first_ask_calls": 1,
+  "history_status": "available",
+  "citation_status": "available",
+  "after_revoke_status": "unavailable",
+  "after_revoke_calls": 0,
+  "simulation": true,
+  "not_run": [
+    "real_model_evaluation",
+    "semantic_answer_quality",
+    "C01-C05_business_acceptance",
+    "UI"
+  ]
+}
