@@ -1,10 +1,6 @@
-# byte 项目默认值。现有会话的显式 /model 设置可能仍优先，启动新会话后核对 /status。
-model = "gpt-6-astra"
-model_reasoning_effort = "medium"
+# byte 的 Planner 默认值；其余三个原对话使用各自持久化的线程设置。
+model = "gpt-6.1-sol"
+model_reasoning_effort = "high"
 
 [agents]
-enabled = true
-max_concurrent_threads_per_session = 2
-max_depth = 1
-default_subagent_model = "gpt-6.1-sol"
-default_subagent_reasoning_effort = "medium"
+enabled = false
