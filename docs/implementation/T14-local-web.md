@@ -63,3 +63,26 @@ node --check src/byte_app/static/app.js
 本机 HTTP 请求/结果证据位于 `.coordination/runtime/T14-http-evidence/`，启动 token 未保存在该证据。完整测试日志与逐条命令/退出码位于 `.coordination/runtime/T14-offline-verification/`。旧 212 项不作任何修改。浏览器实际操作、窄屏视觉检查及真实两次模型效果仍由协调端在固定提交后完成；Builder 的 HTTP 测试不替代这些验收。
 
 本轮实际执行：本机 HTTP 专项 7 项及冻结 212 项全部通过，共 219 项；原生 app.js 的 `node --check` 通过。对照区引用点击后沿用同一原文区域，并调用 scrollIntoView 将结果滚入视口，避免读者看不到上方展开结果。没有扩展侧栏或额外框架；当前不留常驻测试服务，协调端可按上述启动命令开启固定提交进行浏览器验收。
+
+## T14-R1：原事项仍可读时的撤权刷新
+
+首次审阅指出：原事项和输入仍可读，单独撤销补充来源时，state 虽移除新 record 并返回 attempt_status=unavailable，旧刷新条件却只看事项是否还在，可能保留已渲染的新回答、引用和对照说明。重复点击已有输入会返回 already_recorded 并刷新，不能依赖这个写响应为 unavailable 才清理。
+
+修复采用最小保守边界：**每次 refresh 开始就清空所有已展示的回答、引用、旧/新对照和对照说明**，包括刷新本身失败的情况。不根据“事项仍可读”推断新回答也可读。选择保留时，使用者仍须通过“查看回答”或“查看对照”重新调用当前授权 API 读取；不使用旧 DOM 片段恢复显示。原问或恢复请求返回后，如果紧接着的 state 已不再列出该 record，也不把先前响应重新画回页面。没有新增轮询、模型调用或框架。
+
+实际 JS 回归命令：
+
+```powershell
+node tests/web/frontend_refresh.cjs
+python -B -X utf8 -m unittest discover -s tests/web -p "test_*.py" -v
+```
+
+Node 在最小内存 DOM/fetch 夹具中执行**实际生产 app.js 及实际按钮事件处理器**，不是重写刷新实现。五个场景覆盖选中原 record/新 record 后重复确认触发撤权刷新、刷新网络失败，以及原问/恢复响应之后的即时撤权。先实际绘制新回答、补充原文及对照，再验证它们被清除，原事项保留且原回答可重新授权读取。该夹具不替代真实 Chrome 浏览器验收。
+
+新增 HTTP 场景仅撤销补充来源：确认原 record、原事项及输入仍可读；重复确认返回 already_recorded；state 只保留原 record、事项的 attempt/publication 状态不可用；新回答、新引用和对照均不可读，保守次数保持 2。后端、核心和既有测试判据未修改。
+
+审阅提供的历史执行边界继续保留：协调端在原禁网环境的 HTTP 首跑曾因 WinError10013 未进入断言，随后在受控回环环境重跑原 7 项通过；不能将那两次执行混称为原沙箱一次全部通过。本次 Builder 仅做本机回环 HTTP 与内存 JS 验证，没有为环境更改服务代码、访问真实 `.env` 或发起真实模型请求。
+
+本次修复实际结果：web 专项 9 项（8 项本机 HTTP、1 项实际 JS 测试含上述 5 个场景）及其余冻结 212 项全部通过，共 221 项；node --check 通过。同一 JS 回归另对固定原提交 df23d1defe610a719bc0b906d2a9ae5eb70ebbd4 的 app.js 执行，按预期以 stale read panel 断言失败，证明能检出原问题。该预期失败单独标记为 regression_detected，不混入通过统计。
+
+完整命令、退出码和逐目录日志：`.coordination/runtime/T14-R1-verification/results.json`；原提交预期失败证据：同目录 `baseline-regression.log`；修复后实际 JS 五场景：`.coordination/runtime/T14-R1-frontend/actual-js.log`；新 HTTP 场景原始结果：`.coordination/runtime/T14-http-evidence/test_only_supplement_revoked_issue_survives_repeat_confirm_refresh.json`。本轮没有修改 web.py、核心、预算机制或网络环境，没有新增真实模型请求；真实浏览器复审仍待协调端执行。

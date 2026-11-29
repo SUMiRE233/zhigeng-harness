@@ -181,6 +181,40 @@ class WebTests(unittest.TestCase):
             self.assertTrue(repeated["needs_new_attempt"])
             self.assertEqual(self.request("GET", "/api/state")[1]["reserved"], 2)
 
+    def test_only_supplement_revoked_issue_survives_repeat_confirm_refresh(self):
+        with self.server():
+            original, issue = self.prepare()
+            self.publish(issue)
+            new = self.post("resume", {"issue_id":issue,"new_attempt":False})["answer"]
+            comparison = self.post("compare", {"issue_id":issue})
+            added = comparison["added_citations"]
+            self.assertEqual(len(added), 1)
+            citation_index = new["citations"].index(added[0])
+            self.assertEqual(self.post("citation", {"record_id":new["record_id"],"index":citation_index})["status"], "available")
+            config = json.loads((self.runtime/"operator.json").read_text(encoding="utf8"))
+            with application(self.runtime, config, EvidenceStub()) as (app,auth):
+                source = app.qa.sources.read_current(added[0]["source_key"], current_read_scopes=["A"], now=now())
+                item = {k:source[k] for k in ("document","trusted_source")}
+                item.update(source_key=added[0]["source_key"], read_scopes=[], ingested_at=now())
+                self.assertEqual(app.qa.sources.publish_batch([item])["status"], "published")
+            # The original issue and receipt are still readable: repeat confirm
+            # succeeds, then the frontend's normal refresh must remove new data.
+            self.assertEqual(self.post("confirm", {"issue_id":issue,"statement":"repeat existing input"})["status"], "already_recorded")
+            state = self.request("GET", "/api/state")[1]
+            self.assertEqual([r["record_id"] for r in state["records"]], [original["record_id"]])
+            self.assertEqual(len(state["issues"]), 1)
+            self.assertEqual(state["issues"][0]["issue_id"], issue)
+            self.assertEqual(state["issues"][0]["input_status"], "available")
+            self.assertEqual(state["issues"][0]["attempt_status"], "unavailable")
+            self.assertEqual(state["issues"][0]["publication_status"], "unavailable")
+            self.assertEqual(self.post("answer", {"record_id":original["record_id"]})["status"], "available")
+            for action, payload in (("answer", {"record_id":new["record_id"]}), ("citation", {"record_id":new["record_id"],"index":citation_index}), ("compare", {"issue_id":issue})):
+                value = self.post(action,payload)
+                self.assertEqual(value["status"], "unavailable")
+                self.assertNotIn("answer", value)
+                self.assertNotIn("paragraph", value)
+            self.assertEqual(state["reserved"], 2)
+
     def test_result_association_failure_keeps_attempt_and_replays(self):
         with self.server():
             original, issue = self.prepare()

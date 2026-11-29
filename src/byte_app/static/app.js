@@ -6,13 +6,16 @@ const labels = {available:"可读取",saved:"回答已生成并保存",published
 function message(value) { $("status").textContent = value; }
 function node(tag, value) { const el = document.createElement(tag); el.textContent = String(value); return el; }
 function needed(value, title) { if (!value.trim()) throw new Error(title); return value; }
+function clearReadPanels() {
+  ["answer","citation","old-answer","new-answer"].forEach(id=>$(id).replaceChildren());
+  $("comparison-note").textContent="";
+}
 async function api(action, data) {
   const response = await fetch("/api/" + action, {method:"POST",headers:{"Content-Type":"application/json","X-Byte-Token":token},body:JSON.stringify(data),cache:"no-store"});
   if (!response.ok) throw new Error("本地请求被拒绝或服务不可用；不会自动重试。");
   const value = await response.json();
   if (value.status === "unavailable") {
-    ["answer","citation","old-answer","new-answer"].forEach(id=>$(id).replaceChildren());
-    $("comparison-note").textContent="";
+    clearReadPanels();
     await refresh();
   }
   return value;
@@ -30,6 +33,9 @@ function issueInfo() {
   $("issue-state").textContent = issue ? `缺口：${issue.gap}；事项仍为待确认。输入：${phase(issue.input_status)}；发布：${phase(issue.publication_status)}；恢复：${phase(issue.attempt_status)}` : "请选择当前有权读取的事项。";
 }
 async function refresh() {
+  // A surviving issue does not authorize its old derived answer or citation.
+  // Discard rendered reads before every refresh, including a failed refresh.
+  clearReadPanels();
   const response = await fetch("/api/state", {cache:"no-store"});
   if (!response.ok) throw new Error("工作区暂不可读取。");
   const value = await response.json(); token = value.token; state = {...value, records:value.records || [], issues:value.issues || []};
@@ -70,7 +76,7 @@ bind("import-preview",async()=>{importDraft={title:needed($("import-title").valu
 $("import-cancel").addEventListener("click",()=>{cancelImport();message("已取消预览，没有发送导入请求。");});
 ["import-title","import-text"].forEach(id=>$(id).addEventListener("input",cancelImport));
 bind("import-confirm",async()=>{if(!importDraft)return;const value=await api("import",importDraft);cancelImport();await refresh();report(value);});
-bind("ask",async()=>{const value=await api("ask",{question:needed($("question").value,"请填写问题")});await refresh();if(value.status==="saved"){$("records").value=value.record_id;renderAnswer("answer",value);$("citation").replaceChildren();}report(value);});
+bind("ask",async()=>{const value=await api("ask",{question:needed($("question").value,"请填写问题")});await refresh();if(value.status==="saved" && state.records.some(r=>r.record_id===value.record_id)){$("records").value=value.record_id;renderAnswer("answer",value);$("citation").replaceChildren();}report(value);});
 bind("view",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择历史")});$("citation").replaceChildren();renderAnswer("answer",value);report(value);});
 $("records").addEventListener("change",()=>{$("answer").replaceChildren();$("citation").replaceChildren();});
 bind("create",async()=>{const value=await api("create",{record_id:needed($("records").value,"请选择原回答"),gap:needed($("gap").value,"请填写明确缺口")});await refresh();if(value.issue_id)$("issues").value=value.issue_id;issueInfo();report(value);});
@@ -83,7 +89,7 @@ bind("publish-confirm",async()=>{if(!publishDraft)return;const value=await api("
 async function resume(newAttempt) {
   if(newAttempt && !window.confirm("这是明确的新模型尝试，会消耗预算；不会替代未知尝试。确认继续？")) {message("已取消，没有发送恢复请求。");return;}
   const value=await api("resume",{issue_id:needed($("issues").value,"请选择事项"),new_attempt:newAttempt});await refresh();
-  if(value.answer) {$('records').value=value.answer.record_id;renderAnswer("answer",value.answer,"恢复后的新回答");}
+  if(value.answer && state.records.some(r=>r.record_id===value.answer.record_id)) {$('records').value=value.answer.record_id;renderAnswer("answer",value.answer,"恢复后的新回答");}
   report(value);
 }
 bind("resume",()=>resume(false)); bind("retry",()=>resume(true));
