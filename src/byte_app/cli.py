@@ -32,6 +32,14 @@ def main(argv=None):
                 command.add_argument("--project", required=True)
                 command.add_argument("--session", required=True)
                 command.add_argument("--context-char-limit", type=int, default=200000)
+                command.add_argument("--adapter", choices=("stub", "gateway"), default="stub")
+                command.add_argument("--allow-real", action="store_true")
+                command.add_argument("--env-file", type=Path, default=ROOT / ".env")
+                command.add_argument("--model", default="gpt-6.1-sol")
+                command.add_argument("--reasoning-effort", choices=("low", "medium", "high"), default="low")
+                command.add_argument("--max-completion-tokens", type=int, default=1024)
+                command.add_argument("--timeout", type=float, default=60)
+                command.add_argument("--max-requests", type=int, default=6)
             else:
                 command.add_argument("--record-id", required=True)
                 if name == "open-citation": command.add_argument("--index", type=int, default=0)
@@ -68,13 +76,19 @@ def main(argv=None):
                         item = {"source_key": key, "document": current["document"], "trusted_source": current["trusted_source"], "read_scopes": [], "ingested_at": args.now}
                         value = {"status": sources.publish_batch([item])["status"]}
                 else:
-                    stub = OfflineQAStub()
-                    app = QuestionAnswerApp(sources, HistoryStore(sources), stub, trace_dir=runtime / "traces", context_char_limit=getattr(args, "context_char_limit", 200000))
+                    adapter = OfflineQAStub()
+                    if args.command == "ask" and args.adapter == "gateway":
+                        if not args.allow_real:
+                            print(json.dumps({"status": "blocked", "reason": "explicit_allow_real_required", "model_calls": 0}))
+                            return 2
+                        from .gateway import GatewayAdapter
+                        adapter = GatewayAdapter(env_file=args.env_file, model=args.model, reasoning_effort=args.reasoning_effort, max_completion_tokens=args.max_completion_tokens, timeout=args.timeout, max_requests=args.max_requests)
+                    app = QuestionAnswerApp(sources, HistoryStore(sources), adapter, trace_dir=runtime / "traces", context_char_limit=getattr(args, "context_char_limit", 200000), allow_real=getattr(args, "allow_real", False))
                     identity = {"current_principal_id": args.principal, "current_read_scopes": args.read_scopes, "now": args.now}
                     if args.command == "ask":
                         value = app.ask(args.question, args.project, args.session, **identity)
                         # Actual adapter entry evidence, separate from the planned request trace.
-                        (runtime / "traces" / (value["run_id"] + "-adapter-entry.json")).write_text(json.dumps(stub.calls, ensure_ascii=False, indent=2), encoding="utf-8")
+                        (runtime / "traces" / (value["run_id"] + "-adapter-entry.json")).write_text(json.dumps(adapter.calls, ensure_ascii=False, indent=2), encoding="utf-8")
                     elif args.command == "history": value = app.read_history(args.record_id, **identity)
                     else: value = app.open_citation(args.record_id, args.index, **identity)
         print(json.dumps(value, ensure_ascii=False))
