@@ -13,6 +13,8 @@ class EvidenceStub(OfflineQAStub):
         self._calls.append(deepcopy(messages))
         documents = json.loads(messages[1]["content"])["documents"]
         refs = [{"source_key": d["source_key"], "version_id": d["version_id"], "paragraph_id": p["id"]} for d in documents for p in d["document"]["paragraphs"]]
+        if '"blocks"' in messages[0]["content"]:
+            return Response(encoded({"blocks":[{"kind":"conclusion","text":"【离线模拟】仅验证分块和引用对应，不判断业务结论。","citation_indices":list(range(1,len(refs)+1))}],"citations":refs}))
         return Response(json.dumps({"answer": "【离线模拟】仅验证当前证据指针和保存流程，不判断业务结论。", "citations": refs}, ensure_ascii=False))
 
 
@@ -137,6 +139,7 @@ class ResumeApp:
         except Exception: return {"status": "incomplete", "model_calls": 0}
         # A crash from here leaves started: never automatically send it again.
         conversation = ({"conversation_record_ids": bound[2]["conversation_record_ids"]} if "conversation_record_ids" in bound[2] else {})
+        if bound[2].get("answer_mode") == "linked": conversation["answer_mode"] = "linked"
         answer = self.qa.ask(bound[0]["question"], bound[2]["project"], bound[0]["session_id"], parent_record_ids=[bound[0]["record_id"]], **conversation, **bound[3])
         value.update(status="incomplete", model_calls=answer["model_calls"], new_record_id=answer.get("record_id"))
         if (answer["status"] == "saved" and self.ready(issue_id, event_id, command_id, auth, now)

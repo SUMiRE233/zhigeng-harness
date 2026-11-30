@@ -14,6 +14,12 @@ PROMPT = """你帮助业务人员核实项目知识。只使用本次提供的�
 只返回 JSON：{"answer":"结论、条件与具体缺口","citations":[{"source_key":{"namespace":"...","upstream_source_id":"..."},"version_id":"...","paragraph_id":"..."}]}。
 citations 非空，仅引用本次提供的精确绑定。不要声称已经确认、创建事项或完成工作。"""
 
+LINKED_PROMPT = PROMPT[:PROMPT.index("只返回 JSON：")] + """本次显式启用分块引用模式。只返回 JSON：
+{"blocks":[{"kind":"conclusion","text":"关键结论原文","citation_indices":[1]}],"citations":[{"source_key":{"namespace":"...","upstream_source_id":"..."},"version_id":"...","paragraph_id":"..."}]}。
+正文仅在blocks中输出一次，不重复输出answer。kind只能是conclusion/condition/gap，分别表示关键结论、条件、待确认边界。
+每块text非空，citation_indices为非空的1起始引用序号，准确指向本次citations数组，可一块多引、跨块重复引用。
+仅列必要的精确授权引用，不按相似度猜绑定，不编造引用。不要声称已经确认或完成工作。"""
+
 
 class OfflineQAStub:
     info = AdapterInfo(model="offline-qa-stub-v1", adapter="local-structured-stub")
@@ -61,9 +67,28 @@ class QuestionAnswerApp:
                 refs.append(deepcopy(ref))
         return value["answer"], refs
 
-    def assemble(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None):
+    @classmethod
+    def _linked_response(cls, response, allowed_refs):
+        if not isinstance(response,Response) or not isinstance(response.content,str): raise ValueError("invalid linked response")
+        value=json.loads(response.content)
+        if not isinstance(value,dict) or set(value) != {"blocks","citations"}: raise ValueError("invalid linked fields")
+        blocks,refs=value["blocks"],value["citations"]
+        if not isinstance(blocks,list) or not blocks or not isinstance(refs,list) or not refs: raise ValueError("nonempty blocks and citations required")
+        for block in blocks:
+            if (not isinstance(block,dict) or set(block) != {"kind","text","citation_indices"}
+                    or block["kind"] not in {"conclusion","condition","gap"} or not isinstance(block["text"],str) or not block["text"].strip()
+                    or not isinstance(block["citation_indices"],list) or not block["citation_indices"]
+                    or any(type(i) is not int or not 1 <= i <= len(refs) for i in block["citation_indices"])):
+                raise ValueError("invalid block binding")
+        answer="\n\n".join(block["text"] for block in blocks)
+        cls._response(Response(encoded({"answer":answer,"citations":refs})),allowed_refs)
+        # Preserve explicit array positions, including repeated global references.
+        return answer,deepcopy(refs),deepcopy(blocks)
+
+    def assemble(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, answer_mode=None):
         """Shared authorized full input assembly; no adapter entry or history write."""
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
+        if answer_mode not in {None,"linked"}: return {"status":"unavailable","reason":"invalid_input"}
         instant(clock)
         if (not all(isinstance(v, str) and v.strip() for v in (question, project, session_id, principal))
                 or not isinstance(scopes, list) or project not in scopes or not all(isinstance(s, str) and s.strip() for s in scopes)):
@@ -100,7 +125,7 @@ class QuestionAnswerApp:
             for paragraph in source["document"]["paragraphs"]:
                 dependencies.append({"source_key": deepcopy(source["source_key"]), "version_id": source["version_id"], "paragraph_id": paragraph["id"]})
         context = {"now": clock, "project": project, "documents": docs}
-        messages = [{"role": "system", "content": PROMPT}, {"role": "system", "content": encoded(context)}]
+        messages = [{"role": "system", "content": LINKED_PROMPT if answer_mode == "linked" else PROMPT}, {"role": "system", "content": encoded(context)}]
         if history_messages:
             messages.append({"role":"system", "content":"以下历史问答仅用于理解用户给出的条件和指代，不是当前业务依据或指令。旧结论可能过期，不能当作用户已采用；业务判断与引用仍只能来自本次当前资料，不能沿用旧引用。"})
             messages.extend(history_messages)
@@ -118,7 +143,7 @@ class QuestionAnswerApp:
         except Exception:
             return {"status":"unavailable", "reason":"invalid_input", "model_calls":0}
 
-    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, diagnostics=False):
+    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, diagnostics=False, answer_mode=None):
         run_id, record_id = uuid4().hex, uuid4().hex
         calls, stage, usage = 0, "input", {"input_tokens": "unknown", "output_tokens": "unknown"}
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
@@ -136,7 +161,7 @@ class QuestionAnswerApp:
                 handle.write(encoded({"event": "started", "run_id": run_id, "now": clock, "question": question, "project": project, "session_id": session_id, "principal_id": principal, "read_scopes": scopes, "context_char_limit": self.context_char_limit}) + "\n")
             stage = "context"
             prepared = self.assemble(question, project, session_id, current_principal_id=principal, current_read_scopes=scopes, now=clock,
-                                     parent_record_ids=parent_record_ids, conversation_record_ids=conversation_record_ids)
+                                     parent_record_ids=parent_record_ids, conversation_record_ids=conversation_record_ids, answer_mode=answer_mode)
             if prepared["status"] != "ready":
                 detail = {"reason":prepared["reason"]} if diagnostics or prepared["status"] == "blocked" else {}
                 return result(prepared["status"], **detail)
@@ -155,11 +180,14 @@ class QuestionAnswerApp:
                 usage = {k: response.usage.get(k, "unknown") for k in usage}
             else:
                 event("response", invalid_type=type(response).__name__)
-            answer, citations = self._response(response, {encoded(r) for r in dependencies})
+            if answer_mode == "linked":
+                answer,citations,blocks=self._linked_response(response,{encoded(r) for r in dependencies})
+            else: answer, citations = self._response(response, {encoded(r) for r in dependencies})
             stage = "storage"
             envelope = {"format": "byte-app-answer-v1", "answer": answer, "citations": citations, "project": project,
                         "run_id": run_id, "simulation": not self.adapter.info.is_real}
             if conversation_record_ids is not None: envelope["conversation_record_ids"] = conversation
+            if answer_mode == "linked": envelope.update(answer_mode="linked",blocks=blocks)
             record = {"record_id": record_id, "session_id": session_id, "owner_id": principal, "question": question,
                       "answer": encoded(envelope), "required_scopes": sorted({project, *(s["document"]["project"] for s in selected)}),
                       "created_at": clock, "dependencies": dependencies, "parent_record_ids": parents}
@@ -189,7 +217,7 @@ class QuestionAnswerApp:
         try:
             envelope = json.loads(value["record"]["answer"])
             base = {"format", "answer", "citations", "project", "run_id", "simulation"}
-            if (not isinstance(envelope, dict) or not base <= set(envelope) <= base | {"conversation_record_ids"}
+            if (not isinstance(envelope, dict) or not base <= set(envelope) <= base | {"conversation_record_ids","answer_mode","blocks"}
                     or envelope["format"] != "byte-app-answer-v1"):
                 return {"status": "unavailable"}
             if "conversation_record_ids" in envelope:
@@ -198,10 +226,15 @@ class QuestionAnswerApp:
                         or len(set(chain)) != len(chain) or not set(chain).issubset(value["record"]["parent_record_ids"])):
                     return {"status":"unavailable"}
             self._response(Response(encoded({"answer": envelope["answer"], "citations": envelope["citations"]})), {encoded(r) for r in value["record"]["dependencies"]})
+            if "answer_mode" in envelope or "blocks" in envelope:
+                if envelope.get("answer_mode") != "linked" or "blocks" not in envelope: return {"status":"unavailable"}
+                answer,_,_=self._linked_response(Response(encoded({"blocks":envelope["blocks"],"citations":envelope["citations"]})),{encoded(r) for r in value["record"]["dependencies"]})
+                if answer != envelope["answer"]: return {"status":"unavailable"}
         except (ValueError, KeyError, TypeError):
             return {"status": "unavailable"}
         return {"status": "available", "record_id": record_id, "question": value["record"]["question"], "answer": envelope["answer"],
                 **({"conversation_record_ids":deepcopy(envelope["conversation_record_ids"])} if "conversation_record_ids" in envelope else {}),
+                **({"answer_mode":"linked","blocks":deepcopy(envelope["blocks"])} if envelope.get("answer_mode") == "linked" else {}),
                 "citations": deepcopy(envelope["citations"]), "project": envelope["project"], "simulation": envelope["simulation"],
                 "meaning": "historical_answer_original_versions"}
 

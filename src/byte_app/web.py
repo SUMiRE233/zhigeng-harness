@@ -86,8 +86,10 @@ class WebApp:
         combinations = [fields[action]] if action in fields else []
         if action == "import": combinations.append(fields[action] | {"project"})
         if action in {"ask","estimate"}: combinations += [fields[action] | {"project"}, fields[action] | {"project","continue_record_id"}]
+        if action in {"ask","estimate"}: combinations += [combo | {"answer_mode"} for combo in list(combinations)]
         if not isinstance(data, dict) or set(data) not in combinations:
             return {"status": "rejected", "message": "未知操作或输入字段。"}
+        if "answer_mode" in data and data["answer_mode"] != "linked": return {"status":"rejected","reason":"invalid_input","model_calls":0}
         identity = app.identity(auth, now())
         if identity is None:
             return {"status": "unavailable", "records": [], "issues": [], "message": "本人当前授权不可用。"}
@@ -121,6 +123,7 @@ class WebApp:
             project = data.get("project","A")
             session = uuid4().hex if "project" in data else self.index.db.execute("SELECT id FROM session").fetchone()[0]
             conversation = {}
+            if "answer_mode" in data: conversation["answer_mode"] = "linked"
             if "continue_record_id" in data:
                 identifier = text(data["continue_record_id"])
                 prior = app.qa.history.read_record(identifier, **identity)
@@ -128,7 +131,8 @@ class WebApp:
                 if prior["status"] != "available" or visible["status"] != "available" or visible["project"] != project:
                     return {"status":"unavailable","model_calls":0}
                 session = prior["record"]["session_id"]
-                conversation = {"conversation_record_ids": visible.get("conversation_record_ids",[]) + [identifier]}
+                conversation["conversation_record_ids"] = visible.get("conversation_record_ids",[]) + [identifier]
+                if visible.get("answer_mode") == "linked": conversation["answer_mode"] = "linked"
             if action == "estimate":
                 return app.qa.estimate(text(data["question"]),project,session,**conversation,**identity)
             if self.mode == "gateway" and self.index.count("gateway") >= 6:

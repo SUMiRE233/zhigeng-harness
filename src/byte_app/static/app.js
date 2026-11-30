@@ -5,6 +5,9 @@ let importDraft = null, publishDraft = null;
 let estimateRevision = 0;
 const projectControl = $("projects"); // Missing in an older cached page/DOM fixture.
 const currentProject = () => projectControl ? projectControl.value : "A";
+const linkedRequested = () => $("linked-mode")?.checked === true;
+let selectedBlock = null;
+let citationRevision = 0;
 const labels = {available:"可读取",saved:"回答已生成并保存",published:"资料已导入",pending:"仍待确认",input_recorded:"本人输入已记录，尚不等于发布",already_recorded:"已记录输入，不会重复提交",publication_linked:"补充已独立发布并关联",completed:"新回答已保存，不等于采用或解决",not_ready:"尚未就绪，请先记录输入并独立发布",unavailable:"当前授权或关联不可用",incomplete:"结果未完成或未知，不会自动重试",failed:"操作失败，不会自动重试",started:"上次结果未知，不会自动重试",rejected:"请求被拒绝",cancelled:"已取消"};
 function message(value) { $("status").textContent = value; }
 function node(tag, value) { const el = document.createElement(tag); el.textContent = String(value); return el; }
@@ -12,6 +15,19 @@ function needed(value, title) { if (!value.trim()) throw new Error(title); retur
 function clearReadPanels() {
   ["answer","citation","old-answer","new-answer"].forEach(id=>$(id).replaceChildren());
   $("comparison-note").textContent="";
+  clearCitation();
+}
+function clearCitation() {
+  citationRevision++;
+  if(selectedBlock)selectedBlock.className="answer-block";
+  selectedBlock=null;$("citation").replaceChildren();
+  if($("citation-close"))$("citation-close").hidden=true;
+}
+async function openCitation(record_id,index,binding=null) {
+  clearCitation();const revision=citationRevision;
+  const value=await api("citation",{record_id,index});
+  if(value.status === "available" && revision !== citationRevision){message("选择已变化，旧引用结果已丢弃。");return;}
+  renderCitation(value,binding);report(value);
 }
 async function api(action, data) {
   const response = await fetch("/api/" + action, {method:"POST",headers:{"Content-Type":"application/json","X-Byte-Token":token},body:JSON.stringify(data),cache:"no-store"});
@@ -93,36 +109,54 @@ function cancelImport() { importDraft=null; $("import-preview-text").hidden=true
 function cancelPublish() { publishDraft=null; $("publish-preview-text").hidden=true; $("publish-confirm").hidden=true; }
 function renderAnswer(target, value, heading="回答") {
   const box=$(target); box.replaceChildren();
+  clearCitation();
   if (value.status !== "available" && value.status !== "saved") { box.append(node("p",labels[value.status] || "当前不可读取")); return; }
-  box.append(node("h3",heading),node("p","问题："+value.question),node("p",value.answer));
+  box.append(node("h3",heading),node("p","问题："+value.question));
+  if(value.answer_mode === "linked" && Array.isArray(value.blocks)) {
+    value.blocks.forEach((block,index)=>{
+      const section=node("div","");section.className="answer-block";
+      section.append(node("h4",`${index+1} · ${{conclusion:"关键结论",condition:"适用条件",gap:"待确认边界"}[block.kind] || "段落"}`),node("p",block.text));
+      block.citation_indices.forEach(number=>{
+        const button=node("button",`[${number}] 核对原文`);button.className="secondary";
+        button.addEventListener("click",()=>run(()=>openCitation(value.record_id,number-1,{section,number:index+1,text:block.text,reference:number})));section.append(button);
+      });box.append(section);
+    });return;
+  }
+  box.append(node("p",value.answer),node("p","本记录仅保留全局引用，未推断结论与引用对应。"));
   (value.citations || []).forEach((ref,index)=>{
     const button=node("button",`引用 ${index+1} · ${ref.paragraph_id}`); button.className="secondary";
-    button.addEventListener("click",()=>run(async()=>{ const source=await api("citation",{record_id:value.record_id,index}); renderCitation(source); report(source); })); box.append(button);
+    button.addEventListener("click",()=>run(()=>openCitation(value.record_id,index))); box.append(button);
   });
 }
-function renderCitation(value) {
-  const box=$("citation"); box.replaceChildren();
+function renderCitation(value,binding=null) {
+  clearCitation();const box=$("citation");
   if(value.status !== "available") {box.append(node("p","当前无权展开引用"));return;}
+  if(binding){selectedBlock=binding.section;selectedBlock.className="answer-block selected";box.append(node("p",`正在核对结论 ${binding.number} 的引用 [${binding.reference}]：${binding.text}`));}
   const s=value.source, identity=value.current_identity;
   box.append(node("h3","引用原文"),node("p",`当前来源标题：${value.current_title}；当前登记身份：${identity.publication_class} / ${identity.publisher_id}`),node("p",`原版本：${s.version_id}；段落：${s.paragraph.id}\n发布：${s.published_at}；生效：${s.effective_from}；接入：${s.ingested_at}`),node("p",s.paragraph.text));
   box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  if($("citation-close"))$("citation-close").hidden=false;
 }
+if($("citation-close"))$("citation-close").addEventListener("click",clearCitation);
+if($("linked-mode"))$("linked-mode").addEventListener("change",()=>{estimateStale();clearReadPanels();});
 bind("import-preview",async()=>{importDraft={title:needed($("import-title").value,"请填写标题"),text:needed($("import-text").value,"请粘贴完整正文"),confirmed:true,...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};$("import-preview-text").textContent=importDraft.title+"\n\n"+importDraft.text+"\n\n身份：本人输入，不是组织批准。";$("import-preview-text").hidden=false;$("import-confirm").hidden=false;message("请核对完整正文，确认后才会导入。");});
 $("import-cancel").addEventListener("click",()=>{cancelImport();message("已取消预览，没有发送导入请求。");});
 ["import-title","import-text"].forEach(id=>$(id).addEventListener("input",cancelImport));
 bind("import-confirm",async()=>{if(!importDraft)return;const value=await api("import",importDraft);cancelImport();await refresh();report(value);});
 async function ask(continuing) {
   const payload={question:needed($("question").value,"请填写问题"),...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};
+  if(linkedRequested())payload.answer_mode="linked";
   if(continuing) {payload.project=currentProject();payload.continue_record_id=needed($("records").value,"请选择要继续的问答");}
   const value=await api("ask",payload);await refresh();
   if(value.status==="saved" && state.records.some(r=>r.record_id===value.record_id && (r.project || "A")===currentProject())){$("records").value=value.record_id;renderAnswer("answer",value);$("citation").replaceChildren();}report(value);
 }
 async function estimate(continuing) {
   const payload={question:needed($("question").value,"请填写问题"),...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};
+  const linked=linkedRequested();if(linked)payload.answer_mode="linked";
   if(continuing){payload.project=currentProject();payload.continue_record_id=needed($("records").value,"请选择要继续的问答");}
   const revision=estimateRevision;
   const value=await api("estimate",payload);
-  const changed=revision !== estimateRevision || payload.question !== $("question").value || (payload.project !== undefined && payload.project !== currentProject()) || (continuing && payload.continue_record_id !== $("records").value);
+  const changed=revision !== estimateRevision || linked !== linkedRequested() || payload.question !== $("question").value || (payload.project !== undefined && payload.project !== currentProject()) || (continuing && payload.continue_record_id !== $("records").value);
   if(value.character_count !== undefined && changed) {
     estimateStale();message("输入或选择已变化，旧估算已丢弃；请明确重新估算。未新增生成或额度预留。");return;
   }
@@ -134,9 +168,9 @@ if($("estimate-new"))bind("estimate-new",()=>estimate(false));if($("estimate-fol
 $("question").addEventListener("input",estimateStale);$("records").addEventListener("change",estimateStale);
 bind("ask",()=>ask(false));if($("continue-ask"))bind("continue-ask",()=>ask(true));
 bind("view",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择历史")});$("citation").replaceChildren();renderAnswer("answer",value);report(value);});
-$("records").addEventListener("change",()=>{$("answer").replaceChildren();$("citation").replaceChildren();});
+$("records").addEventListener("change",()=>{$("answer").replaceChildren();clearCitation();});
 bind("create",async()=>{const value=await api("create",{record_id:needed($("records").value,"请选择原回答"),gap:needed($("gap").value,"请填写明确缺口")});await refresh();if(value.issue_id)$("issues").value=value.issue_id;issueInfo();report(value);});
-$("issues").addEventListener("change",()=>{cancelPublish();issueInfo();$("old-answer").replaceChildren();$("new-answer").replaceChildren();$("comparison-note").textContent="";});
+$("issues").addEventListener("change",()=>{cancelPublish();issueInfo();clearCitation();$("old-answer").replaceChildren();$("new-answer").replaceChildren();$("comparison-note").textContent="";});
 bind("confirm",async()=>{const value=await api("confirm",{issue_id:needed($("issues").value,"请选择事项"),statement:needed($("statement").value,"请填写本人显式输入")});await refresh();report(value);});
 bind("publish-preview",async()=>{publishDraft={issue_id:needed($("issues").value,"请选择事项"),title:needed($("publish-title").value,"请填写补充标题"),text:needed($("publish-text").value,"请填写完整补充正文"),confirmed:true};$("publish-preview-text").textContent=publishDraft.title+"\n\n"+publishDraft.text+"\n\n身份：本人合成输入，不代表组织批准。";$("publish-preview-text").hidden=false;$("publish-confirm").hidden=false;message("完整补充尚未发布；核对后另行明确点击发布。");});
 $("publish-cancel").addEventListener("click",()=>{cancelPublish();message("已取消预览，没有发送发布请求。");});
