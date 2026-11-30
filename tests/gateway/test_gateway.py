@@ -129,7 +129,7 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(response.content, "[REDACTED]")
 
     def test_invalid_model_budgets_and_timeouts(self):
-        for field, value in (("model", "gpt-5"), ("model", "gpt-6.3-sol"), ("timeout", 61), ("max_completion_tokens", 1025), ("max_requests", 7)):
+        for field, value in (("model", "gpt-5"), ("model", "gpt-6.3-sol"), ("timeout", 61), ("max_completion_tokens", 1025), ("max_requests", 1000)):
             kwargs = dict(env_file=self.env, model="gpt-6.1-sol", reasoning_effort="low", max_completion_tokens=1024, timeout=10, max_requests=6, opener=FakeOpener())
             kwargs[field] = value
             with self.assertRaises(GatewayError): GatewayAdapter(**kwargs)

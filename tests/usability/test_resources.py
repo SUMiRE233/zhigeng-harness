@@ -86,7 +86,7 @@ class ResourceHttpTests(unittest.TestCase):
         self.request('confirm',{'issue_id':issue,'statement':'明确设为17'})
         self.request('publish',{'issue_id':issue,'title':'补充','text':'本人合成17','confirmed':True})
         completed=self.request('resume',{'issue_id':issue,'new_attempt':False});self.assertEqual(completed['status'],'completed')
-        for _ in range(4):self.app.index.reserve('gateway')
+        self.app.index.db.executemany("INSERT INTO calls VALUES (?,'gateway','unknown')",[("quota-seed-"+str(i),) for i in range(997)])
         state=self.request('state');self.assertEqual(state['budget']['remaining'],0)
         before=self.app.adapter.adapter.calls
         denied=self.request('ask',{'question':'新请求'})
@@ -98,7 +98,7 @@ class ResourceHttpTests(unittest.TestCase):
         self.assertEqual(self.request('citation',{'record_id':original['record_id'],'index':0})['status'],'available')
         self.assertEqual(self.request('compare',{'issue_id':issue})['status'],'available')
         self.assertEqual(self.app.adapter.adapter.calls,before)
-        self.assertEqual(self.app.index.count('gateway'),6)
+        self.assertEqual(self.app.index.count('gateway'),999)
     def test_invalid_no_material_and_configuration_failure_safe(self):
         missing=self.request('ask',{'question':'q'})
         self.assertEqual(missing['feedback']['reason'],'no_project_material')

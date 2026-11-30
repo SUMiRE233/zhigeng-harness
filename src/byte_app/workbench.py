@@ -12,6 +12,7 @@ from byte_eval.runner import AdapterInfo
 from byte_core.sources import encoded
 from .resume import EvidenceStub
 from .resume_cli import application
+from .gateway import REQUEST_LIMIT
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,7 +38,7 @@ class Index:
     def reserve(self, mode):
         self.db.execute("BEGIN IMMEDIATE")
         try:
-            if mode == "gateway" and self.db.execute("SELECT COUNT(*) FROM calls WHERE mode='gateway'").fetchone()[0] >= 6:
+            if mode == "gateway" and self.db.execute("SELECT COUNT(*) FROM calls WHERE mode='gateway'").fetchone()[0] >= REQUEST_LIMIT:
                 raise RuntimeError("workspace_request_limit")
             identifier = uuid4().hex
             self.db.execute("INSERT INTO calls VALUES (?,?,'unknown')", (identifier, mode))
@@ -76,7 +77,7 @@ class LazyAdapter:
                 elif self.mode == "stub": self.adapter = EvidenceStub()
                 else:
                     from .gateway import GatewayAdapter
-                    self.adapter = GatewayAdapter(model="gpt-6.1-sol", reasoning_effort="low", max_completion_tokens=1024, timeout=60, max_requests=6)
+                    self.adapter = GatewayAdapter(model="gpt-6.1-sol", reasoning_effort="low", max_completion_tokens=1024, timeout=60, max_requests=REQUEST_LIMIT)
             response = self.adapter.generate(messages)
             self.last_diagnostic["reason"] = "adapter_returned"
             self.index.db.execute("UPDATE calls SET status='returned' WHERE id=?", (reservation,))
@@ -297,7 +298,7 @@ class Workbench:
 
     def run(self):
         self.write("byte 本人知识工作台｜项目A｜可信单机配置，不是生产认证。")
-        self.write("模式：" + ("离线模拟，只验证流程，不能回答业务问题。" if self.mode == "stub" else "真实网关：仅允许合成资料外发；每工作区跨重开最多6个保守请求预留，失败也占用，无自动重试。"))
+        self.write("模式：" + ("离线模拟，只验证流程，不能回答业务问题。" if self.mode == "stub" else f"真实网关：仅允许合成资料外发；每工作区跨重开最多{REQUEST_LIMIT}个保守请求预留，失败也占用，无自动重试。"))
         self.write("导入/补充均为本人资料，不能冒充真实组织审批。空输入可取消，EOF 安全退出。")
         try:
             while True:

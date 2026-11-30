@@ -13,6 +13,7 @@ import urllib.request
 from byte_eval.runner import AdapterInfo, Response
 
 PROJECT_ENV = Path(__file__).resolve().parents[2] / ".env"
+REQUEST_LIMIT = 999
 
 
 class GatewayError(RuntimeError):
@@ -53,11 +54,11 @@ def read_config(path):
 
 
 class GatewayAdapter:
-    def __init__(self, *, env_file=PROJECT_ENV, model, reasoning_effort, max_completion_tokens, timeout, max_requests=6, opener=None):
+    def __init__(self, *, env_file=PROJECT_ENV, model, reasoning_effort, max_completion_tokens, timeout, max_requests=REQUEST_LIMIT, opener=None):
         if (not isinstance(model, str) or not re.fullmatch(r"gpt-6(?:\.[12])?(?:-[a-z0-9]+)*", model)
                 or reasoning_effort not in {"low", "medium", "high"}
                 or type(max_completion_tokens) is not int or not 1 <= max_completion_tokens <= 1024
-                or type(max_requests) is not int or not 1 <= max_requests <= 6
+                or type(max_requests) is not int or not 1 <= max_requests <= REQUEST_LIMIT
                 or isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 0 < timeout <= 60):
             raise GatewayError("invalid_gateway_parameters")
         self.__key, self.__endpoint = read_config(env_file)

@@ -92,13 +92,14 @@ class WorkbenchTests(unittest.TestCase):
             with self.assertRaises(RuntimeError): lazy.generate([])
         self.assertEqual(index.count("gateway"), 6)
         self.assertEqual({r[0] for r in index.db.execute("SELECT status FROM calls")}, {"unknown"})
+        index.db.executemany("INSERT INTO calls VALUES (?,'gateway','unknown')", [("quota-seed-"+str(i),) for i in range(993)])
         index.db.close()
         reopened = Index(self.runtime)
         second = Mock()
         with self.assertRaisesRegex(RuntimeError, "workspace_request_limit"):
             LazyAdapter(reopened, self.runtime, "gateway", second).generate([])
         second.assert_not_called()
-        self.assertEqual(reopened.count("gateway"), 6)
+        self.assertEqual(reopened.count("gateway"), 999)
         reopened.db.close()
 
     def test_gateway_opt_in_and_viewing_never_constructs(self):

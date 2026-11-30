@@ -7,7 +7,7 @@ import re
 import secrets
 from uuid import uuid4
 
-from .workbench import ROOT, Index, LazyAdapter, bootstrap, now, source_item
+from .workbench import ROOT, Index, LazyAdapter, bootstrap, now, source_item, REQUEST_LIMIT
 from .resume_cli import application
 
 STATIC = Path(__file__).with_name("static")
@@ -25,7 +25,7 @@ def resource_feedback(value, diagnostic=None):
         reason = diagnostic.get("reason") or reason
     reason = reason or value.get("status")
     messages = {
-        "workspace_request_limit":("当前工作区真实请求预留已达6次上限。","可继续查看历史、引用、对照和已完成恢复；不要换名或重启规避额度。"),
+        "workspace_request_limit":(f"当前工作区真实请求预留已达{REQUEST_LIMIT}次上限。","可继续查看历史、引用、对照和已完成恢复；不要换名或重启规避额度。"),
         "context_char_limit":("完整输入超过应用字符阈值，已拦截。","请明确发新问题或减少本人输入；系统不会截断或压缩历史。"),
         "no_project_material":("当前项目没有可读资料。","先导入本项目合成资料，再重新估算。"),
         "invalid_input":("输入无效或为空。","检查问题和选择；原输入保留，不自动重试。"),
@@ -113,8 +113,8 @@ class WebApp:
                                    "input_status": event["status"], "publication_status": publication["status"], "attempt_status": attempt["status"]})
             used = self.index.count(self.mode)
             return {"status": "available", "workspace": self.runtime.name, "mode": self.mode, "reserved": used, "projects":projects,
-                    "budget":{"limit":6,"reserved":self.index.count("gateway"),"remaining":max(0,6-self.index.count("gateway")),"scope":"same_workspace_web_terminal_and_restarts"},
-                    "remaining": max(0, 6-used) if self.mode == "gateway" else None, "records": records, "issues": issues}
+                    "budget":{"limit":REQUEST_LIMIT,"reserved":self.index.count("gateway"),"remaining":max(0,REQUEST_LIMIT-self.index.count("gateway")),"scope":"same_workspace_web_terminal_and_restarts"},
+                    "remaining": max(0, REQUEST_LIMIT-used) if self.mode == "gateway" else None, "records": records, "issues": issues}
         if action == "import":
             if data["confirmed"] is not True: return {"status": "cancelled", "model_calls": 0}
             item = source_item(text(data["title"]), text(data["text"]), auth["principal_id"], now(), project=data.get("project","A"))
@@ -135,7 +135,7 @@ class WebApp:
                 if visible.get("answer_mode") == "linked": conversation["answer_mode"] = "linked"
             if action == "estimate":
                 return app.qa.estimate(text(data["question"]),project,session,**conversation,**identity)
-            if self.mode == "gateway" and self.index.count("gateway") >= 6:
+            if self.mode == "gateway" and self.index.count("gateway") >= REQUEST_LIMIT:
                 return {"status":"failed","reason":"workspace_request_limit","model_calls":0}
             value = app.qa.ask(text(data["question"]), project, session, **conversation, **identity, diagnostics=True)
             if value["status"] == "saved": self.index.db.execute("INSERT OR IGNORE INTO records VALUES (?)", (value["record_id"],))
@@ -193,7 +193,7 @@ class WebApp:
                 existing = app.read_attempt(attempt, auth=auth, now=now())
                 if existing["status"] != "completed": return {"status": existing["status"], "needs_new_attempt": True, "model_calls": 0}
             if not attempt or data["new_attempt"]:
-                if self.mode == "gateway" and self.index.count("gateway") >= 6:
+                if self.mode == "gateway" and self.index.count("gateway") >= REQUEST_LIMIT:
                     return {"status":"failed","reason":"workspace_request_limit","model_calls":0}
                 attempt = uuid4().hex
                 self.index.db.execute("INSERT INTO attempts(id,issue_id,status) VALUES (?,?,'unknown')", (attempt, issue["id"]))

@@ -240,8 +240,14 @@ class WebTests(unittest.TestCase):
             self.assertNotEqual(self.token, old_token)
             self.assertEqual(self.request("POST","/api/ask",{"question":"q"},{"X-Byte-Token":old_token})[0],403)
             for _ in range(5): self.assertEqual(self.post("ask", {"question":"q"})["status"], "saved")
+            self.assertEqual(self.post("ask", {"question":"seventh"})["status"], "saved")
+            db=sqlite3.connect(str(self.runtime/"workbench.sqlite3"))
+            try:
+                db.executemany("INSERT INTO calls VALUES (?,'gateway','unknown')",[("quota-seed-"+str(i),) for i in range(992)])
+                db.commit()
+            finally: db.close()
             self.assertEqual(self.post("ask", {"question":"limit"})["status"], "failed")
-            self.assertEqual(self.request("GET", "/api/state")[1]["reserved"], 6)
+            self.assertEqual(self.request("GET", "/api/state")[1]["reserved"], 999)
         self.assertEqual(factory.call_count,2)
 
 
