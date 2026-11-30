@@ -139,6 +139,11 @@ async function run(fn) {
 function bind(id, fn) { $(id).addEventListener("click",()=>run(fn)); }
 function cancelImport() { importDraft=null; $("import-preview-text").hidden=true; $("import-confirm").hidden= !$("panel-materials"); }
 function cancelPublish() { publishDraft=null; $("publish-preview-text").hidden=true; $("publish-confirm").hidden= !$("panel-issues"); }
+function resetIssueDrafts() {
+  ["statement","gap","publish-title","publish-text"].forEach(id=>$(id).value="");
+  titleState.publish.manual=false;titleState.publish.last="";cancelPublish();
+  clearReadPanels();
+}
 function renderAnswer(target, value, heading="回答") {
   const box=$(target); box.replaceChildren();
   clearCitation();
@@ -202,7 +207,7 @@ bind("ask",()=>ask(false));if($("continue-ask"))bind("continue-ask",()=>ask(true
 bind("view",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择历史")});$("citation").replaceChildren();renderAnswer("answer",value);report(value);});
 $("records").addEventListener("change",()=>{$("answer").replaceChildren();clearCitation();});
 bind("create",async()=>{const value=await api("create",{record_id:needed($("records").value,"请选择原回答"),gap:needed($("gap").value,"请填写明确缺口")});await refresh();if(value.issue_id){$("issues").value=value.issue_id;showPanel("issues");if($("create-issue"))$("create-issue").open=false;}issueInfo();report(value);});
-$("issues").addEventListener("change",()=>{cancelPublish();issueInfo();clearCitation();$("old-answer").replaceChildren();$("new-answer").replaceChildren();$("comparison-note").textContent="";});
+$("issues").addEventListener("change",()=>{resetIssueDrafts();issueInfo();});
 bind("confirm",async()=>{const value=await api("confirm",{issue_id:needed($("issues").value,"请选择事项"),statement:needed($("statement").value,"请填写本人显式输入")});await refresh();report(value);});
 bind("publish-preview",async()=>{publishDraft=publishPayload();$("publish-preview-text").textContent=publishDraft.title+"\n\n"+publishDraft.text+"\n\n身份：本人合成输入，不代表组织批准。";$("publish-preview-text").hidden=false;$("publish-confirm").hidden=false;message("完整补充尚未发布；核对后另行明确点击发布。");});
 $("publish-cancel").addEventListener("click",()=>{cancelPublish();message("已取消预览，没有发送发布请求。");});
@@ -221,6 +226,6 @@ async function showComparison(){const value=await api("compare",{issue_id:needed
 bind("compare",showComparison);
 for(const kind of ["import","publish"]){$(kind+"-text").addEventListener("input",()=>suggestTitle(kind));$(kind+"-title").addEventListener("input",()=>{titleState[kind].manual=true;});}
 for(const name of ["qa","materials","issues"])if($("nav-"+name))bind("nav-"+name,async()=>{await refresh();showPanel(name);if(name==="qa" && $("records").value){const value=await api("answer",{record_id:$("records").value});renderAnswer("answer",value);}message("已打开"+{qa:"问答",materials:"资料",issues:"待确认事项"}[name]+"，没有自动生成或发布。");});
-if($("open-issue"))bind("open-issue",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择具体原回答")});if(value.status!=="available"){report(value);return;}showPanel("issues");if($("issue-origin"))$("issue-origin").textContent="原问题："+value.question;if($("create-issue"))$("create-issue").open=true;message("请填写明确缺口并建立事项；尚未记录输入或发布。");});
+if($("open-issue"))bind("open-issue",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择具体原回答")});if(value.status!=="available"){report(value);return;}$("issues").value="";resetIssueDrafts();issueInfo();showPanel("issues");if($("issue-origin"))$("issue-origin").textContent="原问题："+value.question;if($("create-issue"))$("create-issue").open=true;message("请填写明确缺口并建立新事项，或明确选择已有事项后继续；尚未记录输入或发布。");});
 showPanel("qa");
 run(async()=>{await refresh();message("已加载。可粘贴本人合成资料开始；页面加载不会提问。");});

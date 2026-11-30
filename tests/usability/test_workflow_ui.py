@@ -4,6 +4,26 @@ import subprocess
 import unittest
 ROOT=Path(__file__).resolve().parents[2]
 class WorkflowUiTests(unittest.TestCase):
+    def test_old_issue_isolation_and_shared_comparison_references(self):
+        result=subprocess.run(['node','tests/usability/frontend_issue_isolation.cjs'],cwd=ROOT,capture_output=True,text=True,encoding='utf8',timeout=20)
+        target=ROOT/'.coordination/runtime/T18-R1-R2';target.mkdir(parents=True,exist_ok=True)
+        (target/'actual-js.log').write_text(result.stdout+result.stderr,encoding='utf8')
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        from html.parser import HTMLParser
+        class Parents(HTMLParser):
+            def __init__(self):super().__init__();self.stack=[];self.citations=[]
+            def handle_starttag(self,tag,attrs):
+                attrs=dict(attrs)
+                if attrs.get('id') in {'citation','citation-close'}:self.citations.append([a for _,a in self.stack])
+                if tag not in {'input','meta','link','br','hr'}:self.stack.append((tag,attrs.get('id')))
+            def handle_endtag(self,tag):
+                for i in range(len(self.stack)-1,-1,-1):
+                    if self.stack[i][0]==tag:self.stack=self.stack[:i];break
+        parser=Parents();parser.feed((ROOT/'src/byte_app/static/index.html').read_text(encoding='utf8'))
+        self.assertEqual(len(parser.citations),2)
+        for ancestors in parser.citations:
+            self.assertIn('shared-citation',ancestors)
+            self.assertFalse(any(item and item.startswith('panel-') for item in ancestors))
     def test_actual_workflow_events(self):
         result=subprocess.run(['node','tests/usability/frontend_workflow.cjs'],cwd=ROOT,capture_output=True,text=True,encoding='utf8',timeout=20)
         target=ROOT/'.coordination/runtime/T18-frontend';target.mkdir(parents=True,exist_ok=True)
