@@ -105,8 +105,9 @@ class FollowFakeAdapter(TeamFakeAdapter):
             refs=[{'source_key':d['source_key'],'version_id':d['version_id'],'paragraph_id':p['id']} for d in context['documents'] for p in d['document']['paragraphs']]
             texts='\n'.join(p['text'] for d in context['documents'] for p in d['document']['paragraphs'])
             gap='尚缺邮箱' if '邮箱' in messages[-1]['content'] and 'contact@example.test' not in texts else ''
-            return Response(encoded({'answer':'【离线模拟】仅验证订阅重答和当前引用。','citations':refs,'conflict_candidates':[],
-              'follow_candidate':{'scope':'retail-applications','terms':['上海','服饰'],'gap':gap}}))
+            follow={'scope':'retail-applications','terms':['上海','服饰'],'gap':gap}
+            if 'follow_target' in context:follow['original_gap']={'target_gap':context['follow_target']['gap'],'status':'remaining' if gap else 'filled','citation_indices':list(range(1,len(refs)+1)) if not gap else []}
+            return Response(encoded({'answer':'【离线模拟】仅验证订阅重答和当前引用。','citations':refs,'conflict_candidates':[],'follow_candidate':follow}))
         return super().generate(messages)
 
 def deepcopy_json(value):return json.loads(json.dumps(value))

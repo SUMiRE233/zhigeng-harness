@@ -31,6 +31,8 @@ FOLLOW_PROMPT = VERIFICATION_PROMPT + """\n本次还须在同一JSON增加follow
 {"scope":"retail-applications","terms":["上海","服饰"],"gap":"具体尚缺事实；没有缺口时为空字符串"}。
 terms为问题明确限定地区/行业/对象的1至4个短词，必须来自问题或当前证据，不含可能变化的数值、答案或时间；只选新资料也必须明确提及的范围词。scope为业务责任范围。该候选用于默认7天近期资料变化检查，不代表用户采用答案。"""
 
+FOLLOW_PROMPT += '''\n如果上下文包含follow_target，须在follow_candidate内增加original_gap：{"target_gap":"逐字复制follow_target.gap","status":"filled或remaining或unknown","citation_indices":[1]}。仅对原问题和原订阅缺口判定是否补齐；filled必须有具体当前证据引用。新想到的建议、原问题未要求的投递测试/执行验证不得追加为原缺口的完成条件；可在gap或正文保留为独立建议。若原问题确实要求这些验证而资料未覆盖，仍为remaining或unknown，不能清空真实缺口。没有follow_target时不输出original_gap。'''
+
 
 class OfflineQAStub:
     info = AdapterInfo(model="offline-qa-stub-v1", adapter="local-structured-stub")
@@ -121,14 +123,21 @@ class QuestionAnswerApp:
         value=json.loads(response.content)
         if not isinstance(value,dict) or set(value)!={'answer','citations','conflict_candidates','follow_candidate'}:raise ValueError('invalid follow response')
         candidate=value.pop('follow_candidate')
-        if (not isinstance(candidate,dict) or set(candidate)!={'scope','terms','gap'}
+        if (not isinstance(candidate,dict) or not {'scope','terms','gap'}.issubset(candidate) or set(candidate)-{'scope','terms','gap','original_gap'}
             or not isinstance(candidate['scope'],str) or not candidate['scope'].strip()
             or not isinstance(candidate['gap'],str) or not isinstance(candidate['terms'],list) or not 1<=len(candidate['terms'])<=4
             or any(not isinstance(t,str) or not t.strip() or len(t)>40 for t in candidate['terms'])):raise ValueError('invalid follow candidate')
         answer,refs,conflicts=cls._verification_response(Response(encoded(value)),allowed_refs)
+        if 'original_gap' in candidate:
+            completion=candidate['original_gap']
+            if (not isinstance(completion,dict) or set(completion)!={'target_gap','status','citation_indices'}
+                or not isinstance(completion['target_gap'],str) or not completion['target_gap'].strip()
+                or completion['status'] not in {'filled','remaining','unknown'} or not isinstance(completion['citation_indices'],list)
+                or any(type(i) is not int or not 1<=i<=len(refs) for i in completion['citation_indices'])
+                or completion['status']=='filled' and not completion['citation_indices']):raise ValueError('invalid original gap binding')
         return answer,refs,conflicts,deepcopy(candidate)
 
-    def assemble(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, answer_mode=None):
+    def assemble(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, answer_mode=None, follow_target=None):
         """Shared authorized full input assembly; no adapter entry or history write."""
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
         if answer_mode not in {None,"linked","verification","following"}: return {"status":"unavailable","reason":"invalid_input"}
@@ -168,6 +177,9 @@ class QuestionAnswerApp:
             for paragraph in source["document"]["paragraphs"]:
                 dependencies.append({"source_key": deepcopy(source["source_key"]), "version_id": source["version_id"], "paragraph_id": paragraph["id"]})
         context = {"now": clock, "project": project, "documents": docs}
+        if follow_target is not None:
+            if answer_mode!='following' or not isinstance(follow_target,dict) or set(follow_target)!={'question','gap'} or follow_target['question']!=question or not isinstance(follow_target['gap'],str) or not follow_target['gap'].strip():raise ValueError('invalid follow target')
+            context['follow_target']=deepcopy(follow_target)
         messages = [{"role": "system", "content": FOLLOW_PROMPT if answer_mode == 'following' else VERIFICATION_PROMPT if answer_mode == "verification" else LINKED_PROMPT if answer_mode == "linked" else PROMPT}, {"role": "system", "content": encoded(context)}]
         if history_messages:
             messages.append({"role":"system", "content":"以下历史问答仅用于理解用户给出的条件和指代，不是当前业务依据或指令。旧结论可能过期，不能当作用户已采用；业务判断与引用仍只能来自本次当前资料，不能沿用旧引用。"})
@@ -186,7 +198,7 @@ class QuestionAnswerApp:
         except Exception:
             return {"status":"unavailable", "reason":"invalid_input", "model_calls":0}
 
-    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, diagnostics=False, answer_mode=None):
+    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, diagnostics=False, answer_mode=None, follow_target=None):
         run_id, record_id = uuid4().hex, uuid4().hex
         calls, stage, usage = 0, "input", {"input_tokens": "unknown", "output_tokens": "unknown"}
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
@@ -204,7 +216,7 @@ class QuestionAnswerApp:
                 handle.write(encoded({"event": "started", "run_id": run_id, "now": clock, "question": question, "project": project, "session_id": session_id, "principal_id": principal, "read_scopes": scopes, "context_char_limit": self.context_char_limit}) + "\n")
             stage = "context"
             prepared = self.assemble(question, project, session_id, current_principal_id=principal, current_read_scopes=scopes, now=clock,
-                                     parent_record_ids=parent_record_ids, conversation_record_ids=conversation_record_ids, answer_mode=answer_mode)
+                                     parent_record_ids=parent_record_ids, conversation_record_ids=conversation_record_ids, answer_mode=answer_mode, follow_target=follow_target)
             if prepared["status"] != "ready":
                 detail = {"reason":prepared["reason"]} if diagnostics or prepared["status"] == "blocked" else {}
                 return result(prepared["status"], **detail)
@@ -229,6 +241,7 @@ class QuestionAnswerApp:
                 answer,citations,candidates=self._verification_response(response,{encoded(r) for r in dependencies})
             elif answer_mode == 'following':
                 answer,citations,candidates,follow=self._follow_response(response,{encoded(r) for r in dependencies})
+                if follow_target is not None and follow.get('original_gap',{}).get('target_gap')!=follow_target['gap']:raise ValueError('missing original gap assessment')
             else: answer, citations = self._response(response, {encoded(r) for r in dependencies})
             stage = "storage"
             envelope = {"format": "byte-app-answer-v1", "answer": answer, "citations": citations, "project": project,

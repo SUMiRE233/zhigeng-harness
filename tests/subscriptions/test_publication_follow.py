@@ -139,6 +139,69 @@ class SubscriptionTests(unittest.TestCase):
             connection=Connection(headers.encode()+body);Handler(connection,('127.0.0.1',1),SimpleNamespace(server_port=8765,app=self.roles[role],token='test'))
             header,result=bytes(connection.output).split(b'\r\n\r\n',1);self.assertIn(b'200',header.splitlines()[0]);return json.loads(result)
         self.call=http;self.begin();self.publish();self.assertEqual(self.state()['results'][0]['status'],'new_answer_saved')
+
+    def test_numeric_punctuation_change_is_not_deduplicated(self):
+        from byte_app.subscriptions import normalized
+        for before,after in [('1.5','15'),('+1','-1'),('1:5','15'),('1-5','15'),('5%','5')]:
+            self.assertNotEqual(normalized(before),normalized(after))
+        old_text='上海服饰费用为1.5元'
+        with SourceStore(self.path/'app.sqlite3') as s:s.publish_batch([exp.source_item('Synthetic fee observation',old_text,'synthetic-observer','2026-11-30T00:00:00Z')])
+        first=self.call('requester','follow_ask',{'question':'上海服饰费用是多少？','project':'A'})
+        self.call('requester','follow_set',{'record_id':first['record_id'],'mode':'continuous'})
+        before=len(self.adapter.calls);self.publish('whitespace-only',text=old_text+'\n  ');self.assertEqual(len(self.adapter.calls),before)
+        changed=self.publish('decimal-change',text='上海服饰费用为15元')
+        self.assertEqual(changed['model_calls'],2);self.assertEqual(len(self.adapter.calls),before+2)
+        self.assertEqual(self.state()['results'][0]['status'],'new_answer_saved')
+
+    def test_original_gap_filled_with_unrequested_advice_retained(self):
+        self.begin();generate=self.adapter.generate
+        def advice(messages):
+            value=json.loads(generate(messages).content)
+            if 'follow_candidate' in value:
+                value['answer']='The requested mailbox is contact@example.test; delivery testing is an optional next step.'
+                value['follow_candidate']['gap']='Optional delivery verification has not been performed.'
+            return Response(encoded(value))
+        with patch.object(self.adapter,'generate',side_effect=advice):published=self.publish()
+        state=self.state();self.assertEqual(published['model_calls'],2);self.assertEqual(state['subscriptions'][0]['status'],'completed')
+        result=state['results'][0];self.assertEqual(result['status'],'new_answer_saved')
+        self.assertIn('Optional',result['answer']['follow_candidate']['gap'])
+        self.assertEqual(result['answer']['follow_candidate']['original_gap']['target_gap'],state['subscriptions'][0]['focus']['gap'])
+
+    def test_required_original_gap_remains_even_when_new_gap_is_empty(self):
+        generate=self.adapter.generate
+        def required_initial(messages):
+            value=json.loads(generate(messages).content)
+            if 'follow_candidate' in value:value['follow_candidate']['gap']='The mailbox AND a verified delivery result are required.'
+            return Response(encoded(value))
+        with patch.object(self.adapter,'generate',side_effect=required_initial):
+            first=self.call('requester','follow_ask',{'question':'上海服饰接收邮箱及实际投递验证结果是什么？','project':'A'})
+        self.call('requester','follow_set',{'record_id':first['record_id'],'mode':'gap'})
+        def remains(messages):
+            value=json.loads(generate(messages).content)
+            if 'follow_candidate' in value:
+                value['follow_candidate']['gap']=''
+                value['follow_candidate']['original_gap'].update(status='remaining',citation_indices=[])
+            return Response(encoded(value))
+        with patch.object(self.adapter,'generate',side_effect=remains):self.publish()
+        state=self.state();self.assertEqual(state['subscriptions'][0]['status'],'active');self.assertEqual(state['results'][0]['status'],'gap_incomplete')
+
+    def test_gap_completion_needs_original_target_and_new_source_binding(self):
+        self.begin();generate=self.adapter.generate
+        def wrong_binding(messages):
+            value=json.loads(generate(messages).content)
+            if 'follow_candidate' in value:
+                context=json.loads(messages[1]['content'])
+                old_ids={d['version_id'] for d in context['documents'] if d['trusted_source']['publisher_id']=='synthetic-observer'}
+                value['follow_candidate']['original_gap']['citation_indices']=[i+1 for i,r in enumerate(value['citations']) if r['version_id'] in old_ids]
+            return Response(encoded(value))
+        with patch.object(self.adapter,'generate',side_effect=wrong_binding):self.publish()
+        self.assertEqual(self.state()['results'][0]['status'],'gap_incomplete');self.assertEqual(self.state()['subscriptions'][0]['status'],'active')
+        def wrong_target(messages):
+            value=json.loads(generate(messages).content)
+            if 'follow_candidate' in value:value['follow_candidate']['original_gap']['target_gap']='an invented target'
+            return Response(encoded(value))
+        with patch.object(self.adapter,'generate',side_effect=wrong_target):self.publish('wrong-target',text=self.fixture['gap']['new_text']+' New observation.')
+        self.assertEqual(self.state()['results'][-1]['status'],'generation_failed')
     def test_gap_and_change_experiment_entry_points(self):
         for kind in ['gap','change']:
             report=getattr(exp,'run_'+kind+'_experiment')(self.path/kind,exp.FollowFakeAdapter())
