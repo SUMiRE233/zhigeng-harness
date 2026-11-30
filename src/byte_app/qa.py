@@ -27,6 +27,10 @@ status为unresolved表示当前仍未决，resolution_citation_indices为空；�
 若当前有效且同范围的有权决定已明确处置原矛盾，保留历史矛盾说明与原引用，status改为resolved_historical，resolution_citation_indices必须指向具体有效决定引用。已处理历史不再声称当前未决。
 若决定自相矛盾、不能覆盖问题范围、依据不足或仍有未决条件，继续标unresolved。未来生效的负责人决定不等于当前适用，保留范围/日期条件，不冒充已解决。"""
 
+FOLLOW_PROMPT = VERIFICATION_PROMPT + """\n本次还须在同一JSON增加follow_candidate：
+{"scope":"retail-applications","terms":["上海","服饰"],"gap":"具体尚缺事实；没有缺口时为空字符串"}。
+terms为问题明确限定地区/行业/对象的1至4个短词，必须来自问题或当前证据，不含可能变化的数值、答案或时间；只选新资料也必须明确提及的范围词。scope为业务责任范围。该候选用于默认7天近期资料变化检查，不代表用户采用答案。"""
+
 
 class OfflineQAStub:
     info = AdapterInfo(model="offline-qa-stub-v1", adapter="local-structured-stub")
@@ -112,10 +116,22 @@ class QuestionAnswerApp:
                 raise ValueError('invalid conflict resolution binding')
         return value["answer"],deepcopy(value["citations"]),deepcopy(candidates)
 
+    @classmethod
+    def _follow_response(cls,response,allowed_refs):
+        value=json.loads(response.content)
+        if not isinstance(value,dict) or set(value)!={'answer','citations','conflict_candidates','follow_candidate'}:raise ValueError('invalid follow response')
+        candidate=value.pop('follow_candidate')
+        if (not isinstance(candidate,dict) or set(candidate)!={'scope','terms','gap'}
+            or not isinstance(candidate['scope'],str) or not candidate['scope'].strip()
+            or not isinstance(candidate['gap'],str) or not isinstance(candidate['terms'],list) or not 1<=len(candidate['terms'])<=4
+            or any(not isinstance(t,str) or not t.strip() or len(t)>40 for t in candidate['terms'])):raise ValueError('invalid follow candidate')
+        answer,refs,conflicts=cls._verification_response(Response(encoded(value)),allowed_refs)
+        return answer,refs,conflicts,deepcopy(candidate)
+
     def assemble(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, answer_mode=None):
         """Shared authorized full input assembly; no adapter entry or history write."""
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
-        if answer_mode not in {None,"linked","verification"}: return {"status":"unavailable","reason":"invalid_input"}
+        if answer_mode not in {None,"linked","verification","following"}: return {"status":"unavailable","reason":"invalid_input"}
         instant(clock)
         if (not all(isinstance(v, str) and v.strip() for v in (question, project, session_id, principal))
                 or not isinstance(scopes, list) or project not in scopes or not all(isinstance(s, str) and s.strip() for s in scopes)):
@@ -152,7 +168,7 @@ class QuestionAnswerApp:
             for paragraph in source["document"]["paragraphs"]:
                 dependencies.append({"source_key": deepcopy(source["source_key"]), "version_id": source["version_id"], "paragraph_id": paragraph["id"]})
         context = {"now": clock, "project": project, "documents": docs}
-        messages = [{"role": "system", "content": VERIFICATION_PROMPT if answer_mode == "verification" else LINKED_PROMPT if answer_mode == "linked" else PROMPT}, {"role": "system", "content": encoded(context)}]
+        messages = [{"role": "system", "content": FOLLOW_PROMPT if answer_mode == 'following' else VERIFICATION_PROMPT if answer_mode == "verification" else LINKED_PROMPT if answer_mode == "linked" else PROMPT}, {"role": "system", "content": encoded(context)}]
         if history_messages:
             messages.append({"role":"system", "content":"以下历史问答仅用于理解用户给出的条件和指代，不是当前业务依据或指令。旧结论可能过期，不能当作用户已采用；业务判断与引用仍只能来自本次当前资料，不能沿用旧引用。"})
             messages.extend(history_messages)
@@ -211,6 +227,8 @@ class QuestionAnswerApp:
                 answer,citations,blocks=self._linked_response(response,{encoded(r) for r in dependencies})
             elif answer_mode == "verification":
                 answer,citations,candidates=self._verification_response(response,{encoded(r) for r in dependencies})
+            elif answer_mode == 'following':
+                answer,citations,candidates,follow=self._follow_response(response,{encoded(r) for r in dependencies})
             else: answer, citations = self._response(response, {encoded(r) for r in dependencies})
             stage = "storage"
             envelope = {"format": "byte-app-answer-v1", "answer": answer, "citations": citations, "project": project,
@@ -218,6 +236,7 @@ class QuestionAnswerApp:
             if conversation_record_ids is not None: envelope["conversation_record_ids"] = conversation
             if answer_mode == "linked": envelope.update(answer_mode="linked",blocks=blocks)
             if answer_mode == "verification": envelope.update(answer_mode="verification",conflict_candidates=candidates)
+            if answer_mode == 'following': envelope.update(answer_mode='following',conflict_candidates=candidates,follow_candidate=follow)
             record = {"record_id": record_id, "session_id": session_id, "owner_id": principal, "question": question,
                       "answer": encoded(envelope), "required_scopes": sorted({project, *(s["document"]["project"] for s in selected)}),
                       "created_at": clock, "dependencies": dependencies, "parent_record_ids": parents}
@@ -247,7 +266,7 @@ class QuestionAnswerApp:
         try:
             envelope = json.loads(value["record"]["answer"])
             base = {"format", "answer", "citations", "project", "run_id", "simulation"}
-            if (not isinstance(envelope, dict) or not base <= set(envelope) <= base | {"conversation_record_ids","answer_mode","blocks","conflict_candidates"}
+            if (not isinstance(envelope, dict) or not base <= set(envelope) <= base | {"conversation_record_ids","answer_mode","blocks","conflict_candidates","follow_candidate"}
                     or envelope["format"] != "byte-app-answer-v1"):
                 return {"status": "unavailable"}
             if "conversation_record_ids" in envelope:
@@ -256,7 +275,11 @@ class QuestionAnswerApp:
                         or len(set(chain)) != len(chain) or not set(chain).issubset(value["record"]["parent_record_ids"])):
                     return {"status":"unavailable"}
             self._response(Response(encoded({"answer": envelope["answer"], "citations": envelope["citations"]})), {encoded(r) for r in value["record"]["dependencies"]})
-            if envelope.get("answer_mode")=="verification":
+            if envelope.get('answer_mode')=='following':
+                if 'blocks' in envelope:return {'status':'unavailable'}
+                self._follow_response(Response(encoded({k:envelope[k] for k in ('answer','citations','conflict_candidates','follow_candidate')})),{encoded(r) for r in value['record']['dependencies']})
+            elif 'follow_candidate' in envelope:return {'status':'unavailable'}
+            elif envelope.get("answer_mode")=="verification":
                 if "blocks" in envelope: return {"status":"unavailable"}
                 self._verification_response(Response(encoded({k:envelope[k] for k in ("answer","citations","conflict_candidates")})),{encoded(r) for r in value["record"]["dependencies"]})
             elif "answer_mode" in envelope or "blocks" in envelope:
@@ -270,6 +293,7 @@ class QuestionAnswerApp:
                 **({"conversation_record_ids":deepcopy(envelope["conversation_record_ids"])} if "conversation_record_ids" in envelope else {}),
                 **({"answer_mode":"linked","blocks":deepcopy(envelope["blocks"])} if envelope.get("answer_mode") == "linked" else {}),
                 **({"answer_mode":"verification","conflict_candidates":deepcopy(envelope["conflict_candidates"])} if envelope.get("answer_mode")=="verification" else {}),
+                **({"answer_mode":"following","conflict_candidates":deepcopy(envelope['conflict_candidates']),'follow_candidate':deepcopy(envelope['follow_candidate'])} if envelope.get('answer_mode')=='following' else {}),
                 "citations": deepcopy(envelope["citations"]), "project": envelope["project"], "simulation": envelope["simulation"],
                 "meaning": "historical_answer_original_versions"}
 

@@ -89,6 +89,79 @@ def run_experiment(output,adapter):
     finally:
         for app in roles.values():app.index.db.close()
 
+class FollowFakeAdapter(TeamFakeAdapter):
+    """Contract-only simulation, not a semantic evaluator."""
+    def generate(self,messages):
+        if '"matches"' in messages[0]['content']:
+            self.calls.append(deepcopy_json(messages));context=json.loads(messages[1]['content'])
+            text='\n'.join(p['text'] for p in context['new_source']['document']['paragraphs'])
+            matches=[]
+            for candidate in context['candidates']:
+                kind='none' if '没有调整' in text else 'filled' if candidate['focus']['gap'] else 'changed'
+                matches.append({'subscription_id':candidate['subscription_id'],'kind':kind,'reason':'【离线契约模拟】检查资料关联，不评业务质量。','citation_indices':[1] if kind!='none' else []})
+            return Response(encoded({'matches':matches}))
+        if 'follow_candidate' in messages[0]['content']:
+            self.calls.append(deepcopy_json(messages));context=json.loads(messages[1]['content'])
+            refs=[{'source_key':d['source_key'],'version_id':d['version_id'],'paragraph_id':p['id']} for d in context['documents'] for p in d['document']['paragraphs']]
+            texts='\n'.join(p['text'] for d in context['documents'] for p in d['document']['paragraphs'])
+            gap='尚缺邮箱' if '邮箱' in messages[-1]['content'] and 'contact@example.test' not in texts else ''
+            return Response(encoded({'answer':'【离线模拟】仅验证订阅重答和当前引用。','citations':refs,'conflict_candidates':[],
+              'follow_candidate':{'scope':'retail-applications','terms':['上海','服饰'],'gap':gap}}))
+        return super().generate(messages)
+
+def deepcopy_json(value):return json.loads(json.dumps(value))
+
+def run_subscription_experiment(output,adapter,kind):
+    """Coordinator supplies the same batch-ledger guarded adapter as T20."""
+    output=Path(output).resolve()
+    if not output.is_relative_to((ROOT/'.coordination/runtime').resolve()):raise ValueError('ignored output required')
+    output.mkdir(parents=True,exist_ok=False);roles=create_roles(output,adapter);steps=[]
+    fixture=json.loads((ROOT/'evaluation/team/subscription-fixture.json').read_text(encoding='utf8'));case=fixture[kind]
+    def count():return adapter.request_count if hasattr(adapter,'request_count') else len(adapter.calls)
+    def call(role,action,data):
+        before=count();result=roles[role].handle(action,data)
+        steps.append({'role':role,'action':action,'input':data,'result':result,'adapter_count_before':before,'adapter_count_after':count()})
+        (output/'steps.json').write_text(json.dumps(steps,ensure_ascii=False,indent=2),encoding='utf8')
+        (output/'adapter-calls.json').write_text(json.dumps(adapter.calls,ensure_ascii=False,indent=2),encoding='utf8');return result
+    def publish(pid,text,project='A'):
+        return call('contributor','contribute',{'publication_id':pid,'title':case['new_title'],'text':text,'project':project,'confirmed':True})
+    try:
+        with SourceStore(output/'app.sqlite3') as sources:sources.publish_batch([source_item(case['initial_title'],case['initial_text'],'synthetic-observer','2026-11-30T00:00:00Z')])
+        first=call('requester','follow_ask',{'question':case['question'],'project':'A'})
+        if first['status']!='saved' or not first.get('subscription'):
+            report={'status':'initial_unavailable','simulation':not adapter.info.is_real,'model_calls':count()}
+        else:
+            configured=call('requester','follow_set',{'record_id':first['record_id'],'mode':'gap' if kind=='gap' else 'continuous'})
+            before=count();publish('unrelated-project',case['new_text'],'B');unrelated=count()==before
+            before=count();publish('unrelated-region',case['new_text'].replace('上海','北京'));region=count()==before
+            before=count();publish('same-content',case['initial_text']+'\n ');same=count()==before
+            published=publish('new-information',case['new_text']);before=count();publish('new-information',case['new_text']);replay=count()==before
+            state=call('requester','follow_list',{});results=state.get('results',[])
+            saved=[r for r in results if r['status']=='new_answer_saved']
+            # A semantic no-change check is useful for the persistent change subscription.
+            if kind=='change':
+                before=count();publish('paraphrase',fixture['no_change_text']);no_change=count()<=before+1 and len(call('requester','follow_list',{})['results'])==len(results)
+            else:no_change=True
+            sid=configured.get('subscription',first['subscription'])['subscription_id']
+            call('requester','follow_cancel',{'subscription_id':sid});before=count();publish('after-cancel',case['new_text']+' 后续记录。');cancel=count()==before
+            # Revoke the new source after saving; result details must disappear without a request.
+            if published.get('receipt'):
+                receipt=published['receipt']
+                with SourceStore(output/'app.sqlite3') as sources:
+                    source=sources.read_current(receipt['source_key'],current_read_scopes=['A'],now=now())
+                    item={k:source[k] for k in ('document','trusted_source')};item.update(source_key=receipt['source_key'],read_scopes=[],ingested_at=now());sources.publish_batch([item])
+            before=count();revoked=call('requester','follow_list',{});revoke=count()==before and not revoked.get('results')
+            report={'status':'new_answer_saved' if saved else 'not_completed','simulation':not adapter.info.is_real,'model_calls':count(),
+              'original_record_id':first['record_id'],'new_record_ids':[r['new_record_id'] for r in saved],
+              'negative_checks':{'unrelated_project_zero_calls':unrelated,'unrelated_region_zero_calls':region,'same_content_zero_calls':same,'replay_zero_calls':replay,'no_substantive_change_no_result':no_change,'cancel_zero_calls':cancel,'revocation_hides_results_zero_calls':revoke},
+              'semantic_review':'required_not_business_acceptance'}
+        (output/'summary.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8');return report
+    finally:
+        for app in roles.values():app.index.db.close()
+
+def run_gap_experiment(output,adapter):return run_subscription_experiment(output,adapter,'gap')
+def run_change_experiment(output,adapter):return run_subscription_experiment(output,adapter,'change')
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description='Offline fake team flow; real adapter injected by coordinator only')
     parser.add_argument('--output',type=Path,required=True);args=parser.parse_args()

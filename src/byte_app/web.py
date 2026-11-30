@@ -82,12 +82,29 @@ class WebApp:
         with application(self.runtime, config, self.adapter, self.mode == "gateway") as (app, auth):
             # Keep the frozen context's close path normal on local UI failures.
             try:
-                if action.startswith("verify_"):
+                if action.startswith('follow_') or action=='contribute':
+                    if policies is None:value={'status':'unavailable','model_calls':0}
+                    else:
+                        from .subscriptions import Subscriptions
+                        value=Subscriptions(app,policies).handle(action,data,auth,now())
+                        if action=='follow_ask' and value.get('status')=='saved':self.index.db.execute('INSERT OR IGNORE INTO records VALUES (?)',(value['record_id'],))
+                elif policies is not None and action=='ask' and isinstance(data,dict) and set(data) in [{'question'},{'question','project'}]:
+                    from .subscriptions import Subscriptions
+                    value=Subscriptions(app,policies).handle('follow_ask',{'question':data['question'],'project':data.get('project','A')},auth,now())
+                    if value.get('status')=='saved':self.index.db.execute('INSERT OR IGNORE INTO records VALUES (?)',(value['record_id'],))
+                elif policies is not None and action=='import' and isinstance(data,dict) and set(data) in [{'title','text','confirmed'},{'title','text','confirmed','project'}]:
+                    from .subscriptions import Subscriptions
+                    value=Subscriptions(app,policies).handle('contribute',{'publication_id':uuid4().hex,**data,'project':data.get('project','A')},auth,now())
+                elif action.startswith("verify_"):
                     if policies is None:value={"status":"unavailable","model_calls":0}
                     else:
                         from .team import TeamVerification
                         value=TeamVerification(app,policies).handle(action,data,auth,now())
                         if action=="verify_ask" and value.get("status")=="saved":self.index.db.execute("INSERT OR IGNORE INTO records VALUES (?)",(value["record_id"],))
+                        if action=='verify_decide' and value.get('receipt') and value['status']=='decision_published':
+                            from .subscriptions import Subscriptions
+                            checked=Subscriptions(app,policies).process(value['receipt']['source_key'],app.identity(auth,now()),now())
+                            value['model_calls']=checked['model_calls']
                 else:value = self.dispatch(app, auth, action, data)
             except ValueError: value = {"status":"rejected","reason":"invalid_input","model_calls":0}
             except Exception: value = {"status": "incomplete", "message": "操作未完成；授权、输入、模型或保存故障。不会自动重试。", "model_calls": "unknown"}
@@ -267,7 +284,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.local(write=True): return
         action = self.path.removeprefix("/api/")
-        if self.path != "/api/" + action or action not in {"import", "ask", "estimate", "answer", "citation", "create", "confirm", "publish", "resume", "compare","verify_ask","verify_start","verify_tasks","verify_decide","verify_resume"}:
+        if self.path != "/api/" + action or action not in {"import", "ask", "estimate", "answer", "citation", "create", "confirm", "publish", "resume", "compare","verify_ask","verify_start","verify_tasks","verify_decide","verify_resume","follow_ask","follow_set","follow_cancel","follow_list","contribute"}:
             self.reply(404, {"status": "not_found"}); return
         try:
             length = int(self.headers.get("Content-Length", "-1"))
