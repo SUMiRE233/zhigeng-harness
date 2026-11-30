@@ -52,8 +52,12 @@ def resource_feedback(value, diagnostic=None):
 
 
 class WebApp:
-    def __init__(self, runtime, *, mode="stub", factory=None, projects=None):
+    def __init__(self, runtime, *, mode="stub", factory=None, projects=None, team_session=None):
         self.runtime, self.mode = Path(runtime), mode
+        if team_session is not None:
+            from .team import ACCOUNTS
+            if team_session not in ACCOUNTS:raise ValueError("unknown trusted team session")
+        self.team_session=team_session
         fresh = not (self.runtime / "operator.json").exists()
         if projects is not None and (not projects or any(p not in {"A","B"} for p in projects)):
             raise ValueError("only authorized local A/B projects")
@@ -71,9 +75,20 @@ class WebApp:
     def handle(self, action, data):
         self.adapter.last_diagnostic = None
         config = json.loads((self.runtime / "operator.json").read_text(encoding="utf8"))
+        policies=None
+        if self.team_session is not None:
+            from .team import session_config
+            config,policies=session_config(config,self.team_session)
         with application(self.runtime, config, self.adapter, self.mode == "gateway") as (app, auth):
             # Keep the frozen context's close path normal on local UI failures.
-            try: value = self.dispatch(app, auth, action, data)
+            try:
+                if action.startswith("verify_"):
+                    if policies is None:value={"status":"unavailable","model_calls":0}
+                    else:
+                        from .team import TeamVerification
+                        value=TeamVerification(app,policies).handle(action,data,auth,now())
+                        if action=="verify_ask" and value.get("status")=="saved":self.index.db.execute("INSERT OR IGNORE INTO records VALUES (?)",(value["record_id"],))
+                else:value = self.dispatch(app, auth, action, data)
             except ValueError: value = {"status":"rejected","reason":"invalid_input","model_calls":0}
             except Exception: value = {"status": "incomplete", "message": "操作未完成；授权、输入、模型或保存故障。不会自动重试。", "model_calls": "unknown"}
             return resource_feedback(value,self.adapter.last_diagnostic) if action != "state" else value
@@ -252,7 +267,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.local(write=True): return
         action = self.path.removeprefix("/api/")
-        if self.path != "/api/" + action or action not in {"import", "ask", "estimate", "answer", "citation", "create", "confirm", "publish", "resume", "compare"}:
+        if self.path != "/api/" + action or action not in {"import", "ask", "estimate", "answer", "citation", "create", "confirm", "publish", "resume", "compare","verify_ask","verify_start","verify_tasks","verify_decide","verify_resume"}:
             self.reply(404, {"status": "not_found"}); return
         try:
             length = int(self.headers.get("Content-Length", "-1"))
@@ -275,12 +290,13 @@ def main(argv=None):
     parser.add_argument("--adapter", choices=("stub", "gateway"), default="stub")
     parser.add_argument("--allow-real", action="store_true")
     parser.add_argument("--projects", nargs="+", choices=("A","B"), help="仅首次新工作区建立本人合成项目授权，不提升已有登记")
+    parser.add_argument("--team-session",choices=("requester","contributor","verifier_a","verifier_b"),help="可信本机独立团队会话；不是浏览器角色声明")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[\w-]{1,64}", args.workspace): parser.error("无效工作区名称")
     if args.adapter == "gateway" and not args.allow_real:
         print("真实模式需要 --allow-real，未读取 .env，零调用。")
         return 2
-    app = WebApp(ROOT / ".coordination/runtime/workbench" / args.workspace, mode=args.adapter, projects=args.projects)
+    app = WebApp(ROOT / ".coordination/runtime/workbench" / args.workspace, mode=args.adapter, projects=args.projects,team_session=args.team_session)
     server = LocalServer(("127.0.0.1", args.port), app)
     print(f"本地页面：http://127.0.0.1:{server.server_port} ｜工作区 {args.workspace} ｜模式 {args.adapter}；仅合成资料，非生产认证。Ctrl+C 停止。", flush=True)
     try: server.serve_forever()
