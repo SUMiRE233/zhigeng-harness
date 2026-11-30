@@ -163,8 +163,45 @@ def run_subscription_experiment(output,adapter,kind):
 def run_gap_experiment(output,adapter):return run_subscription_experiment(output,adapter,'gap')
 def run_change_experiment(output,adapter):return run_subscription_experiment(output,adapter,'change')
 
+class BrowserFakeAdapter(FollowFakeAdapter):
+    def generate(self,messages):
+        response=super().generate(messages)
+        if 'follow_candidate' in messages[0]['content'] and '"matches"' not in messages[0]['content']:
+            context=json.loads(messages[1]['content']);docs=context['documents']
+            notices=[d for d in docs if d['document']['title'] in {'合成项目A暂停通知','合成项目A受理通知'}]
+            decided=any(d['document']['kind']=='verification_decision' and instant(d['document']['effective_from'])<=instant(context['now']) for d in docs)
+            if len(notices)==2 and not decided:
+                value=json.loads(response.content);refs=value['citations'];indices=[]
+                for d in notices:indices.append(next(i+1 for i,r in enumerate(refs) if r['source_key']==d['source_key'] and r['version_id']==d['version_id']))
+                value['conflict_candidates']=[{'summary':'【离线模拟】两份同范围通知需要有权核验，不判断真实业务语义。','scope':'retail-applications','citation_indices':indices}]
+                value['follow_candidate']['gap']='两份通知的当前适用关系尚待核验。'
+                return Response(encoded(value))
+        return response
+
+def serve_browser_demo(output,role,port,scenario):
+    from byte_app.web import LocalServer
+    output=Path(output).resolve()
+    if not output.is_relative_to((ROOT/'.coordination/runtime').resolve()):raise ValueError('ignored demo output required')
+    output.mkdir(parents=True,exist_ok=True);adapter=BrowserFakeAdapter();app=WebApp(output,team_session=role,factory=lambda:adapter)
+    with SourceStore(output/'app.sqlite3') as sources:
+        empty=not sources.list_current(current_read_scopes=['A','B'],now=now()).get('sources')
+    if empty:
+        if scenario=='conflict':seed(output)
+        else:
+            fixture=json.loads((ROOT/'evaluation/team/subscription-fixture.json').read_text(encoding='utf8'))[scenario]
+            with SourceStore(output/'app.sqlite3') as sources:sources.publish_batch([source_item(fixture['initial_title'],fixture['initial_text'],'synthetic-observer','2026-11-30T00:00:00Z')])
+    server=LocalServer(('127.0.0.1',port),app)
+    print(f'Offline contract demo: http://127.0.0.1:{port} role={role}; no real models or .env',flush=True)
+    try:server.serve_forever()
+    except KeyboardInterrupt:pass
+    finally:server.server_close();app.index.db.close()
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description='Offline fake team flow; real adapter injected by coordinator only')
-    parser.add_argument('--output',type=Path,required=True);args=parser.parse_args()
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--serve-demo',action='store_true');parser.add_argument('--role',choices=('requester','contributor','verifier_a','verifier_b'),default='requester')
+    parser.add_argument('--port',type=int,default=8770);parser.add_argument('--scenario',choices=('gap','change','conflict'),default='gap');args=parser.parse_args()
+    if args.serve_demo:
+        serve_browser_demo(args.output,args.role,args.port,args.scenario);raise SystemExit(0)
     report=run_experiment(args.output,TeamFakeAdapter());print(json.dumps(report,ensure_ascii=False))
     raise SystemExit(0 if report['status']=='new_answer_saved' and all(report['negative_checks'].values()) else 1)

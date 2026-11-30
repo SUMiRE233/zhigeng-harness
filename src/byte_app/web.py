@@ -108,6 +108,8 @@ class WebApp:
                 else:value = self.dispatch(app, auth, action, data)
             except ValueError: value = {"status":"rejected","reason":"invalid_input","model_calls":0}
             except Exception: value = {"status": "incomplete", "message": "操作未完成；授权、输入、模型或保存故障。不会自动重试。", "model_calls": "unknown"}
+            if action=='state' and policies is not None:
+                value={**value,'team_session':self.team_session,'team_role':policies[auth['principal_id']]['role']}
             return resource_feedback(value,self.adapter.last_diagnostic) if action != "state" else value
 
     def dispatch(self, app, auth, action, data):
@@ -276,15 +278,15 @@ class Handler(BaseHTTPRequestHandler):
             try: value = self.server.app.handle("state", {})
             except Exception: value = {"status": "incomplete", "records": [], "issues": []}
             self.reply(200, {**value, "token": self.server.token})
-        elif self.path in {"/", "/app.js", "/style.css"}:
-            name, mime = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/style.css": ("style.css", "text/css; charset=utf-8")}[self.path]
+        elif self.path in {"/", "/app.js", "/team.js", "/style.css"}:
+            name, mime = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/team.js":("team.js","text/javascript; charset=utf-8"), "/style.css": ("style.css", "text/css; charset=utf-8")}[self.path]
             self.reply(200, (STATIC / name).read_bytes(), mime)
         else: self.reply(404, {"status": "not_found"})
 
     def do_POST(self):
         if not self.local(write=True): return
         action = self.path.removeprefix("/api/")
-        if self.path != "/api/" + action or action not in {"import", "ask", "estimate", "answer", "citation", "create", "confirm", "publish", "resume", "compare","verify_ask","verify_start","verify_tasks","verify_decide","verify_resume","follow_ask","follow_set","follow_cancel","follow_list","contribute"}:
+        if self.path != "/api/" + action or action not in {"import", "ask", "estimate", "answer", "citation", "create", "confirm", "publish", "resume", "compare","verify_ask","verify_start","verify_tasks","verify_decide","verify_resume","follow_ask","follow_estimate","follow_read","follow_set","follow_cancel","follow_list","contribute"}:
             self.reply(404, {"status": "not_found"}); return
         try:
             length = int(self.headers.get("Content-Length", "-1"))

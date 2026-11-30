@@ -218,10 +218,19 @@ class Subscriptions:
                 return bool(task and self.team.ready_decision(task,identity['current_principal_id'],now))
         return False
     def handle(self,action,data,auth,now):
-        fields={'follow_ask':{'question','project'},'follow_set':{'record_id','mode'},'follow_cancel':{'subscription_id'},'follow_list':set(),'contribute':{'publication_id','title','text','project','confirmed'}}
+        fields={'follow_ask':{'question','project'},'follow_estimate':{'question','project'},'follow_read':{'result_id'},'follow_set':{'record_id','mode'},'follow_cancel':{'subscription_id'},'follow_list':set(),'contribute':{'publication_id','title','text','project','confirmed'}}
         if action not in fields or not isinstance(data,dict) or set(data) not in [fields[action],fields[action]|({'expires_at'} if action=='follow_set' else set())]:return {'status':'rejected','model_calls':0}
         owner=auth['principal_id'];identity=self.identity(owner,now)
         if not identity:return {'status':'unavailable','model_calls':0}
+        if action=='follow_estimate':return self.app.qa.estimate(data['question'],data['project'],uuid4().hex,answer_mode='following',**identity)
+        if action=='follow_read':
+            row=self.db.execute('SELECT subscription_id,payload FROM app_follow_results WHERE id=?',(data['result_id'],)).fetchone()
+            if not row:return {'status':'unavailable','model_calls':0}
+            sub=self.read(row[0],owner,now);entry=json.loads(row[1])
+            if not sub or not self.result(sub,entry,now):return {'status':'unavailable','model_calls':0}
+            entry.update(unread=False,viewed_at=now)
+            self.db.execute('UPDATE app_follow_results SET payload=? WHERE id=?',(encoded(entry),data['result_id']))
+            return {'status':'viewed','model_calls':0,'meaning':'not_adopted_or_business_completed'}
         if action=='follow_ask':
             value=self.app.qa.ask(data['question'],data['project'],uuid4().hex,answer_mode='following',**identity)
             if value['status']=='saved':value['subscription']=self.configure(value['record_id'],'recent',None,owner,now).get('subscription')
