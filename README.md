@@ -4,6 +4,8 @@
 
 下一阶段按sumire安排聚焦冲突核验、订阅与站内推送，正式比较复测和最终材料留到验收阶段。见[范围与预算审批单](docs/coordination/T20-T22-approval.md)；sumire已批准120分钟/12工作回合与最多60次真实功能实验，新批次独立记账。
 
+本批最新状态：[T20—T22功能候选与停止记录](docs/releases/T20-T22-functional-candidate.md)。T20/T21后端通过日常复审；T22因撤权后冲突候选残留被REJECT，未完成阶段验收。原修复额度已用完，[局部修复补充预算](docs/coordination/T22-final-repair-approval.md)待批准；当前未启动追加开发。
+
 最新功能调整：[T16—T18可用性更新](docs/releases/T16-T18-usability.md)，包括额度与上下文展示、逐结论引用、问答/资料/事项三视图。[人工试用反馈与处理状态](docs/T15人工试用反馈.md)持续更新。
 
 面向使用者的功能说明见 [工作台使用说明](docs/USER-GUIDE.md)，按当前页面功能介绍，不包含指定测试场景或预期答案。
