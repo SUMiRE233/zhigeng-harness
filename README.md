@@ -2,6 +2,8 @@
 
 面向使用者的功能说明见 [工作台使用说明](docs/USER-GUIDE.md)，按当前页面功能介绍，不包含指定测试场景或预期答案。
 
+可直接粘贴导入的 [基础知识与更新资料包](docs/knowledge-starter/README.md) 提供 A/B 两项目资料合集、六篇基础资料及四篇更新。
+
 当前设计基线 **v0.3 已获 sumire 批准**。现已具备[支持项目选择与显式追问的本地候选页面](docs/releases/T15-project-followup.md)：T01—T14 完成对应阶段验收，T15 首批候选通过日常审查与小样验证。完整应用与 C01—C05 业务验收尚未完成。
 
 当前网页新增已授权 A/B 项目选择，以及“新问题/继续所选问答”；原追问恢复也保留条件。见 [T15使用与验证](docs/releases/T15-project-followup.md)、[19项覆盖与缺口](docs/implementation/T15-core-coverage.md)。
