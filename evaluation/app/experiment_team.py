@@ -33,13 +33,20 @@ def seed(output):
         items.append(item)
     with SourceStore(output/'app.sqlite3') as sources:
         if sources.publish_batch(items)['status']!='published':raise RuntimeError('seed failed')
+        fixture['evidence_roles']=[]
+        for entry,item in zip(fixture['documents'],items):
+            source=sources.read_current(item['source_key'],current_read_scopes=[fixture['project']],now=now())
+            for paragraph in source['document']['paragraphs']:
+                fixture['evidence_roles'].append({'reference':{'source_key':item['source_key'],'version_id':source['version_id'],'paragraph_id':paragraph['id']},'role':entry['role']})
     return fixture
 
-def decision(task_id,count=2):
+def decision(task_id,evidence,evidence_roles):
+    roles={encoded(item['reference']):item['role'] for item in evidence_roles}
+    if not evidence or any(roles.get(encoded(ref)) not in {'pause','continue'} for ref in evidence):raise ValueError('unmapped synthetic evidence identity')
     return {'decision_id':'synthetic-scoped-decision','task_id':task_id,'scope':'retail-applications',
       'conclusion':'【合成项目负责人决定】本范围内上海服饰新增申请继续暂停，已审批客户原流程不受影响。',
       'reason':'两份通知同范围冲突；以本决定明确暂停通知对新增申请有效，受理通知不适用于本范围新增。',
-      'dispositions':[{'evidence_index':i+1,'status':'current' if i==0 else 'superseded','applicability':'项目A上海服饰新增范围；已审批存量流程不变'} for i in range(count)],
+      'dispositions':[{'evidence_index':i+1,'status':'current' if roles[encoded(ref)]=='pause' else 'superseded','applicability':'项目A上海服饰新增范围；已审批存量流程不变'} for i,ref in enumerate(evidence)],
       'effective_from':now(),'effective_to':None}
 
 def run_experiment(output,adapter):
@@ -65,11 +72,13 @@ def run_experiment(output,adapter):
             task=call('requester','verify_start',{'record_id':initial['record_id'],'candidate_index':0})
             if task.get('status')!='pending_verification':raise RuntimeError('verification not created')
             tid=task['task_id'];candidate=initial['conflict_candidates'][0]
+            evidence=[initial['citations'][i-1] for i in candidate['citation_indices']]
+            decision_input=decision(tid,evidence,fixture['evidence_roles'])
             call('verifier_a','verify_tasks',{})
-            denied=call('contributor','verify_decide',{'decision':decision(tid,len(candidate['citation_indices']))})
+            denied=call('contributor','verify_decide',{'decision':decision_input})
             incomplete=call('verifier_a','verify_decide',{'decision':{'task_id':tid,'conclusion':'已确认'}})
             pending=call('requester','verify_resume',{'task_id':tid,'attempt_id':'before-decision'})
-            published=call('verifier_a','verify_decide',{'decision':decision(tid,len(candidate['citation_indices']))})
+            published=call('verifier_a','verify_decide',{'decision':decision_input})
             resumed=call('requester','verify_resume',{'task_id':tid,'attempt_id':'after-decision'})
             replay=call('requester','verify_resume',{'task_id':tid,'attempt_id':'after-decision'})
             private=call('verifier_a','answer',{'record_id':initial['record_id']})

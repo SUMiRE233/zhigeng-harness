@@ -55,6 +55,7 @@ class TeamVerification:
         candidates=visible.get('conflict_candidates',[])
         if type(index) is not int or not 0<=index<len(candidates):return {'status':'rejected'}
         candidate=candidates[index];refs=[visible['citations'][i-1] for i in candidate['citation_indices']]
+        if candidate.get('status','unresolved')!='unresolved':return {'status':'rejected','model_calls':0}
         if not any(p['role']=='verifier' and visible['project'] in p['projects'] and candidate['scope'] in p['decision_scopes'] and self.policy(p['principal'],now) for p in self.policies.values()):return {'status':'scope_unassigned','model_calls':0}
         task={'task_id':uuid4().hex,'owner':principal,'record_id':record_id,'project':visible['project'],'question':visible['question'],
               'scope':candidate['scope'],'candidate':deepcopy(candidate),'evidence':refs,'dependencies':record['record']['dependencies'],
@@ -84,13 +85,17 @@ class TeamVerification:
             if end is not None and end<=start:raise ValueError()
         except Exception:return {'status':'incomplete_decision','model_calls':0}
         binding={'decision':deepcopy(data),'principal':principal}
-        old=self.db.execute('SELECT payload FROM team_decisions WHERE id=? OR task_id=?',(data['decision_id'],task['task_id'])).fetchone()
+        old=self.db.execute('SELECT payload FROM team_decisions WHERE id=? OR task_id=?',(data['decision_id'],task['task_id'])).fetchall()
         if old:
-            saved=json.loads(old[0])
-            if saved['binding']!=binding:return {'status':'conflict','model_calls':0}
-            if saved.get('receipt'):
-                source=self.app.qa.sources.read_current(saved['receipt']['source_key'],current_read_scopes=grant['projects']+['common'],now=now)
-                if source['status']!='available' or source['version_id']!=saved['receipt']['version_id']:return {'status':'unavailable','model_calls':0}
+            matches=[json.loads(row[0]) for row in old]
+            # Do not expose even a collision until every matched record is readable.
+            for saved in matches:
+                if instant(saved['recorded_at'])>instant(now) or not self.read(saved['task_id'],principal,now):return {'status':'unavailable','model_calls':0}
+                if saved.get('receipt'):
+                    source=self.app.qa.sources.read_current(saved['receipt']['source_key'],current_read_scopes=grant['projects']+['common'],now=now)
+                    if source['status']!='available' or source['version_id']!=saved['receipt']['version_id']:return {'status':'unavailable','model_calls':0}
+            if len(matches)!=1 or matches[0]['binding']!=binding:return {'status':'conflict','model_calls':0}
+            saved=matches[0]
             return {'status':saved['status'],'decision_id':data['decision_id'],'model_calls':0}
         body=encoded({'type':'authorized_project_verification_decision','project':task['project'],'scope':task['scope'],**binding,'evidence':task['evidence'],'not_business_completion':True})
         identifier=data['decision_id'];document={'id':identifier,'title':'项目核验负责人决定','project':task['project'],'kind':'verification_decision','published_at':now,'effective_from':data['effective_from'],'logical_source_id':identifier,'paragraphs':[{'id':identifier+'#decision','text':body}],'content_sha256':hashlib.sha256(body.encode()).hexdigest()}
@@ -136,7 +141,15 @@ class TeamVerification:
         answer=self.app.qa.ask(record['record']['question'],visible['project'],record['record']['session_id'],parent_record_ids=[task['record_id']],**options,**identity)
         state.update(status='incomplete',model_calls=answer['model_calls'],new_record_id=answer.get('record_id'))
         receipt=decision['receipt']
-        if answer['status']=='saved' and self.read(task_id,principal,now) and self.ready_decision(task,principal,now) and any(r['source_key']==receipt['source_key'] and r['version_id']==receipt['version_id'] for r in answer['citations']):state['status']='conflict_unresolved' if answer.get('conflict_candidates') else 'new_answer_saved'
+        if answer['status']=='saved' and self.read(task_id,principal,now) and self.ready_decision(task,principal,now) and any(r['source_key']==receipt['source_key'] and r['version_id']==receipt['version_id'] for r in answer['citations']):
+            unresolved=False
+            for candidate in answer.get('conflict_candidates',[]):
+                resolution_refs=[answer['citations'][i-1] for i in candidate.get('resolution_citation_indices',[])]
+                if (candidate.get('status','unresolved')!='resolved_historical'
+                    or candidate['scope']!=task['scope']
+                    or not any(r['source_key']==receipt['source_key'] and r['version_id']==receipt['version_id'] for r in resolution_refs)):
+                    unresolved=True
+            state['status']='conflict_unresolved' if unresolved else 'new_answer_saved'
         self.db.execute('UPDATE team_attempts SET payload=? WHERE id=?',(encoded(state),attempt_id))
         result=self.resume(task_id,attempt_id,auth,now);result['model_calls']=answer['model_calls'];return result
     def handle(self,action,data,auth,now):

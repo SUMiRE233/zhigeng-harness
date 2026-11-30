@@ -21,9 +21,11 @@ LINKED_PROMPT = PROMPT[:PROMPT.index("只返回 JSON：")] + """本次显式启�
 仅列必要的精确授权引用，不按相似度猜绑定，不编造引用。不要声称已经确认或完成工作。"""
 
 VERIFICATION_PROMPT = PROMPT[:PROMPT.index("只返回 JSON：")] + """本次启用团队冲突候选。只返回JSON：
-{"answer":"结论与待核验条件","citations":[{"source_key":{"namespace":"...","upstream_source_id":"..."},"version_id":"...","paragraph_id":"..."}],"conflict_candidates":[{"summary":"同范围资料的具体矛盾及未决条件","scope":"retail-applications","citation_indices":[1,2]}]}。
+{"answer":"结论与待核验条件","citations":[{"source_key":{"namespace":"...","upstream_source_id":"..."},"version_id":"...","paragraph_id":"..."}],"conflict_candidates":[{"summary":"同范围资料的具体矛盾及当前处理状态","scope":"retail-applications","citation_indices":[1,2],"status":"unresolved","resolution_citation_indices":[]}]}。
 仅对当次资料中确有证据的冲突提出候选；没有冲突时候选为空。每个候选须至少两条不同精确引用，序号从1开始。
-候选不是决定或已核验事实。未来生效的负责人决定不等于当前适用，保留范围/日期条件，不冒充已解决。"""
+status为unresolved表示当前仍未决，resolution_citation_indices为空；不能仅因存在负责人决定而清空冲突。
+若当前有效且同范围的有权决定已明确处置原矛盾，保留历史矛盾说明与原引用，status改为resolved_historical，resolution_citation_indices必须指向具体有效决定引用。已处理历史不再声称当前未决。
+若决定自相矛盾、不能覆盖问题范围、依据不足或仍有未决条件，继续标unresolved。未来生效的负责人决定不等于当前适用，保留范围/日期条件，不冒充已解决。"""
 
 
 class OfflineQAStub:
@@ -98,11 +100,16 @@ class QuestionAnswerApp:
         candidates=value["conflict_candidates"]
         if not isinstance(candidates,list):raise ValueError("invalid candidates")
         for candidate in candidates:
-            if (not isinstance(candidate,dict) or set(candidate)!={"summary","scope","citation_indices"}
+            if (not isinstance(candidate,dict) or not {"summary","scope","citation_indices"}.issubset(candidate) or set(candidate)-{"summary","scope","citation_indices","status","resolution_citation_indices"}
                 or not all(isinstance(candidate[k],str) and candidate[k].strip() for k in ("summary","scope"))
                 or not isinstance(candidate["citation_indices"],list)
                 or any(type(i) is not int or not 1<=i<=len(value["citations"]) for i in candidate["citation_indices"])
                 or len({encoded(value["citations"][i-1]) for i in candidate["citation_indices"]})<2):raise ValueError("unbound conflict candidate")
+            status=candidate.get('status','unresolved');resolution=candidate.get('resolution_citation_indices',[])
+            if (status not in {'unresolved','resolved_historical'} or not isinstance(resolution,list)
+                or any(type(i) is not int or not 1<=i<=len(value['citations']) for i in resolution)
+                or (status=='resolved_historical' and not resolution) or (status=='unresolved' and resolution)):
+                raise ValueError('invalid conflict resolution binding')
         return value["answer"],deepcopy(value["citations"]),deepcopy(candidates)
 
     def assemble(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, answer_mode=None):
