@@ -8,6 +8,28 @@ const currentProject = () => projectControl ? projectControl.value : "A";
 const linkedRequested = () => $("linked-mode")?.checked === true;
 let selectedBlock = null;
 let citationRevision = 0;
+const titleState={import:{manual:false,last:""},publish:{manual:false,last:""}};
+let progressStarted=0,progressPhase="";
+function showPanel(name) {
+  ["qa","materials","issues"].forEach(key=>{
+    const panel=$("panel-"+key),button=$("nav-"+key);
+    if(panel)panel.hidden=key!==name;
+    if(button){button.className=key===name?"":"secondary";if(typeof button.setAttribute === "function")button.setAttribute("aria-pressed",String(key===name));}
+  });
+}
+function progress(phase) {
+  progressPhase=phase;
+  if($("operation-progress"))$("operation-progress").textContent=`${phase} · 已用 ${Math.max(0,(Date.now()-progressStarted)/1000).toFixed(1)} 秒`;
+}
+function suggestTitle(kind) {
+  const title=$(kind+"-title"),body=$(kind+"-text"),tracking=titleState[kind];
+  if(tracking.manual)return;
+  if(title.value && title.value!==tracking.last){tracking.manual=true;return;}
+  const suggestion=(body.value.split(/\r?\n/).find(line=>line.trim()) || "").trim().slice(0,80);
+  title.value=suggestion;tracking.last=suggestion;
+}
+function importPayload() {return {title:needed($("import-title").value,"请填写标题"),text:needed($("import-text").value,"请粘贴完整正文"),confirmed:true,...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};}
+function publishPayload() {return {issue_id:needed($("issues").value,"请选择事项"),title:needed($("publish-title").value,"请填写补充标题"),text:needed($("publish-text").value,"请填写完整补充正文"),confirmed:true};}
 const labels = {available:"可读取",saved:"回答已生成并保存",published:"资料已导入",pending:"仍待确认",input_recorded:"本人输入已记录，尚不等于发布",already_recorded:"已记录输入，不会重复提交",publication_linked:"补充已独立发布并关联",completed:"新回答已保存，不等于采用或解决",not_ready:"尚未就绪，请先记录输入并独立发布",unavailable:"当前授权或关联不可用",incomplete:"结果未完成或未知，不会自动重试",failed:"操作失败，不会自动重试",started:"上次结果未知，不会自动重试",rejected:"请求被拒绝",cancelled:"已取消"};
 function message(value) { $("status").textContent = value; }
 function node(tag, value) { const el = document.createElement(tag); el.textContent = String(value); return el; }
@@ -15,6 +37,7 @@ function needed(value, title) { if (!value.trim()) throw new Error(title); retur
 function clearReadPanels() {
   ["answer","citation","old-answer","new-answer"].forEach(id=>$(id).replaceChildren());
   $("comparison-note").textContent="";
+  if($("issue-origin"))$("issue-origin").textContent="可从当前可读回答进入，或选择已有事项继续。";
   clearCitation();
 }
 function clearCitation() {
@@ -30,7 +53,8 @@ async function openCitation(record_id,index,binding=null) {
   renderCitation(value,binding);report(value);
 }
 async function api(action, data) {
-  const response = await fetch("/api/" + action, {method:"POST",headers:{"Content-Type":"application/json","X-Byte-Token":token},body:JSON.stringify(data),cache:"no-store"});
+  const pending = fetch("/api/" + action, {method:"POST",headers:{"Content-Type":"application/json","X-Byte-Token":token},body:JSON.stringify(data),cache:"no-store"});
+  progress("已发起本机请求，等待服务响应");const response=await pending;progress("服务响应已返回，正在读取结果");
   if (!response.ok) throw new Error("本地请求被拒绝或服务不可用；不会自动重试。");
   const value = await response.json();
   if (value.status === "unavailable") {
@@ -41,11 +65,14 @@ async function api(action, data) {
 }
 function report(value) {
   const f=value.feedback;
-  if(f && ["failed","incomplete","unavailable","rejected","blocked","started"].includes(value.status)) {
-    const transport={not_attempted:"未进入传输",attempted:"已进入传输过程，服务商接收未知",not_applicable:"离线模拟，不外发",unknown:"传输结果未知"};
-    message(`${f.summary} ${f.suggestion} 适配器入口：${f.adapter_entries}；本次新预留：${f.reservation_created === true ? "是" : f.reservation_created === false ? "否" : "未知"}；${transport[f.outbound] || "传输未知"}。`);return;
+  if($("diagnostic-text")) {
+    $("diagnostic-text").textContent=f?`原因码：${f.reason}\n适配器入口：${f.adapter_entries}\n本次新预留：${f.reservation_created}\n传输状态：${f.outbound}\n供应商接收：${f.provider_received || "unknown"}`:`操作状态：${value.status}\n适配器入口（不是外发次数）：${value.model_calls === undefined ? "无此项" : value.model_calls}`;
+    if($("diagnostics"))$("diagnostics").hidden=false;
   }
-  message((value.reason === "context_char_limit" ? "完整上下文超过上限，未调用模型；请明确作为新问题" : labels[value.status] || "操作状态：" + value.status) + (value.model_calls !== undefined ? "；本次适配器入口次数（不是外发次数）：" + value.model_calls : "") + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : ""));
+  if(f && ["failed","incomplete","unavailable","rejected","blocked","started"].includes(value.status)) {
+    message(`${f.summary} ${f.suggestion}`);return;
+  }
+  message((value.reason === "context_char_limit" ? "完整上下文超过上限，未调用模型；请明确作为新问题" : labels[value.status] || (value.status==="ready"?"估算已更新，未预留或生成":"操作状态："+value.status)) + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : ""));
 }
 function estimateStale() {estimateRevision++;if($("input-estimate"))$("input-estimate").textContent="输入用量待更新：问题、项目、选择或资料状态可能变化。可显式重新估算；提交时服务端会重新授权并组装，不截断、不压缩。";}
 function requestButtons() {
@@ -62,8 +89,10 @@ function options(id, items, key, describe, empty) {
 }
 function issueInfo() {
   const issue = state.issues.find(item => item.issue_id === $("issues").value);
+  if($("issue-origin"))$("issue-origin").textContent=issue?"原问题："+issue.question:"可从当前可读回答进入，或选择已有事项继续。";
   const phase = value => ({not_recorded:"尚未输入",not_published:"尚未发布",not_started:"尚未开始",intent_recorded:"发布意图已记录"}[value] || labels[value] || "待核对");
   $("issue-state").textContent = issue ? `缺口：${issue.gap}；事项仍为待确认。输入：${phase(issue.input_status)}；发布：${phase(issue.publication_status)}；恢复：${phase(issue.attempt_status)}` : "请选择当前有权读取的事项。";
+  if($("next-step"))$("next-step").textContent=!issue?"选择已有事项，或从具体回答创建事项。":issue.input_status!=="available"?"下一步 1：记录本人明确输入。这一步不会发布来源。":issue.publication_status!=="publication_linked"?"下一步 2：填写完整补充正文，独立确认发布。输入回执不是发布。":issue.attempt_status==="completed"?"下一步 4：核对新旧回答及原文。新答已保存，不代表采用或业务解决。":"下一步 3：恢复原问题。失败或未知不自动重试，新增尝试须另行确认。";
   requestButtons();
 }
 async function refresh() {
@@ -71,7 +100,7 @@ async function refresh() {
   // Discard rendered reads before every refresh, including a failed refresh.
   clearReadPanels();
   estimateStale();
-  const response = await fetch("/api/state", {cache:"no-store"});
+  progress("正在读取工作区状态");const response = await fetch("/api/state", {cache:"no-store"});
   if (!response.ok) throw new Error("工作区暂不可读取。");
   const value = await response.json(); token = value.token; state = {...value, records:value.records || [], issues:value.issues || []};
   $("workspace").textContent = value.workspace ? `工作区：${value.workspace} · ${value.mode === "stub" ? "离线模拟（不判断业务结论）" : "真实模式（仅合成资料）"} · 保守预留 ${value.reserved} 次${value.remaining === null ? "" : " / 剩余 " + value.remaining + " 次"}` : "本人当前授权或工作区不可用";
@@ -95,18 +124,21 @@ if(projectControl) projectControl.addEventListener("change",()=>{
   clearReadPanels();cancelImport();cancelPublish();$("records").value="";$("issues").value="";
   estimateStale();
   ["question","gap","statement","import-title","import-text","publish-title","publish-text"].forEach(id=>$(id).value="");
+  Object.values(titleState).forEach(item=>{item.manual=false;item.last="";});showPanel("qa");
   projectLists();issueInfo();message("已切换项目；原选择及显示已清除，不继承其他项目上下文。");
 });
 async function run(fn) {
   if (busy) return;
-  busy = true; document.querySelectorAll("button,select").forEach(el=>el.disabled=true); message("正在处理，请稍候；不会自动重试…");
+  busy = true; document.querySelectorAll("button,select").forEach(el=>{if(el && ["BUTTON","SELECT"].includes(el.tagName))el.disabled=true;}); message("正在处理，请稍候；不会自动重试…");
+  progressStarted=Date.now();progress("正在处理本次操作");
+  const timer=typeof setInterval === "function" && $("operation-progress")?setInterval(()=>{if(busy)progress(progressPhase);},250):null;
   try { await fn(); }
-  catch (error) { message(error.message || "操作未完成，不会自动重试。"); }
-  finally { busy=false; document.querySelectorAll("button,select").forEach(el=>el.disabled=false);requestButtons(); }
+  catch (error) { message(error.message || "操作未完成；请保留输入并核对服务和历史，不会自动重试。");if($("diagnostic-text"))$("diagnostic-text").textContent="当前请求结果未确认；不要将等待失败当作零消耗，请核对历史和额度。";if($("diagnostics"))$("diagnostics").hidden=false; }
+  finally { if(timer!==null && typeof clearInterval === "function")clearInterval(timer);progress("本次页面操作已结束");busy=false; document.querySelectorAll("button,select").forEach(el=>{if(el && ["BUTTON","SELECT"].includes(el.tagName))el.disabled=false;});requestButtons(); }
 }
 function bind(id, fn) { $(id).addEventListener("click",()=>run(fn)); }
-function cancelImport() { importDraft=null; $("import-preview-text").hidden=true; $("import-confirm").hidden=true; }
-function cancelPublish() { publishDraft=null; $("publish-preview-text").hidden=true; $("publish-confirm").hidden=true; }
+function cancelImport() { importDraft=null; $("import-preview-text").hidden=true; $("import-confirm").hidden= !$("panel-materials"); }
+function cancelPublish() { publishDraft=null; $("publish-preview-text").hidden=true; $("publish-confirm").hidden= !$("panel-issues"); }
 function renderAnswer(target, value, heading="回答") {
   const box=$(target); box.replaceChildren();
   clearCitation();
@@ -139,10 +171,10 @@ function renderCitation(value,binding=null) {
 }
 if($("citation-close"))$("citation-close").addEventListener("click",clearCitation);
 if($("linked-mode"))$("linked-mode").addEventListener("change",()=>{estimateStale();clearReadPanels();});
-bind("import-preview",async()=>{importDraft={title:needed($("import-title").value,"请填写标题"),text:needed($("import-text").value,"请粘贴完整正文"),confirmed:true,...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};$("import-preview-text").textContent=importDraft.title+"\n\n"+importDraft.text+"\n\n身份：本人输入，不是组织批准。";$("import-preview-text").hidden=false;$("import-confirm").hidden=false;message("请核对完整正文，确认后才会导入。");});
+bind("import-preview",async()=>{importDraft=importPayload();$("import-preview-text").textContent=importDraft.title+"\n\n"+importDraft.text+"\n\n身份：本人输入，不是组织批准。";$("import-preview-text").hidden=false;$("import-confirm").hidden=false;message("请核对完整正文，确认后才会导入。");});
 $("import-cancel").addEventListener("click",()=>{cancelImport();message("已取消预览，没有发送导入请求。");});
 ["import-title","import-text"].forEach(id=>$(id).addEventListener("input",cancelImport));
-bind("import-confirm",async()=>{if(!importDraft)return;const value=await api("import",importDraft);cancelImport();await refresh();report(value);});
+bind("import-confirm",async()=>{const payload=importDraft || importPayload();if(!window.confirm("确认将当前完整正文导入本人工作区？这不是组织批准。")){message("已取消导入，没有写入资料。");return;}const value=await api("import",payload);cancelImport();await refresh();report(value);if(value.status==="published")showPanel("qa");});
 async function ask(continuing) {
   const payload={question:needed($("question").value,"请填写问题"),...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};
   if(linkedRequested())payload.answer_mode="linked";
@@ -169,20 +201,26 @@ $("question").addEventListener("input",estimateStale);$("records").addEventListe
 bind("ask",()=>ask(false));if($("continue-ask"))bind("continue-ask",()=>ask(true));
 bind("view",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择历史")});$("citation").replaceChildren();renderAnswer("answer",value);report(value);});
 $("records").addEventListener("change",()=>{$("answer").replaceChildren();clearCitation();});
-bind("create",async()=>{const value=await api("create",{record_id:needed($("records").value,"请选择原回答"),gap:needed($("gap").value,"请填写明确缺口")});await refresh();if(value.issue_id)$("issues").value=value.issue_id;issueInfo();report(value);});
+bind("create",async()=>{const value=await api("create",{record_id:needed($("records").value,"请选择原回答"),gap:needed($("gap").value,"请填写明确缺口")});await refresh();if(value.issue_id){$("issues").value=value.issue_id;showPanel("issues");if($("create-issue"))$("create-issue").open=false;}issueInfo();report(value);});
 $("issues").addEventListener("change",()=>{cancelPublish();issueInfo();clearCitation();$("old-answer").replaceChildren();$("new-answer").replaceChildren();$("comparison-note").textContent="";});
 bind("confirm",async()=>{const value=await api("confirm",{issue_id:needed($("issues").value,"请选择事项"),statement:needed($("statement").value,"请填写本人显式输入")});await refresh();report(value);});
-bind("publish-preview",async()=>{publishDraft={issue_id:needed($("issues").value,"请选择事项"),title:needed($("publish-title").value,"请填写补充标题"),text:needed($("publish-text").value,"请填写完整补充正文"),confirmed:true};$("publish-preview-text").textContent=publishDraft.title+"\n\n"+publishDraft.text+"\n\n身份：本人合成输入，不代表组织批准。";$("publish-preview-text").hidden=false;$("publish-confirm").hidden=false;message("完整补充尚未发布；核对后另行明确点击发布。");});
+bind("publish-preview",async()=>{publishDraft=publishPayload();$("publish-preview-text").textContent=publishDraft.title+"\n\n"+publishDraft.text+"\n\n身份：本人合成输入，不代表组织批准。";$("publish-preview-text").hidden=false;$("publish-confirm").hidden=false;message("完整补充尚未发布；核对后另行明确点击发布。");});
 $("publish-cancel").addEventListener("click",()=>{cancelPublish();message("已取消预览，没有发送发布请求。");});
 ["publish-title","publish-text"].forEach(id=>$(id).addEventListener("input",cancelPublish));
-bind("publish-confirm",async()=>{if(!publishDraft)return;const value=await api("publish",publishDraft);cancelPublish();await refresh();report(value);});
+bind("publish-confirm",async()=>{const payload=publishDraft || publishPayload();if(!window.confirm("确认独立发布当前完整补充正文？输入与发布分别保存，不代表组织批准。")){message("已取消发布，没有写入补充来源。");return;}const value=await api("publish",payload);cancelPublish();await refresh();report(value);});
 async function resume(newAttempt) {
   if(newAttempt && !window.confirm("这是明确的新模型尝试，会消耗预算；不会替代未知尝试。确认继续？")) {message("已取消，没有发送恢复请求。");return;}
   const value=await api("resume",{issue_id:needed($("issues").value,"请选择事项"),new_attempt:newAttempt});await refresh();
   if(value.answer && state.records.some(r=>r.record_id===value.answer.record_id)) {$('records').value=value.answer.record_id;renderAnswer("answer",value.answer,"恢复后的新回答");}
+  if(value.status==="completed" && value.answer && state.records.some(r=>r.record_id===value.answer.record_id)){await showComparison();showPanel("issues");}
   report(value);
 }
 bind("resume",()=>resume(false)); bind("retry",()=>resume(true));
-bind("compare",async()=>{const value=await api("compare",{issue_id:needed($("issues").value,"请选择事项")});$("old-answer").replaceChildren();$("new-answer").replaceChildren();$("comparison-note").textContent="";
-  if(value.status==="available"){renderAnswer("old-answer",value.old,"原回答（保留原文）");renderAnswer("new-answer",value.new,"新回答");$("comparison-note").textContent=`新增引用绑定 ${value.added_citations.length} 条。原记录与新记录已关联；引用变化不证明语义结论改变，仍需核对范围与未决条件，事项仍待确认。`;}report(value);});
+async function showComparison(){const value=await api("compare",{issue_id:needed($("issues").value,"请选择事项")});$("old-answer").replaceChildren();$("new-answer").replaceChildren();$("comparison-note").textContent="";
+  if(value.status==="available"){renderAnswer("old-answer",value.old,"原回答（保留原文）");renderAnswer("new-answer",value.new,"新回答");$("comparison-note").textContent=`新增引用绑定 ${value.added_citations.length} 条。原记录与新记录已关联；引用变化不证明语义结论改变，仍需核对范围与未决条件，事项仍待确认。`;}report(value);}
+bind("compare",showComparison);
+for(const kind of ["import","publish"]){$(kind+"-text").addEventListener("input",()=>suggestTitle(kind));$(kind+"-title").addEventListener("input",()=>{titleState[kind].manual=true;});}
+for(const name of ["qa","materials","issues"])if($("nav-"+name))bind("nav-"+name,async()=>{await refresh();showPanel(name);if(name==="qa" && $("records").value){const value=await api("answer",{record_id:$("records").value});renderAnswer("answer",value);}message("已打开"+{qa:"问答",materials:"资料",issues:"待确认事项"}[name]+"，没有自动生成或发布。");});
+if($("open-issue"))bind("open-issue",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择具体原回答")});if(value.status!=="available"){report(value);return;}showPanel("issues");if($("issue-origin"))$("issue-origin").textContent="原问题："+value.question;if($("create-issue"))$("create-issue").open=true;message("请填写明确缺口并建立事项；尚未记录输入或发布。");});
+showPanel("qa");
 run(async()=>{await refresh();message("已加载。可粘贴本人合成资料开始；页面加载不会提问。");});
