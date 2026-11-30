@@ -43,3 +43,11 @@ python -B -X utf8 -m unittest discover -s tests/conversation -p "test_conversati
 后者包含重复的离线 QA 检查，可正常重跑。最终旧测试通过数、未运行 ID 和新增测试结果以 `.coordination/runtime/T16-offline-verification/results.json` 为准；实际 JS 证据位于 `.coordination/runtime/T16-frontend/actual-js.log`。旧测试及 Gold/fixtures 未改，原测试服务保持暂停，T17/T18未开始。
 
 本轮实际结果：新增7项通过，冻结测试中可离线220项通过，合计227项；上述11项真实回环测试未运行，不冒称旧231项全部通过。执行时对 socket.socket 显式禁止；node --check、原网页五场景 JS 和原项目/追问两场景 JS 均通过。完整汇总在 delivery-summary.json。开发首次新增测试发现通用 operation_failed 覆盖了安全网关原因，导致2项断言失败；已修正安全原因优先级并重跑通过，事实保存在 development-failures.json。没有为环境调整 HTTP 绑定或突破回环限制。
+
+## T16-R1：延迟估算不回填旧输入
+
+估算开始时捕获输入版本及问题/项目/所选记录快照。输入、选择或刷新使估算失效时递增版本；响应返回后先核对版本及当前值，再决定是否展示字符数。有变化则丢弃旧估算，保留当前输入与“待更新”，要求本人明确重新估算，不自动重试。即使编辑 Q1→Q2→Q1，版本已变化，也不会把原请求当作仍然有效。后端、额度和生成逻辑未改。
+
+`node tests/usability/frontend_estimate_race.cjs` 直接执行生产 app.js 和真实事件处理器，在 fetch 尚未返回时编辑问题、编辑后改回原文、改变历史选择及改变项目；四种场景均验证旧1234字符不回填、输入保留、无生成/发布请求、预留仍为0。内存DOM/fetch不等于浏览器视觉验收，不访问网络。
+
+本次只运行相关资源专项8项、原刷新JS五场景、原项目JS两场景与JS语法检查，均通过；按任务要求复用协调端前轮238项证据，不重新运行或声称本轮全量通过。同一延迟回归对固定原提交8247f1e9e5cd431401fa043ee183c39c5a10f16a执行，按预期在“应保留待更新却显示1234”处失败。原提交预期失败及修复后命令、退出码和日志在 `.coordination/runtime/T16-R1-verification/results.json`；延迟回归结果另存 `.coordination/runtime/T16-R1-frontend/delayed-estimate.log`。真实模型0新增，T17/T18未开始。

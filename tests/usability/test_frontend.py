@@ -8,3 +8,9 @@ class ResourceFrontendTests(unittest.TestCase):
         target=ROOT/'.coordination/runtime/T16-frontend';target.mkdir(parents=True,exist_ok=True)
         (target/'actual-js.log').write_text(result.stdout+result.stderr,encoding='utf8')
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+
+    def test_delayed_estimate_never_repaints_changed_input(self):
+        result=subprocess.run(['node','tests/usability/frontend_estimate_race.cjs'],cwd=ROOT,capture_output=True,text=True,encoding='utf8',timeout=20)
+        target=ROOT/'.coordination/runtime/T16-R1-frontend';target.mkdir(parents=True,exist_ok=True)
+        (target/'delayed-estimate.log').write_text(result.stdout+result.stderr,encoding='utf8')
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)

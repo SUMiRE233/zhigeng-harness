@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 let token = "", busy = false, state = {records: [], issues: []};
 let importDraft = null, publishDraft = null;
+let estimateRevision = 0;
 const projectControl = $("projects"); // Missing in an older cached page/DOM fixture.
 const currentProject = () => projectControl ? projectControl.value : "A";
 const labels = {available:"可读取",saved:"回答已生成并保存",published:"资料已导入",pending:"仍待确认",input_recorded:"本人输入已记录，尚不等于发布",already_recorded:"已记录输入，不会重复提交",publication_linked:"补充已独立发布并关联",completed:"新回答已保存，不等于采用或解决",not_ready:"尚未就绪，请先记录输入并独立发布",unavailable:"当前授权或关联不可用",incomplete:"结果未完成或未知，不会自动重试",failed:"操作失败，不会自动重试",started:"上次结果未知，不会自动重试",rejected:"请求被拒绝",cancelled:"已取消"};
@@ -30,7 +31,7 @@ function report(value) {
   }
   message((value.reason === "context_char_limit" ? "完整上下文超过上限，未调用模型；请明确作为新问题" : labels[value.status] || "操作状态：" + value.status) + (value.model_calls !== undefined ? "；本次适配器入口次数（不是外发次数）：" + value.model_calls : "") + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : ""));
 }
-function estimateStale() {if($("input-estimate"))$("input-estimate").textContent="输入用量待更新：问题、项目、选择或资料状态可能变化。可显式重新估算；提交时服务端会重新授权并组装，不截断、不压缩。";}
+function estimateStale() {estimateRevision++;if($("input-estimate"))$("input-estimate").textContent="输入用量待更新：问题、项目、选择或资料状态可能变化。可显式重新估算；提交时服务端会重新授权并组装，不截断、不压缩。";}
 function requestButtons() {
   const exhausted=state.mode === "gateway" && (state.budget ? state.budget.remaining : state.remaining) === 0;
   ["ask","continue-ask","retry"].forEach(id=>{if($(id))$(id).disabled=busy || exhausted;});
@@ -119,7 +120,12 @@ async function ask(continuing) {
 async function estimate(continuing) {
   const payload={question:needed($("question").value,"请填写问题"),...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};
   if(continuing){payload.project=currentProject();payload.continue_record_id=needed($("records").value,"请选择要继续的问答");}
+  const revision=estimateRevision;
   const value=await api("estimate",payload);
+  const changed=revision !== estimateRevision || payload.question !== $("question").value || (payload.project !== undefined && payload.project !== currentProject()) || (continuing && payload.continue_record_id !== $("records").value);
+  if(value.character_count !== undefined && changed) {
+    estimateStale();message("输入或选择已变化，旧估算已丢弃；请明确重新估算。未新增生成或额度预留。");return;
+  }
   if(value.character_count !== undefined)$("input-estimate").textContent=`本次完整消息序列化字符数 ${value.character_count} / 应用阈值 ${value.character_limit}；包含当前资料、显式历史、问题及系统提示，不是模型 token 窗口。未预留额度、未调用模型，提交仍会重核。`;
   else estimateStale();
   report(value);
