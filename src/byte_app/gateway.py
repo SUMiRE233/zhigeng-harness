@@ -68,6 +68,12 @@ class GatewayAdapter:
         self._opener = opener if opener is not None else urllib.request.build_opener(
             urllib.request.ProxyHandler({}), NoRedirect(), urllib.request.HTTPSHandler(context=ssl.create_default_context()))
         self._lock, self._count, self._calls = threading.Lock(), 0, []
+        self._outbound_count = 0
+
+    @property
+    def outbound_count(self):
+        """Transport entry attempts, not proof of provider receipt or billing."""
+        return self._outbound_count
 
     @property
     def request_count(self):
@@ -115,6 +121,9 @@ class GatewayAdapter:
         started = time.perf_counter()
         try:
             request = urllib.request.Request(self.__endpoint, data=data, headers={"Content-Type": "application/json", "Authorization": "Bearer " + self.__key}, method="POST")
+            with self._lock:
+                self._outbound_count += 1
+                call["outbound_attempted"] = True
             with self._opener.open(request, timeout=self.timeout) as response:
                 status = response.getcode()
                 if not isinstance(status, int) or not 200 <= status < 300:
@@ -159,8 +168,8 @@ class GatewayAdapter:
         except GatewayError as error:
             call.update(status="failed", error=str(error))
             raise GatewayError(str(error)) from None
-        except urllib.error.HTTPError:
-            call.update(status="failed", error="gateway_http_error")
+        except urllib.error.HTTPError as error:
+            call.update(status="failed", error="gateway_http_error", http_status=error.code)
             raise GatewayError("gateway_http_error") from None
         except Exception:
             call.update(status="failed", error="gateway_transport_error")

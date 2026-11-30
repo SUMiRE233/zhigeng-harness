@@ -18,6 +18,39 @@ def text(value):
     return value
 
 
+def resource_feedback(value, diagnostic=None):
+    diagnostic = diagnostic or {}
+    reason = value.get("reason")
+    if reason in {None,"operation_failed"} and value.get("status") in {"failed","incomplete"}:
+        reason = diagnostic.get("reason") or reason
+    reason = reason or value.get("status")
+    messages = {
+        "workspace_request_limit":("当前工作区真实请求预留已达6次上限。","可继续查看历史、引用、对照和已完成恢复；不要换名或重启规避额度。"),
+        "context_char_limit":("完整输入超过应用字符阈值，已拦截。","请明确发新问题或减少本人输入；系统不会截断或压缩历史。"),
+        "no_project_material":("当前项目没有可读资料。","先导入本项目合成资料，再重新估算。"),
+        "invalid_input":("输入无效或为空。","检查问题和选择；原输入保留，不自动重试。"),
+        "rejected":("输入字段不符合约定。","检查输入或刷新页面，不自动重试。"),
+        "invalid_gateway_configuration":("指定网关配置不可用，尚未进入传输。","请由本地操作员检查项目配置；已产生的预留不退还。"),
+        "gateway_http_error":("网关拒绝或返回HTTP错误。","检查配置、服务状态或额度；不自动重试。"),
+        "gateway_transport_error":("网关传输未正常完成，接收结果未知。","先查看历史/尝试状态，再决定是否明确新尝试。"),
+        "gateway_output_truncated":("网关输出被截断，未当作完整答案保存。","保留输入，核对范围后再决定；不会自动重试。"),
+        "gateway_invalid_response":("网关返回的回答结构不可用。","查看已保存状态，联系操作员核对兼容性。"),
+        "gateway_request_limit":("适配器请求上限已达。","继续读取旧结果，不自动重试。"),
+    }
+    if reason in {"unavailable","authorization_or_history_unavailable"}:
+        reason="authorization_or_history_unavailable"
+        summary,suggestion="当前授权、历史链或关联资料不可读。","重新选择当前可读项目/记录；不要把旧条件静默带入新问题。"
+    elif reason in messages: summary,suggestion=messages[reason]
+    elif value.get("status") in {"failed","incomplete","started"}:
+        reason="result_unknown";summary,suggestion="结果失败、不完整或未知。","保留原输入，先读取历史或完成结果；不要自动重试。"
+    else: summary,suggestion="本次操作已返回。","保存不等于采用或业务解决。"
+    if diagnostic.get("http_status") in {401,403}: summary="网关认证或授权拒绝。"
+    if diagnostic.get("http_status") == 429: summary="网关限流或服务端额度拒绝。"
+    return {**value,"feedback":{"reason":reason,"summary":summary,"suggestion":suggestion,
+            "adapter_entries":value.get("model_calls",0),"reservation_created":diagnostic.get("reservation_created",False),
+            "outbound":diagnostic.get("outbound","not_attempted"),"provider_received":"unknown" if diagnostic.get("outbound") in {"attempted","unknown"} else "not_attempted"}}
+
+
 class WebApp:
     def __init__(self, runtime, *, mode="stub", factory=None, projects=None):
         self.runtime, self.mode = Path(runtime), mode
@@ -36,27 +69,30 @@ class WebApp:
         self.adapter = LazyAdapter(self.index, self.runtime, mode, factory)
 
     def handle(self, action, data):
+        self.adapter.last_diagnostic = None
         config = json.loads((self.runtime / "operator.json").read_text(encoding="utf8"))
         with application(self.runtime, config, self.adapter, self.mode == "gateway") as (app, auth):
             # Keep the frozen context's close path normal on local UI failures.
-            try: return self.dispatch(app, auth, action, data)
-            except Exception: return {"status": "incomplete", "message": "操作未完成；授权、输入、模型或保存故障。不会自动重试。", "model_calls": "unknown"}
+            try: value = self.dispatch(app, auth, action, data)
+            except ValueError: value = {"status":"rejected","reason":"invalid_input","model_calls":0}
+            except Exception: value = {"status": "incomplete", "message": "操作未完成；授权、输入、模型或保存故障。不会自动重试。", "model_calls": "unknown"}
+            return resource_feedback(value,self.adapter.last_diagnostic) if action != "state" else value
 
     def dispatch(self, app, auth, action, data):
         fields = {"state": set(), "import": {"title", "text", "confirmed"}, "ask": {"question"},
                   "answer": {"record_id"}, "citation": {"record_id", "index"}, "create": {"record_id", "gap"},
                   "confirm": {"issue_id", "statement"}, "publish": {"issue_id", "title", "text", "confirmed"},
-                  "resume": {"issue_id", "new_attempt"}, "compare": {"issue_id"}}
+                  "resume": {"issue_id", "new_attempt"}, "compare": {"issue_id"}, "estimate":{"question"}}
         combinations = [fields[action]] if action in fields else []
         if action == "import": combinations.append(fields[action] | {"project"})
-        if action == "ask": combinations += [fields[action] | {"project"}, fields[action] | {"project","continue_record_id"}]
+        if action in {"ask","estimate"}: combinations += [fields[action] | {"project"}, fields[action] | {"project","continue_record_id"}]
         if not isinstance(data, dict) or set(data) not in combinations:
             return {"status": "rejected", "message": "未知操作或输入字段。"}
         identity = app.identity(auth, now())
         if identity is None:
             return {"status": "unavailable", "records": [], "issues": [], "message": "本人当前授权不可用。"}
         projects = [p for p in ("A","B") if p in identity["current_read_scopes"]]
-        if action in {"import","ask"} and data.get("project","A") not in projects:
+        if action in {"import","ask","estimate"} and data.get("project","A") not in projects:
             return {"status":"unavailable","model_calls":0}
         if action == "state":
             records, issues = [], []
@@ -75,12 +111,13 @@ class WebApp:
                                    "input_status": event["status"], "publication_status": publication["status"], "attempt_status": attempt["status"]})
             used = self.index.count(self.mode)
             return {"status": "available", "workspace": self.runtime.name, "mode": self.mode, "reserved": used, "projects":projects,
+                    "budget":{"limit":6,"reserved":self.index.count("gateway"),"remaining":max(0,6-self.index.count("gateway")),"scope":"same_workspace_web_terminal_and_restarts"},
                     "remaining": max(0, 6-used) if self.mode == "gateway" else None, "records": records, "issues": issues}
         if action == "import":
             if data["confirmed"] is not True: return {"status": "cancelled", "model_calls": 0}
             item = source_item(text(data["title"]), text(data["text"]), auth["principal_id"], now(), project=data.get("project","A"))
             return app.qa.sources.publish_batch([item])
-        if action == "ask":
+        if action in {"ask","estimate"}:
             project = data.get("project","A")
             session = uuid4().hex if "project" in data else self.index.db.execute("SELECT id FROM session").fetchone()[0]
             conversation = {}
@@ -92,7 +129,11 @@ class WebApp:
                     return {"status":"unavailable","model_calls":0}
                 session = prior["record"]["session_id"]
                 conversation = {"conversation_record_ids": visible.get("conversation_record_ids",[]) + [identifier]}
-            value = app.qa.ask(text(data["question"]), project, session, **conversation, **identity)
+            if action == "estimate":
+                return app.qa.estimate(text(data["question"]),project,session,**conversation,**identity)
+            if self.mode == "gateway" and self.index.count("gateway") >= 6:
+                return {"status":"failed","reason":"workspace_request_limit","model_calls":0}
+            value = app.qa.ask(text(data["question"]), project, session, **conversation, **identity, diagnostics=True)
             if value["status"] == "saved": self.index.db.execute("INSERT OR IGNORE INTO records VALUES (?)", (value["record_id"],))
             return value
         if action == "answer": return app.qa.read_history(text(data["record_id"]), **identity)
@@ -148,6 +189,8 @@ class WebApp:
                 existing = app.read_attempt(attempt, auth=auth, now=now())
                 if existing["status"] != "completed": return {"status": existing["status"], "needs_new_attempt": True, "model_calls": 0}
             if not attempt or data["new_attempt"]:
+                if self.mode == "gateway" and self.index.count("gateway") >= 6:
+                    return {"status":"failed","reason":"workspace_request_limit","model_calls":0}
                 attempt = uuid4().hex
                 self.index.db.execute("INSERT INTO attempts(id,issue_id,status) VALUES (?,?,'unknown')", (attempt, issue["id"]))
                 self.index.db.execute("UPDATE issues SET attempt_id=? WHERE id=?", (attempt, issue["id"]))
@@ -205,7 +248,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.local(write=True): return
         action = self.path.removeprefix("/api/")
-        if self.path != "/api/" + action or action not in {"import", "ask", "answer", "citation", "create", "confirm", "publish", "resume", "compare"}:
+        if self.path != "/api/" + action or action not in {"import", "ask", "estimate", "answer", "citation", "create", "confirm", "publish", "resume", "compare"}:
             self.reply(404, {"status": "not_found"}); return
         try:
             length = int(self.headers.get("Content-Length", "-1"))

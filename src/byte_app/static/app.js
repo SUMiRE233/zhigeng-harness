@@ -22,7 +22,21 @@ async function api(action, data) {
   }
   return value;
 }
-function report(value) { message((value.reason === "context_char_limit" ? "完整上下文超过上限，未调用模型；请明确作为新问题" : labels[value.status] || "操作状态：" + value.status) + (value.model_calls !== undefined ? "；本次模型入口次数：" + value.model_calls : "") + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : "")); }
+function report(value) {
+  const f=value.feedback;
+  if(f && ["failed","incomplete","unavailable","rejected","blocked","started"].includes(value.status)) {
+    const transport={not_attempted:"未进入传输",attempted:"已进入传输过程，服务商接收未知",not_applicable:"离线模拟，不外发",unknown:"传输结果未知"};
+    message(`${f.summary} ${f.suggestion} 适配器入口：${f.adapter_entries}；本次新预留：${f.reservation_created === true ? "是" : f.reservation_created === false ? "否" : "未知"}；${transport[f.outbound] || "传输未知"}。`);return;
+  }
+  message((value.reason === "context_char_limit" ? "完整上下文超过上限，未调用模型；请明确作为新问题" : labels[value.status] || "操作状态：" + value.status) + (value.model_calls !== undefined ? "；本次适配器入口次数（不是外发次数）：" + value.model_calls : "") + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : ""));
+}
+function estimateStale() {if($("input-estimate"))$("input-estimate").textContent="输入用量待更新：问题、项目、选择或资料状态可能变化。可显式重新估算；提交时服务端会重新授权并组装，不截断、不压缩。";}
+function requestButtons() {
+  const exhausted=state.mode === "gateway" && (state.budget ? state.budget.remaining : state.remaining) === 0;
+  ["ask","continue-ask","retry"].forEach(id=>{if($(id))$(id).disabled=busy || exhausted;});
+  const issue=state.issues.find(i=>i.issue_id === $("issues").value);
+  $("resume").disabled=busy || (exhausted && (!issue || issue.attempt_status !== "completed"));
+}
 function options(id, items, key, describe, empty) {
   const target = $(id), prior = target.value;
   target.replaceChildren(); const none = node("option", empty); none.value = ""; target.append(none);
@@ -33,15 +47,18 @@ function issueInfo() {
   const issue = state.issues.find(item => item.issue_id === $("issues").value);
   const phase = value => ({not_recorded:"尚未输入",not_published:"尚未发布",not_started:"尚未开始",intent_recorded:"发布意图已记录"}[value] || labels[value] || "待核对");
   $("issue-state").textContent = issue ? `缺口：${issue.gap}；事项仍为待确认。输入：${phase(issue.input_status)}；发布：${phase(issue.publication_status)}；恢复：${phase(issue.attempt_status)}` : "请选择当前有权读取的事项。";
+  requestButtons();
 }
 async function refresh() {
   // A surviving issue does not authorize its old derived answer or citation.
   // Discard rendered reads before every refresh, including a failed refresh.
   clearReadPanels();
+  estimateStale();
   const response = await fetch("/api/state", {cache:"no-store"});
   if (!response.ok) throw new Error("工作区暂不可读取。");
   const value = await response.json(); token = value.token; state = {...value, records:value.records || [], issues:value.issues || []};
   $("workspace").textContent = value.workspace ? `工作区：${value.workspace} · ${value.mode === "stub" ? "离线模拟（不判断业务结论）" : "真实模式（仅合成资料）"} · 保守预留 ${value.reserved} 次${value.remaining === null ? "" : " / 剩余 " + value.remaining + " 次"}` : "本人当前授权或工作区不可用";
+  if(value.workspace && value.budget)$("workspace").textContent=`工作区：${value.workspace} · ${value.mode === "stub" ? "离线模拟，不判断业务结论" : "真实模式，仅合成资料"} · 真实请求总上限 ${value.budget.limit} / 已预留 ${value.budget.reserved} / 剩余 ${value.budget.remaining}。同工作区网页、终端及重开共享；预留不等于实际外发或计费。`;
   if(projectControl) {
     const projects = state.projects || (value.status === "available" ? ["A"] : []);
     const previous = projectControl.value;
@@ -59,6 +76,7 @@ function projectLists() {
 }
 if(projectControl) projectControl.addEventListener("change",()=>{
   clearReadPanels();cancelImport();cancelPublish();$("records").value="";$("issues").value="";
+  estimateStale();
   ["question","gap","statement","import-title","import-text","publish-title","publish-text"].forEach(id=>$(id).value="");
   projectLists();issueInfo();message("已切换项目；原选择及显示已清除，不继承其他项目上下文。");
 });
@@ -67,7 +85,7 @@ async function run(fn) {
   busy = true; document.querySelectorAll("button,select").forEach(el=>el.disabled=true); message("正在处理，请稍候；不会自动重试…");
   try { await fn(); }
   catch (error) { message(error.message || "操作未完成，不会自动重试。"); }
-  finally { busy=false; document.querySelectorAll("button,select").forEach(el=>el.disabled=false); }
+  finally { busy=false; document.querySelectorAll("button,select").forEach(el=>el.disabled=false);requestButtons(); }
 }
 function bind(id, fn) { $(id).addEventListener("click",()=>run(fn)); }
 function cancelImport() { importDraft=null; $("import-preview-text").hidden=true; $("import-confirm").hidden=true; }
@@ -98,6 +116,16 @@ async function ask(continuing) {
   const value=await api("ask",payload);await refresh();
   if(value.status==="saved" && state.records.some(r=>r.record_id===value.record_id && (r.project || "A")===currentProject())){$("records").value=value.record_id;renderAnswer("answer",value);$("citation").replaceChildren();}report(value);
 }
+async function estimate(continuing) {
+  const payload={question:needed($("question").value,"请填写问题"),...(projectControl?{project:needed(currentProject(),"请选择授权项目")}:{} )};
+  if(continuing){payload.project=currentProject();payload.continue_record_id=needed($("records").value,"请选择要继续的问答");}
+  const value=await api("estimate",payload);
+  if(value.character_count !== undefined)$("input-estimate").textContent=`本次完整消息序列化字符数 ${value.character_count} / 应用阈值 ${value.character_limit}；包含当前资料、显式历史、问题及系统提示，不是模型 token 窗口。未预留额度、未调用模型，提交仍会重核。`;
+  else estimateStale();
+  report(value);
+}
+if($("estimate-new"))bind("estimate-new",()=>estimate(false));if($("estimate-follow"))bind("estimate-follow",()=>estimate(true));
+$("question").addEventListener("input",estimateStale);$("records").addEventListener("change",estimateStale);
 bind("ask",()=>ask(false));if($("continue-ask"))bind("continue-ask",()=>ask(true));
 bind("view",async()=>{const value=await api("answer",{record_id:needed($("records").value,"请选择历史")});$("citation").replaceChildren();renderAnswer("answer",value);report(value);});
 $("records").addEventListener("change",()=>{$("answer").replaceChildren();$("citation").replaceChildren();});

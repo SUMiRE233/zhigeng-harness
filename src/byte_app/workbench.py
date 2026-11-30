@@ -56,12 +56,20 @@ class LazyAdapter:
     def __init__(self, index, runtime, mode, factory=None):
         self.index, self.runtime, self.mode, self.factory = index, runtime, mode, factory
         self.adapter = None
+        self.last_diagnostic = None
         self.info = (AdapterInfo(model="gpt-6.1-sol", adapter="configured-chat-completions", is_real=True,
                                  sampling={"reasoning_effort": "low"}, output_token_budget=1024)
                      if mode == "gateway" else EvidenceStub.info)
 
     def generate(self, messages):
-        reservation = self.index.reserve(self.mode)
+        self.last_diagnostic = {"reservation_created":False, "outbound":"not_attempted", "reason":"operation_failed"}
+        try:
+            reservation = self.index.reserve(self.mode)
+        except Exception as error:
+            if str(error) == "workspace_request_limit": self.last_diagnostic["reason"] = "workspace_request_limit"
+            raise
+        self.last_diagnostic["reservation_created"] = True
+        before = getattr(self.adapter, "outbound_count", 0) if self.adapter is not None else 0
         try:
             if self.adapter is None:
                 if self.factory is not None: self.adapter = self.factory()
@@ -70,12 +78,23 @@ class LazyAdapter:
                     from .gateway import GatewayAdapter
                     self.adapter = GatewayAdapter(model="gpt-6.1-sol", reasoning_effort="low", max_completion_tokens=1024, timeout=60, max_requests=6)
             response = self.adapter.generate(messages)
+            self.last_diagnostic["reason"] = "adapter_returned"
             self.index.db.execute("UPDATE calls SET status='returned' WHERE id=?", (reservation,))
             return response
+        except Exception as error:
+            safe = {"invalid_gateway_configuration","invalid_gateway_parameters","gateway_request_limit","gateway_http_error","gateway_transport_error","gateway_output_truncated","gateway_invalid_response","gateway_invalid_usage","gateway_response_too_large"}
+            if str(error) in safe: self.last_diagnostic["reason"] = str(error)
+            raise
         finally:
             # All credential-bearing transport work stays inside T11. Its public
             # calls are sanitized; the index never contains prompts or responses.
             if self.adapter is not None:
+                count = getattr(self.adapter,"outbound_count",None)
+                real = getattr(getattr(self.adapter,"info",None),"is_real",True)
+                self.last_diagnostic["outbound"] = ("not_applicable" if not real else "unknown" if count is None else "attempted" if count > before else "not_attempted")
+                calls = self.adapter.calls
+                if calls and isinstance(calls[-1],dict) and type(calls[-1].get("http_status")) is int:
+                    self.last_diagnostic["http_status"] = calls[-1]["http_status"]
                 (self.runtime / "traces" / (reservation + "-adapter.json")).write_text(json.dumps(self.adapter.calls, ensure_ascii=False, indent=2), encoding="utf8")
 
 
