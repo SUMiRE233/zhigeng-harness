@@ -33,10 +33,11 @@ class EvidenceStub(OfflineQAStub):
         question = messages[-1]["content"]
         if "follow_candidate" in system:
             has_gap = any(w in question for w in ("邮箱", "缺口", "待定", "批次")) and "follow_target" not in payload
-            blocks = [{"kind": "conclusion", "text": "【离线模拟】已关联当前项目授权证据段落，点击右上角标即可在右侧浮层核对原文。", "citation_indices": list(range(1, min(3, len(refs)) + 1))}]
+            first_snippet = documents[0]["document"]["paragraphs"][0]["text"][:28]
+            blocks = [{"kind": "conclusion", "text": "【离线模拟】已关联当前项目授权证据段落，点击右上角标即可在右侧浮层核对原文。", "citation_indices": list(range(1, min(3, len(refs)) + 1)), "quotes": {"1": first_snippet}}]
             clean_q = question.strip().rstrip("？?。.")
             if has_gap:
-                blocks.append({"kind": "gap", "text": f"【离线模拟缺口】当前资料尚未记载「{clean_q}」的具体执行参数。", "citation_indices": [1]})
+                blocks.append({"kind": "gap", "text": f"【离线模拟缺口】当前资料尚未记载「{clean_q}」的具体执行参数。", "citation_indices": [], "quotes": {}})
             follow = {"scope": "retail-applications", "terms": [payload.get("project", "A")], "gap": f"尚缺「{clean_q}」明确口径" if has_gap else "", "safe_fallback": "正式文件落库前请按现行基准保守答复。" if has_gap else ""}
             if "follow_target" in payload:
                 follow["original_gap"] = {"target_gap": payload["follow_target"]["gap"], "status": "filled", "citation_indices": [len(refs)]}

@@ -100,11 +100,13 @@ class FoundationFakeAdapter:
                 if any(d["source_key"] == r["source_key"] and "sh-pilot@example.com" in "\n".join(p["text"] for p in d["document"]["paragraphs"]) for d in docs)
             ]
             cite_targets = mail_indices or [len(refs)]
+            para_texts = [p["text"] for d in docs for p in d["document"]["paragraphs"]]
+            quotes = {str(i): para_texts[i - 1][:24] for i in cite_targets if 1 <= i <= len(para_texts)}
             blocks = [
-                {"kind": "conclusion", "text": f"针对「{question}」的当前核实结论。", "citation_indices": cite_targets},
+                {"kind": "conclusion", "text": f"针对「{question}」的当前核实结论。", "citation_indices": cite_targets, "quotes": quotes},
             ]
             if gap:
-                blocks.append({"kind": "gap", "text": f"待确认缺口：{gap}；确认前请勿对外承诺具体邮箱。", "citation_indices": [1]})
+                blocks.append({"kind": "gap", "text": f"待确认缺口：{gap}；确认前请勿对外承诺具体邮箱。", "citation_indices": [], "quotes": {}})
             follow = {
                 "scope": "retail-applications",
                 "terms": ["上海", "女装"] if "女装" in question else ["上海", "服饰"],
@@ -321,6 +323,48 @@ class FoundationTests(unittest.TestCase):
         handover_alerts = self.demo.handle("follow_list", {})["results"]
         self.assertTrue(len(handover_alerts) >= 1)
         self.assertEqual(handover_alerts[0]["kind"], "filled")
+
+    def test_role_provenance_and_empty_citation_gap_with_quotes(self):
+        # 1. Requester ask returns quotes on cited blocks and empty citation_indices + checked_titles on gap block
+        self.as_role("requester")
+        q = self.demo.handle("follow_ask", {"question": "上海服饰试点补充资料接收邮箱是什么？", "project": "A"})
+        self.assertEqual(q["status"], "saved")
+        self.assertTrue(len(q.get("checked_titles", [])) >= 3)
+        gap_blocks = [b for b in q["blocks"] if b["kind"] == "gap"]
+        cited_blocks = [b for b in q["blocks"] if b["citation_indices"]]
+        self.assertTrue(gap_blocks and gap_blocks[0]["citation_indices"] == [])
+        self.assertTrue(cited_blocks and isinstance(cited_blocks[0].get("quotes"), dict) and cited_blocks[0]["quotes"])
+        # History replay preserves quotes and checked_titles
+        replayed = self.demo.handle("answer", {"record_id": q["record_id"]})
+        self.assertEqual(replayed["checked_titles"], q["checked_titles"])
+
+        # 2. Requester contribute stamps 'unverified', whereas contributor contribute stamps 'official'
+        req_pub = self.demo.handle("contribute", {
+            "publication_id": "req-clue-1",
+            "title": "群聊听说的邮箱线索",
+            "text": "听说补充资料提交地址是 123456@163.com。",
+            "project": "A",
+            "confirmed": True,
+        })
+        self.assertEqual(req_pub["status"], "published")
+
+        self.as_role("contributor")
+        maint_pub = self.demo.handle("contribute", {
+            "publication_id": "maint-official-1",
+            "title": "上海服饰试点正式通知",
+            "text": "试点补充资料提交地址：123456@163.com。",
+            "project": "A",
+            "confirmed": True,
+        })
+        self.assertEqual(maint_pub["status"], "published")
+
+        with SourceStore(self.path / "app.sqlite3") as s:
+            req_src = s.read_current(req_pub["receipt"]["source_key"], current_read_scopes=["A"], now=now())
+            maint_src = s.read_current(maint_pub["receipt"]["source_key"], current_read_scopes=["A"], now=now())
+            self.assertEqual(req_src["trusted_source"]["publication_class"], "unverified")
+            self.assertEqual(req_src["document"]["kind"], "unverified_clue")
+            self.assertEqual(maint_src["trusted_source"]["publication_class"], "official")
+            self.assertEqual(maint_src["document"]["kind"], "official_notice")
 
 
 if __name__ == "__main__":

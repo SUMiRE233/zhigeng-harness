@@ -9,6 +9,11 @@
   <script src="/team.js" defer></script>
 </head>
 <body>
+  <div id="floating-progress-pill" class="floating-progress-pill" hidden aria-live="polite">
+    <span class="pulse-dot"></span>
+    <span id="floating-progress-text">正在处理…</span>
+  </div>
+
   <header class="top-stage">
     <div class="persona-bar" id="persona-bar" aria-label="演示角色切换"></div>
     <div class="top-meta-bar">
@@ -17,10 +22,12 @@
         <h1 id="page-heading">本人知识工作台</h1>
       </div>
       <div class="context-controls">
-        <label class="project-pill-wrap">项目域
-          <select id="projects"></select>
-        </label>
-        <button id="open-knock-drawer" class="pill-ghost" hidden>敲门信箱</button>
+        <div class="project-pill-wrap" aria-label="项目域切换">
+          <span class="project-pill-label">项目域</span>
+          <div id="project-seg" class="seg-group"></div>
+          <select id="projects" class="sr-select" aria-label="当前已授权项目"></select>
+        </div>
+        <button id="open-knock-drawer" class="pill-ghost knock-trigger-btn" hidden>敲门信箱</button>
         <button id="open-verification" class="pill-ghost" hidden>冲突裁决台</button>
         <button id="seed-demo-btn" class="pill-ghost" hidden>载入双项目样例</button>
       </div>
@@ -52,7 +59,11 @@
         <div class="composer-head">
           <h2>提问与口径核查</h2>
           <div class="history-inline">
-            <select id="records"><option value="">选择历史记录</option></select>
+            <div class="paper-picker" id="records-picker">
+              <button id="records-trigger" type="button" class="picker-trigger">选择历史记录</button>
+              <div id="records-menu" class="picker-menu" hidden></div>
+              <select id="records" class="sr-select"><option value="">选择历史记录</option></select>
+            </div>
             <button id="view" class="secondary compact-btn">查看</button>
             <button id="open-issue" class="secondary compact-btn">补充资料</button>
           </div>
@@ -141,8 +152,8 @@
 
     <section id="panel-materials" class="canvas-panel" hidden>
       <div class="composer-card">
-        <h2>发布与归档项目资料</h2>
-        <p class="hint">粘贴正式通知、规则文档或会议纪要。首行自动建议标题；入库后将自动匹配活跃钩子并收口相关临时口头回执。</p>
+        <h2 id="materials-heading">发布与归档项目资料</h2>
+        <p id="materials-hint" class="hint">粘贴正式通知、规则文档或会议纪要。首行自动建议标题；入库后将通过语义分析评估对活跃钩子与临时口头回执的颠覆度。</p>
         <label>文档标题<input id="import-title" maxlength="300" placeholder="由正文首行自动提取，可手改"></label>
         <label>完整正文<textarea id="import-text" rows="8" placeholder="粘贴需要入库的业务规则或补充公告正文…"></textarea></label>
         <label class="until-inline">业务生效时间（留空表示立即生效；未来日期将纳入未生效预警）<input id="import-effective" type="datetime-local"></label>
@@ -163,7 +174,12 @@
           <button id="verification-refresh" class="secondary compact-btn">刷新待办</button>
         </div>
         <p class="hint">仅展示当前角色责任域内的正式规则冲突。提交裁决将自动生成可读规则纪要入库并唤醒下游钩子。</p>
-        <label>待裁决冲突事项<select id="verification-tasks"></select></label>
+        <label>待裁决冲突事项</label>
+        <div class="paper-picker full-picker" id="tasks-picker">
+          <button id="tasks-trigger" type="button" class="picker-trigger">选择待裁决冲突事项</button>
+          <div id="tasks-menu" class="picker-menu" hidden></div>
+          <select id="verification-tasks" class="sr-select"></select>
+        </div>
         <div id="verification-evidence" class="result"></div>
         <label>正式裁决结论<textarea id="verification-conclusion" rows="2" placeholder="明确哪条规则现行有效、哪些存量或范围不受影响…"></textarea></label>
         <label>裁决依据理由<textarea id="verification-reason" rows="2" placeholder="简述采信或取代原因…"></textarea></label>

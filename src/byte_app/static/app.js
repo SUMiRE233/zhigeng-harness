@@ -9,7 +9,16 @@ const linkedRequested = () => $("linked-mode")?.checked === true;
 let selectedBlock = null;
 let citationRevision = 0;
 const titleState = {import: {manual: false, last: ""}, publish: {manual: false, last: ""}};
-let progressStarted = 0, progressPhase = "";
+let progressStarted = 0, progressPhase = "", pillHideTimer = null;
+
+const PICKER_MAP = {
+  records: {trigger: "records-trigger", menu: "records-menu", empty: "选择历史记录"},
+  "verification-tasks": {trigger: "tasks-trigger", menu: "tasks-menu", empty: "选择待裁决冲突事项"}
+};
+
+function closeAllPickers() {
+  Object.values(PICKER_MAP).forEach(cfg => { if ($(cfg.menu)) $(cfg.menu).hidden = true; });
+}
 
 function closeFloatingDrawer() {
   clearCitation();
@@ -18,6 +27,7 @@ function closeFloatingDrawer() {
 }
 
 function showPanel(name) {
+  closeAllPickers();
   closeFloatingDrawer();
   if ($("panel-verification")) $("panel-verification").hidden = name !== "verification";
   if ($("panel-handover")) $("panel-handover").hidden = name !== "handover";
@@ -41,9 +51,26 @@ function showPanel(name) {
   });
 }
 
-function progress(phase) {
+function showFloatingPill(text, mode = "busy") {
+  const pill = $("floating-progress-pill"), label = $("floating-progress-text");
+  if (!pill || !label) return;
+  if (pillHideTimer && typeof clearTimeout === "function") { clearTimeout(pillHideTimer); pillHideTimer = null; }
+  label.textContent = text;
+  pill.className = "floating-progress-pill" + (mode === "error" ? " is-error" : mode === "done" ? " is-done" : "");
+  pill.hidden = false;
+  if (mode !== "busy" && typeof setTimeout === "function") {
+    pillHideTimer = setTimeout(() => { if (!busy && $("floating-progress-pill")) $("floating-progress-pill").hidden = true; }, mode === "error" ? 3200 : 1500);
+  }
+}
+
+function progress(phase, humanText = null) {
   progressPhase = phase;
-  if ($("operation-progress")) $("operation-progress").textContent = `${phase} · 已用 ${Math.max(0, (Date.now() - progressStarted) / 1000).toFixed(1)} 秒`;
+  const elapsed = Math.max(0, (Date.now() - progressStarted) / 1000).toFixed(1);
+  if ($("operation-progress")) $("operation-progress").textContent = `${phase} · 已用 ${elapsed} 秒`;
+  if (busy) {
+    const cleanPhase = humanText || (phase.includes("等待服务响应") ? `正在核查项目 ${currentProject()} 依据并推理` : phase);
+    showFloatingPill(`${cleanPhase} · ${elapsed}s`, "busy");
+  }
 }
 
 function suggestTitle(kind) {
@@ -116,7 +143,6 @@ function clearReadPanels() {
   if ($("answer")) $("answer").className = "answer-stage result";
   if ($("comparison-note")) $("comparison-note").textContent = "";
   if ($("issue-origin")) $("issue-origin").textContent = "可从当前可读回答进入，或选择已有事项继续。";
-  // T22-R1 fix: always invalidate team candidates/overlays alongside personal read panels.
   if (typeof teamClear === "function") teamClear();
   else clearCitation();
 }
@@ -162,15 +188,16 @@ function report(value) {
     if ($("diagnostics")) $("diagnostics").hidden = !isError;
   }
   if (f && isError) {
-    message(`${f.summary} ${f.suggestion}`.trim());
+    const errMsg = `${f.summary} ${f.suggestion}`.trim();
+    message(errMsg);
+    showFloatingPill(f.summary, "error");
     return;
   }
-  message(
-    (value.reason === "context_char_limit"
-      ? "完整上下文超过上限，未调用模型；请明确作为新问题"
-      : labels[value.status] || (value.status === "ready" ? "估算已更新，未预留或生成" : "操作状态：" + value.status))
-    + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : "")
-  );
+  const okMsg = (value.reason === "context_char_limit"
+    ? "完整上下文超过上限，未调用模型；请明确作为新问题"
+    : labels[value.status] || (value.status === "ready" ? "估算已更新，未预留或生成" : "操作状态：" + value.status))
+    + (value.needs_new_attempt ? "。需本人另外选择新尝试。" : "");
+  message(okMsg);
 }
 
 function estimateStale() {
@@ -183,6 +210,103 @@ function requestButtons() {
   ["ask", "continue-ask", "retry"].forEach(id => { if ($(id)) $(id).disabled = busy || exhausted; });
   const issue = state.issues.find(i => i.issue_id === $("issues").value);
   if ($("resume")) $("resume").disabled = busy || (exhausted && (!issue || issue.attempt_status !== "completed"));
+}
+
+/* Sync Custom Tactile Paper Popover Picker & Project Segmented Pill (#1) */
+function syncProjectSeg() {
+  const seg = $("project-seg");
+  if (!seg || !projectControl) return;
+  seg.replaceChildren();
+  const opts = Array.from(projectControl.children || []).filter(c => c.value);
+  opts.forEach(opt => {
+    const btn = node("button", `项目 ${opt.value}`);
+    btn.type = "button";
+    btn.className = "seg-btn" + (projectControl.value === opt.value ? " active" : "");
+    btn.addEventListener("click", () => {
+      if (busy || projectControl.value === opt.value) return;
+      projectControl.value = opt.value;
+      syncProjectSeg();
+      handleProjectSwitched();
+    });
+    seg.append(btn);
+  });
+}
+
+function syncPaperPicker(id) {
+  const cfg = PICKER_MAP[id];
+  if (!cfg) return;
+  const select = $(id), trigger = $(cfg.trigger), menu = $(cfg.menu);
+  if (!select || !trigger || !menu) return;
+  const items = Array.from(select.children || []).filter(c => c.value);
+  const activeOpt = items.find(c => c.value === select.value);
+  const labelSpan = node("span", activeOpt ? activeOpt.textContent.replace(/^\d+\.\s*/, "") : cfg.empty);
+  labelSpan.className = "picker-trigger-label";
+  trigger.replaceChildren(labelSpan);
+
+  menu.replaceChildren();
+  if (!items.length) {
+    const emptyNote = node("p", "暂无可选记录");
+    emptyNote.className = "hint";
+    menu.append(emptyNote);
+    return;
+  }
+  items.forEach((opt, idx) => {
+    const row = node("button", "");
+    row.type = "button";
+    row.className = "picker-option" + (opt.value === select.value ? " is-selected" : "");
+    const dot = node("span", "");
+    dot.className = "picker-dot";
+    const txt = node("span", `${idx + 1} · ${opt.textContent.replace(/^\d+\.\s*/, "")}`);
+    row.append(dot, txt);
+    row.addEventListener("click", async () => {
+      select.value = opt.value;
+      menu.hidden = true;
+      syncPaperPicker(id);
+      if (id === "records") {
+        estimateStale();
+        $("answer").replaceChildren();
+        clearCitation();
+        if (typeof teamClear === "function") teamClear();
+        if (typeof teamFollowInfo === "function") teamFollowInfo();
+        await run(async () => {
+          const val = await api("answer", {record_id: opt.value});
+          $("citation").replaceChildren();
+          renderAnswer("answer", val);
+          report(val);
+        });
+      } else if (id === "verification-tasks" && typeof teamSelectTask === "function") {
+        teamSelectTask();
+      }
+    });
+    menu.append(row);
+  });
+}
+
+Object.entries(PICKER_MAP).forEach(([id, cfg]) => {
+  const trigger = $(cfg.trigger), menu = $(cfg.menu);
+  if (trigger && menu) {
+    trigger.addEventListener("click", () => {
+      const willOpen = menu.hidden;
+      closeAllPickers();
+      menu.hidden = !willOpen;
+      if (willOpen) syncPaperPicker(id);
+    });
+  }
+});
+
+if (typeof document.addEventListener === "function") {
+  document.addEventListener("click", event => {
+    const target = event.target;
+    if (target && typeof target.closest === "function" && !target.closest(".paper-picker")) {
+      closeAllPickers();
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeAllPickers();
+      closeFloatingDrawer();
+    }
+  });
 }
 
 function options(id, items, key, describe, empty) {
@@ -199,6 +323,8 @@ function options(id, items, key, describe, empty) {
     target.append(option);
   });
   if (items.some(item => item[key] === prior)) target.value = prior;
+  if (id === "projects") syncProjectSeg();
+  if (PICKER_MAP[id]) syncPaperPicker(id);
 }
 
 function issueInfo() {
@@ -213,7 +339,7 @@ function issueInfo() {
 async function refresh() {
   clearReadPanels();
   estimateStale();
-  progress("正在读取工作区状态");
+  progress("正在读取工作区状态", "正在同步工作区状态");
   const response = await fetch("/api/state", {cache: "no-store"});
   if (!response.ok) throw new Error("工作区暂不可读取。");
   const value = await response.json();
@@ -230,6 +356,7 @@ async function refresh() {
     const previous = projectControl.value;
     options("projects", projects.map(project => ({project})), "project", r => r.project, "选择已授权项目");
     projectControl.value = projects.includes(previous) ? previous : projects[0] || "";
+    syncProjectSeg();
   }
   projectLists();
   if (!$("records").value) { $("answer").replaceChildren(); $("citation").replaceChildren(); }
@@ -243,12 +370,13 @@ function projectLists() {
   options("issues", state.issues.filter(r => (r.project || "A") === currentProject()), "issue_id", r => r.gap, "选择待确认事项");
 }
 
-if (projectControl) projectControl.addEventListener("change", () => {
+function handleProjectSwitched() {
   clearReadPanels();
   cancelImport();
   cancelPublish();
   $("records").value = "";
   $("issues").value = "";
+  syncPaperPicker("records");
   estimateStale();
   ["question", "gap", "statement", "import-title", "import-text", "publish-title", "publish-text"].forEach(id => { if ($(id)) $(id).value = ""; });
   Object.values(titleState).forEach(item => { item.manual = false; item.last = ""; });
@@ -259,27 +387,44 @@ if (projectControl) projectControl.addEventListener("change", () => {
   }
   projectLists();
   issueInfo();
-  message("已切换项目；上下文已隔离清空。");
+  if (typeof teamRenderUpdates === "function") teamRenderUpdates();
+  if (typeof teamFollowInfo === "function") teamFollowInfo();
+  message(`已切换至项目 ${currentProject()}，上下文已隔离重置。`);
+}
+
+if (projectControl) projectControl.addEventListener("change", () => {
+  syncProjectSeg();
+  handleProjectSwitched();
 });
 
 async function run(fn) {
   if (busy) return;
+  closeAllPickers();
   busy = true;
   document.querySelectorAll("button,select").forEach(el => { if (el && ["BUTTON", "SELECT"].includes(el.tagName)) el.disabled = true; });
-  message("正在处理，请稍候；不会自动重试…");
+  message("正在处理中…");
   progressStarted = Date.now();
-  progress("正在处理本次操作");
-  const timer = typeof setInterval === "function" && $("operation-progress") ? setInterval(() => { if (busy) progress(progressPhase); }, 250) : null;
+  progress("正在处理本次操作", "正在准备上下文");
+  const timer = typeof setInterval === "function" && $("operation-progress") ? setInterval(() => { if (busy) progress(progressPhase); }, 200) : null;
+  let failed = false;
   try { await fn(); }
   catch (error) {
-    message(error.message || "操作未完成；请保留输入并核对服务和历史，不会自动重试。");
+    failed = true;
+    const errText = error.message || "操作未完成；请保留输入并核对服务和历史。";
+    message(errText);
+    showFloatingPill(errText, "error");
     if ($("diagnostic-text")) $("diagnostic-text").textContent = "当前请求结果未确认；不要将等待失败当作零消耗，请核对历史和额度。";
     if ($("diagnostics")) $("diagnostics").hidden = false;
   }
   finally {
     if (timer !== null && typeof clearInterval === "function") clearInterval(timer);
-    progress("本次页面操作已结束 · 耗时 " + Math.max(0, (Date.now() - progressStarted) / 1000).toFixed(1) + " 秒");
+    const totalSec = Math.max(0, (Date.now() - progressStarted) / 1000).toFixed(1);
+    progress("本次页面操作已结束");
+    if ($("operation-progress")) $("operation-progress").textContent = `本次页面操作已结束 · 耗时 ${totalSec} 秒`;
     busy = false;
+    if (!failed && $("floating-progress-pill") && !$("floating-progress-pill").className.includes("is-error")) {
+      showFloatingPill(`已完成 · ${totalSec}s`, "done");
+    }
     document.querySelectorAll("button,select").forEach(el => { if (el && ["BUTTON", "SELECT"].includes(el.tagName)) el.disabled = false; });
     requestButtons();
   }
@@ -295,6 +440,97 @@ function resetIssueDrafts() {
   titleState.publish.last = "";
   cancelPublish();
   clearReadPanels();
+}
+
+/* Open Checked Scope Drawer for 'No Mention Found' Gap Blocks (#3A) */
+function openCheckedScopeDrawer(titles, gapText) {
+  clearCitation();
+  const box = $("citation");
+  if ($("knock-drawer-body")) $("knock-drawer-body").hidden = true;
+  if ($("drawer-eyebrow")) $("drawer-eyebrow").textContent = "CHECKED SCOPE · 已排查文档范围";
+  if ($("shared-citation")) $("shared-citation").hidden = false;
+  if ($("citation-close")) $("citation-close").hidden = false;
+  const card = node("div", "");
+  card.className = "source-quote-card";
+  card.append(
+    node("h3", "查无此证 · 已核查范围清单"),
+    node("p", gapText),
+    node("p", `系统已完整检索当前项目授权范围内的 ${titles.length} 篇生效资料，确认其中均未记载该信息（未编造无关段落引用）：`)
+  );
+  card.children[2].className = "hint";
+  const list = node("div", "");
+  list.className = "checked-doc-list";
+  titles.forEach(t => {
+    const chip = node("span", `《${t}》`);
+    chip.className = "checked-doc-chip";
+    list.append(chip);
+  });
+  card.append(list);
+  box.append(card);
+}
+
+/* Inline Relevant Span Highlighter (#3B - replaces broken block-bottom gradient!) */
+function findHighlightRange(fullText, quoteHint, contextHint) {
+  if (!fullText) return null;
+  if (quoteHint && typeof quoteHint === "string") {
+    const cleanQ = quoteHint.trim();
+    if (cleanQ.length >= 4) {
+      const direct = fullText.indexOf(cleanQ);
+      if (direct !== -1) return [direct, direct + cleanQ.length];
+      const parts = cleanQ.split(/[，。；：！？…\n]+/).map(s => s.trim()).filter(s => s.length >= 5).sort((a, b) => b.length - a.length);
+      for (const part of parts) {
+        const idx = fullText.indexOf(part);
+        if (idx !== -1) return [idx, idx + part.length];
+      }
+    }
+  }
+  if (contextHint && typeof contextHint === "string") {
+    const cleanCtx = contextHint.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, "");
+    const grams = new Set();
+    for (let i = 0; i < cleanCtx.length - 1; i++) grams.add(cleanCtx.slice(i, i + 2));
+    if (grams.size > 0) {
+      const clauses = [];
+      let cursor = 0;
+      for (const chunk of fullText.split(/([。！？；\n]+)/)) {
+        if (!chunk) continue;
+        if (/^[。！？；\n]+$/.test(chunk) && clauses.length) {
+          clauses[clauses.length - 1].end += chunk.length;
+          clauses[clauses.length - 1].text += chunk;
+        } else {
+          clauses.push({start: cursor, end: cursor + chunk.length, text: chunk});
+        }
+        cursor += chunk.length;
+      }
+      let best = null, bestScore = 0;
+      for (const c of clauses) {
+        const stripped = c.text.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, "");
+        let hits = 0;
+        for (let i = 0; i < stripped.length - 1; i++) {
+          if (grams.has(stripped.slice(i, i + 2))) hits++;
+        }
+        if (hits > bestScore) { bestScore = hits; best = [c.start, c.end]; }
+      }
+      if (best && bestScore >= 2) return best;
+    }
+  }
+  return [0, fullText.length];
+}
+
+function renderHighlightedParagraph(fullText, quoteHint = "", contextHint = "") {
+  const p = node("p", "");
+  p.className = "source-paragraph-body";
+  const range = findHighlightRange(fullText, quoteHint, contextHint);
+  if (!range) {
+    p.textContent = fullText;
+    return p;
+  }
+  const [start, end] = range;
+  if (start > 0) p.append(node("span", fullText.slice(0, start)));
+  const mark = node("mark", fullText.slice(start, end));
+  mark.className = "quote-mark";
+  p.append(mark);
+  if (end < fullText.length) p.append(node("span", fullText.slice(end)));
+  return p;
 }
 
 function renderAnswer(target, value, heading = "回答") {
@@ -318,12 +554,25 @@ function renderAnswer(target, value, heading = "回答") {
       const bodyP = node("p", block.text);
       bodyP.className = "kind-" + block.kind;
       section.append(bodyP);
-      block.citation_indices.forEach(number => {
-        const button = node("button", `[${number}]`);
-        button.className = "cite-sup";
-        button.addEventListener("click", () => run(() => openCitation(value.record_id, number - 1, {section, number: index + 1, text: block.text, reference: number})));
-        section.append(button);
-      });
+      if (block.citation_indices.length > 0) {
+        block.citation_indices.forEach(number => {
+          const button = node("button", `[${number}]`);
+          button.className = "cite-sup";
+          const quoteHint = block.quotes?.[String(number)] || "";
+          button.addEventListener("click", () => run(() => openCitation(value.record_id, number - 1, {section, number: index + 1, text: block.text, reference: number, quote: quoteHint})));
+          section.append(button);
+        });
+      } else if (Array.isArray(value.checked_titles) && value.checked_titles.length) {
+        const scopeBtn = node("button", `已排查 ${value.checked_titles.length} 篇文档未见记载`);
+        scopeBtn.className = "cite-scope-tag";
+        scopeBtn.addEventListener("click", () => {
+          if (selectedBlock) selectedBlock.className = "answer-block";
+          selectedBlock = section;
+          section.className = "answer-block selected";
+          openCheckedScopeDrawer(value.checked_titles, block.text);
+        });
+        section.append(scopeBtn);
+      }
       box.append(section);
     });
     if (target === "answer" && typeof teamDecorateAnswer === "function") teamDecorateAnswer(value);
@@ -345,10 +594,10 @@ const PUB_CLASS_LABELS = {
   official_project_doc: "正式项目文档",
   authorized_project_decision: "负责人核验裁决",
   provisional_knock_reply: "临时口头回执（待正式归档）",
-  team_contribution: "成员发布资料",
+  team_contribution: "成员补充资料",
   discussion: "会议讨论纪要（非正式规则）",
   observation: "案例观察记录",
-  unverified: "未认证上传来源",
+  unverified: "待核实资料线索",
   personal_input: "个人工作区资料"
 };
 
@@ -367,7 +616,9 @@ function renderCitation(value, binding = null) {
       selectedBlock = binding.section;
       selectedBlock.className = "answer-block selected";
     }
-    const anchor = node("p", `正在核对结论 ${binding.number} 的引用 [${binding.reference}]：${binding.text}`);
+    const anchor = node("p", binding.number
+      ? `正在核对结论 ${binding.number} 的引用 [${binding.reference}]：${binding.text}`
+      : `对应结论：${binding.text}`);
     anchor.className = "hint";
     box.append(anchor);
   }
@@ -378,9 +629,8 @@ function renderCitation(value, binding = null) {
   card.append(
     node("h3", value.current_title),
     node("p", `效力等级：${classLabel} · 发布主体：${identity.publisher_id || "未知"}`),
-    node("p", s.paragraph.text)
+    renderHighlightedParagraph(s.paragraph.text, binding?.quote || "", binding?.text || "")
   );
-  card.children[2].className = "source-highlight";
   const meta = node("p", `段落 ${s.paragraph.id} · 生效时间：${s.effective_from || "未定（讨论态）"} · 版本 ${String(s.version_id).slice(0, 8)}`);
   meta.className = "hint";
   card.append(meta);
@@ -389,11 +639,7 @@ function renderCitation(value, binding = null) {
   if ($("citation-close")) $("citation-close").hidden = false;
 }
 
-if ($("citation-close")) $("citation-close").addEventListener("click", () => {
-  clearCitation();
-  if ($("knock-drawer-body")) { $("knock-drawer-body").replaceChildren(); $("knock-drawer-body").hidden = true; }
-  if ($("shared-citation")) $("shared-citation").hidden = true;
-});
+if ($("citation-close")) $("citation-close").addEventListener("click", closeFloatingDrawer);
 if ($("linked-mode")) $("linked-mode").addEventListener("change", () => { estimateStale(); clearReadPanels(); });
 
 bind("import-preview", async () => {
@@ -426,6 +672,7 @@ async function ask(continuing) {
   await refresh();
   if (value.status === "saved" && state.records.some(r => r.record_id === value.record_id && (r.project || "A") === currentProject())) {
     $("records").value = value.record_id;
+    syncPaperPicker("records");
     renderAnswer("answer", value);
     $("citation").replaceChildren();
   }
@@ -454,16 +701,16 @@ async function estimate(continuing) {
 if ($("estimate-new")) bind("estimate-new", () => estimate(false));
 if ($("estimate-follow")) bind("estimate-follow", () => estimate(true));
 $("question").addEventListener("input", estimateStale);
-$("records").addEventListener("change", estimateStale);
+$("records").addEventListener("change", () => { syncPaperPicker("records"); estimateStale(); $("answer").replaceChildren(); clearCitation(); });
 bind("ask", () => ask(false));
 if ($("continue-ask")) bind("continue-ask", () => ask(true));
 bind("view", async () => {
   const value = await api("answer", {record_id: needed($("records").value, "请选择历史")});
+  syncPaperPicker("records");
   $("citation").replaceChildren();
   renderAnswer("answer", value);
   report(value);
 });
-$("records").addEventListener("change", () => { $("answer").replaceChildren(); clearCitation(); });
 
 bind("create", async () => {
   const value = await api("create", {record_id: needed($("records").value, "请选择原回答"), gap: needed($("gap").value, "请填写明确缺口")});
@@ -502,6 +749,7 @@ async function resume(newAttempt) {
   await refresh();
   if (value.answer && state.records.some(r => r.record_id === value.answer.record_id)) {
     $("records").value = value.answer.record_id;
+    syncPaperPicker("records");
     renderAnswer("answer", value.answer, "恢复后的新回答");
   }
   if (value.status === "completed" && value.answer && state.records.some(r => r.record_id === value.answer.record_id)) {
@@ -549,7 +797,7 @@ if ($("open-issue")) bind("open-issue", async () => {
   if (state.team_session) {
     showPanel("materials");
     if (typeof teamLoadMaterials === "function") await teamLoadMaterials();
-    message("直接发布资料即可自动唤醒关联钩子与收口临时回执。");
+    message("在资料页发布即可由模型语义评估影响并唤醒相关钩子。");
     return;
   }
   const value = await api("answer", {record_id: needed($("records").value, "请选择具体原回答")});

@@ -21,11 +21,13 @@ LINKED_PROMPT = PROMPT[:PROMPT.index("只返回 JSON：")] + """本次显式启�
 仅列必要的精确授权引用，不按相似度猜绑定，不编造引用。不要声称已经确认或完成工作。"""
 
 VERIFICATION_PROMPT = PROMPT[:PROMPT.index("只返回 JSON：")] + """本次启用分块引用与团队冲突识别。只返回JSON：
-{"blocks":[{"kind":"conclusion","text":"关键结论或保守可执行口径","citation_indices":[1]}],"citations":[{"source_key":{"namespace":"...","upstream_source_id":"..."},"version_id":"...","paragraph_id":"..."}],"conflict_candidates":[{"summary":"同范围资料的具体矛盾及当前处理状态","scope":"retail-applications","citation_indices":[1,2],"status":"unresolved","resolution_citation_indices":[]}]}。
-kind只能是conclusion（明确结论）、condition（适用范围/时效/临时回执前提）或gap（待确认缺口及未确认前的保守兜底口径）。每块citation_indices为非空1起始序号。
-注意区分来源等级：trusted_source.publication_class为provisional_knock_reply表示责任人临时口头回执（应急参考，尚未归档正式文档），须在condition块点明；authorized_project_decision表示有权负责人正式裁决。
-仅对当次资料中确有证据的同范围正式冲突提出conflict_candidates；没有冲突时为空数组。每个候选须至少两条不同精确引用。
-status为unresolved表示当前仍未决，resolution_citation_indices为空；若当前有效且同范围的有权决定已明确处置原矛盾，保留历史矛盾说明与原引用，status改为resolved_historical，resolution_citation_indices指向具体有效决定引用。未来生效决定不等于当前执行。"""
+{"blocks":[{"kind":"conclusion","text":"关键结论或保守可执行口径","citation_indices":[1],"quotes":{"1":"该引用段落中直接支撑本句结论的关键原文原句"}}],"citations":[{"source_key":{"namespace":"...","upstream_source_id":"..."},"version_id":"...","paragraph_id":"..."}],"conflict_candidates":[{"summary":"同范围资料的具体矛盾及当前处理状态","scope":"retail-applications","citation_indices":[1,2],"status":"unresolved","resolution_citation_indices":[]}]}。
+kind只能是conclusion（明确有据结论）、condition（适用范围/时效/临时回执前提）或gap（资料未提及的待确认缺口及未确认前保守口径）。
+重要引用诚实准则：
+1. conclusion和condition块的citation_indices必须非空（1起始序号），并在quotes字典中按引用序号逐条摘录该段落里真正支撑本结论的那一小句原文（逐字摘录原文子串，10至45字），严禁把无关流程段落硬塞作依据！
+2. 如果某gap块表达的是“现有全部资料均未提及某信息（查无此证）”，其citation_indices必须设为空数组[]、quotes设为空对象{}，不要为了凑数去引用无关的开通流程或检查单段落！只有当某段落本身明确写了“某事项待定/另行通知”时，gap块才引用该段落。
+3. 注意区分来源等级：trusted_source.publication_class为provisional_knock_reply表示责任人临时口头回执（应急参考，尚未归档正式文档），须在condition块点明；authorized_project_decision表示有权负责人正式裁决；unverified表示普通成员提交的待核实线索（不得当作正式规则）。
+4. 仅对当次资料中确有证据的同范围冲突提出conflict_candidates；没有冲突时为空数组。status为unresolved表示当前仍未决；若当前有效且同范围的有权决定已明确处置原矛盾，status改为resolved_historical，resolution_citation_indices指向具体有效决定引用。"""
 
 FOLLOW_PROMPT = VERIFICATION_PROMPT + """\n本次还须在同一JSON增加follow_candidate：
 {"scope":"retail-applications","terms":["上海","服饰"],"gap":"具体尚缺事实；没有缺口时为空字符串","safe_fallback":"存在缺口或未决冲突时，确认前对外安全保守口径；无缺口时为空字符串"}。
@@ -81,15 +83,21 @@ class QuestionAnswerApp:
         return value["answer"], refs
 
     @staticmethod
-    def _validate_blocks(blocks, refs_len):
+    def _validate_blocks(blocks, refs_len, *, allow_empty_gap=False):
         if not isinstance(blocks, list) or not blocks:
             raise ValueError("nonempty blocks required")
         for block in blocks:
-            if (not isinstance(block, dict) or set(block) != {"kind", "text", "citation_indices"}
+            allowed_keys = {"kind", "text", "citation_indices"} | ({"quotes"} if allow_empty_gap else set())
+            if (not isinstance(block, dict) or not {"kind", "text", "citation_indices"} <= set(block) <= allowed_keys
                     or block["kind"] not in {"conclusion", "condition", "gap"} or not isinstance(block["text"], str) or not block["text"].strip()
-                    or not isinstance(block["citation_indices"], list) or not block["citation_indices"]
+                    or not isinstance(block["citation_indices"], list)
+                    or (not block["citation_indices"] and not (allow_empty_gap and block["kind"] == "gap"))
                     or any(type(i) is not int or not 1 <= i <= refs_len for i in block["citation_indices"])):
                 raise ValueError("invalid block binding")
+            if "quotes" in block:
+                quotes = block["quotes"]
+                if not isinstance(quotes, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in quotes.items()):
+                    raise ValueError("invalid block quotes")
         return "\n\n".join(block["text"] for block in blocks)
 
     @classmethod
@@ -123,7 +131,7 @@ class QuestionAnswerApp:
             raise ValueError("nonempty citations required")
         blocks = None
         if has_blocks:
-            synthesized = cls._validate_blocks(value["blocks"], len(refs))
+            synthesized = cls._validate_blocks(value["blocks"], len(refs), allow_empty_gap=True)
             if has_answer and (not isinstance(value["answer"], str) or not value["answer"].strip()):
                 raise ValueError("invalid explicit answer")
             answer_text = value["answer"] if has_answer else synthesized
@@ -318,6 +326,8 @@ class QuestionAnswerApp:
             stage = "storage"
             envelope = {"format": "byte-app-answer-v1", "answer": answer, "citations": citations, "project": project,
                         "run_id": run_id, "simulation": not self.adapter.info.is_real}
+            if answer_mode in {"verification", "following"}:
+                envelope["checked_titles"] = [s["document"]["title"] for s in selected]
             if conversation_record_ids is not None:
                 envelope["conversation_record_ids"] = conversation
             if blocks is not None:
@@ -357,7 +367,7 @@ class QuestionAnswerApp:
         try:
             envelope = json.loads(value["record"]["answer"])
             base = {"format", "answer", "citations", "project", "run_id", "simulation"}
-            allowed = base | {"conversation_record_ids", "answer_mode", "blocks", "conflict_candidates", "follow_candidate"}
+            allowed = base | {"conversation_record_ids", "answer_mode", "blocks", "conflict_candidates", "follow_candidate", "checked_titles"}
             if not isinstance(envelope, dict) or not base <= set(envelope) <= allowed or envelope["format"] != "byte-app-answer-v1":
                 return {"status": "unavailable"}
             if "conversation_record_ids" in envelope:
@@ -396,6 +406,7 @@ class QuestionAnswerApp:
                 **({"blocks": deepcopy(envelope["blocks"])} if "blocks" in envelope else {}),
                 **({"conflict_candidates": deepcopy(envelope["conflict_candidates"])} if "conflict_candidates" in envelope else {}),
                 **({"follow_candidate": deepcopy(envelope["follow_candidate"])} if "follow_candidate" in envelope else {}),
+                **({"checked_titles": deepcopy(envelope["checked_titles"])} if "checked_titles" in envelope else {}),
                 "citations": deepcopy(envelope["citations"]), "project": envelope["project"], "simulation": envelope["simulation"],
                 "created_at": value["record"]["created_at"],
                 "meaning": "historical_answer_original_versions"}

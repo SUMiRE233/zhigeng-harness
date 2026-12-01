@@ -20,7 +20,7 @@ const teamLabels = {
   expired: "保护期已满",
   alert_ready: "已收到新知识预警",
   new_answer_saved: "已按新规更新回答",
-  pending_verification: "存在正式冲突，待负责人裁决",
+  pending_verification: "存在冲突线索，待核实裁决",
   conflict_unresolved: "冲突仍未解除",
   gap_incomplete: "原缺口仍未完全补齐",
   generation_failed: "重算失败（未自动重试）",
@@ -122,7 +122,7 @@ function renderPersonaBar() {
     if (state.allow_role_switch && item.session !== state.team_session) {
       btn.addEventListener("click", () => run(async () => {
         closeFloatingDrawer();
-        const switched = await api("switch_role", {role: item.session});
+        await api("switch_role", {role: item.session});
         await refresh();
         if (item.session === "handover") {
           showPanel("handover");
@@ -142,6 +142,7 @@ function renderPersonaBar() {
             const firstRec = state.records.find(r => (r.project || "A") === currentProject());
             if (firstRec) {
               $("records").value = firstRec.record_id;
+              syncPaperPicker("records");
               const ans = await api("answer", {record_id: firstRec.record_id});
               if (ans.status === "available") renderAnswer("answer", ans);
             }
@@ -183,7 +184,6 @@ async function teamPoll() {
       clearReadPanels();
     }
     const selected = $("records")?.value;
-    // T22-R1 fix: also clear lingering candidates if selection was cleared or is no longer backed by readable state.
     if (!selected || !teamData.subscriptions.some(s => s.record_id === selected || s.latest_record_id === selected) && !state.records.some(r => r.record_id === selected)) {
       if ($("team-candidates")?.children?.length) teamClear();
     }
@@ -193,7 +193,7 @@ async function teamPoll() {
       if (revision !== teamRevision) return;
       teamTasks = tasks.tasks || [];
       if (current && !teamTasks.some(t => t.task_id === current)) {
-        options("verification-tasks", teamTasks, "task_id", t => t.question, "选择当前可读核验任务");
+        options("verification-tasks", teamTasks, "task_id", t => t.question, "选择待裁决冲突事项");
         teamSelectTask();
       }
     }
@@ -215,15 +215,25 @@ async function teamPoll() {
   }
 }
 
+/* Knock Inbox Trigger with Warm Amber Active State & Vermilion Bubble (#4) */
 function teamUpdateTopControls() {
   if ($("nav-issues")) $("nav-issues").hidden = Boolean(state.team_session);
   if ($("nav-handover")) $("nav-handover").hidden = !state.team_session;
   if ($("nav-verification-pill")) $("nav-verification-pill").hidden = state.team_role !== "verifier";
   if ($("open-verification")) $("open-verification").hidden = state.team_role !== "verifier";
-  if ($("open-knock-drawer")) {
+  const knockBtn = $("open-knock-drawer");
+  if (knockBtn) {
     const openCount = (teamData.knocks || []).filter(k => k.status === "open").length;
-    $("open-knock-drawer").hidden = !state.team_session;
-    $("open-knock-drawer").textContent = openCount > 0 ? `敲门信箱 (${openCount})` : "敲门信箱";
+    knockBtn.hidden = !state.team_session;
+    knockBtn.replaceChildren(node("span", "敲门信箱"));
+    if (openCount > 0) {
+      knockBtn.className = "pill-ghost knock-trigger-btn has-mail";
+      const bubble = node("span", String(openCount));
+      bubble.className = "persona-badge";
+      knockBtn.append(bubble);
+    } else {
+      knockBtn.className = "pill-ghost knock-trigger-btn";
+    }
   }
   if ($("seed-demo-btn")) {
     $("seed-demo-btn").hidden = !(state.allow_role_switch && (state.sources_count || 0) === 0);
@@ -240,8 +250,13 @@ async function teamRefresh() {
   }
   if ($("page-heading")) $("page-heading").textContent = "团队知识工作台";
   if ($("team-role")) $("team-role").textContent = `当前角色：${state.team_label || state.team_role}`;
-  if ($("import-confirm")) $("import-confirm").textContent = "发布正式资料";
-  if ($("open-issue")) $("open-issue").textContent = "发布补充资料";
+  const isMaintainer = ["contributor", "verifier"].includes(state.team_role);
+  if ($("import-confirm")) $("import-confirm").textContent = isMaintainer ? "发布正式归档资料" : "提交待核实资料线索";
+  if ($("materials-heading")) $("materials-heading").textContent = isMaintainer ? "发布与归档正式项目资料" : "提交待核实资料线索";
+  if ($("materials-hint")) $("materials-hint").textContent = isMaintainer
+    ? "作为知识维护人/负责人发布正式项目资料。入库后将由大模型语义分析颠覆度，自动归档或熔断纠偏此前临时回执与旧回答。"
+    : "作为业务成员提交外部或群聊资料线索（标为待核实来源）。若与现行口径矛盾将触发核实提醒，不会越权直接覆盖正式规则。";
+  if ($("open-issue")) $("open-issue").textContent = isMaintainer ? "去资料页归档" : "提交资料线索";
   if ($("linked-label")) $("linked-label").hidden = true;
 
   const revision = teamRevision;
@@ -265,7 +280,6 @@ async function teamRefresh() {
     teamTasks = [];
   }
 
-  // T22-R1 fix: if no record is selected or selected record was revoked, wipe candidates & details immediately.
   const selected = $("records")?.value;
   if (!selected || !state.records.some(r => r.record_id === selected)) {
     teamClear();
@@ -282,7 +296,6 @@ async function teamRefresh() {
   if (teamTimer === null && typeof setInterval === "function") teamTimer = setInterval(teamPoll, 4000);
 }
 
-/* Decorate Concept B Answer Card with Protruding Breaking Banner + Indented Amber Knock Card */
 function teamDecorateAnswer(value) {
   const banner = $("circuit-banner");
   const gapCard = $("gap-knock-note");
@@ -295,7 +308,6 @@ function teamDecorateAnswer(value) {
   gapCard.hidden = true;
   if (stage) stage.className = "answer-stage result";
 
-  // 1. Check if this answer has been circuit-broken by a breaking rule change!
   const breakingAlert = (teamData.results || []).find(
     r => (r.original_record_id === value.record_id || teamSubscription()?.latest_record_id === value.record_id)
       && r.severity === "breaking" && !r.new_record_id
@@ -320,7 +332,6 @@ function teamDecorateAnswer(value) {
     banner.hidden = false;
   }
 
-  // 2. Check if this answer has an unresolved gap or active knock -> render Concept B indented amber card!
   const sub = (teamData.subscriptions || []).find(s => s.record_id === value.record_id || s.latest_record_id === value.record_id);
   const linkedKnock = sub?.provisional_knock_id
     ? (teamData.knocks || []).find(k => k.knock_id === sub.provisional_knock_id)
@@ -449,6 +460,7 @@ async function teamOpenResult(id) {
   teamDisplayed = result;
   if (!fresh) {
     $("records").value = result.original_record_id;
+    syncPaperPicker("records");
     renderAnswer("answer", old);
     showPanel("qa");
     return;
@@ -461,7 +473,6 @@ async function teamOpenResult(id) {
   $("team-comparison").scrollIntoView?.({behavior: "smooth", block: "nearest"});
 }
 
-/* Floating Right Knock Inbox Drawer (E1 10-Second Maintainer Reply) */
 function openKnockDrawer() {
   const drawer = $("shared-citation");
   const body = $("knock-drawer-body");
@@ -496,7 +507,7 @@ function openKnockDrawer() {
     pill.className = "sev-pill " + (k.status === "open" ? "adjustment" : k.status === "corrected_by_official" ? "breaking" : "supplement");
     card.append(pill, node("h3", k.gap), node("p", `代表提问：${k.question_summary}（责任接口：${k.target_label}）`));
     if (k.checked_sources?.length) {
-      const checked = node("p", `系统已核查无果文档：${k.checked_sources.join("、")}`);
+      const checked = node("p", `已核查无果文档：${k.checked_sources.join("、")}`);
       checked.className = "hint";
       card.append(checked);
     }
@@ -514,6 +525,7 @@ function openKnockDrawer() {
       sendBtn.addEventListener("click", () => run(async () => {
         const res = await api("knock_reply", {knock_id: k.knock_id, reply_text: needed(input.value, "请填写一句话回复")});
         await teamRefresh();
+        body.hidden = true;
         openKnockDrawer();
         message(res.status === "provisional_replied" ? `临时回执已入库，已即时唤醒 ${res.woken_count} 位等待成员！` : "回复未完成。");
       }));
@@ -521,6 +533,7 @@ function openKnockDrawer() {
       const forwardBtn = teamButton(state.team_role === "contributor" ? "转交项目负责人" : "转交资料维护人", async () => {
         await api("knock_forward", {knock_id: k.knock_id, target_session: forwardRole});
         await teamRefresh();
+        body.hidden = true;
         openKnockDrawer();
         message("已转交敲门单。");
       });
@@ -531,7 +544,7 @@ function openKnockDrawer() {
   });
 }
 
-/* Concept C: Redline-First Handover Bridge Renderer */
+/* Concept C: Redline-First Handover Bridge Renderer (Unified Vermilion Redline Tags #6 + Context Highlight #3B) */
 async function teamLoadHandover(forceRefresh = false) {
   const project = currentProject();
   if ($("handover-title")) $("handover-title").textContent = `项目 ${project} · 交接排雷透视`;
@@ -549,16 +562,15 @@ async function teamLoadHandover(forceRefresh = false) {
   infBox.replaceChildren();
   baseBox.replaceChildren();
 
-  const openHandoverRef = idx => {
+  const openHandoverRef = (idx, contextText) => {
     const item = value.citations?.[idx - 1];
     if (!item) return;
     run(async () => {
       const para = await api("source_paragraph", item.reference);
-      renderCitation(para);
+      renderCitation(para, {text: contextText, quote: ""});
     });
   };
 
-  // Tier 1: Asymmetric 1-Large Hero + Stacked Side Cards
   if (!value.redlines.length) {
     redBox.append(node("p", "当前项目暂无已推翻旧口径或未生效议题红线。"));
   } else {
@@ -581,14 +593,14 @@ async function teamLoadHandover(forceRefresh = false) {
       aPill.className = "pill-after";
       pills.append(bPill, aPill);
     } else {
-      const aPill = node("span", heroItem.category === "cross_project_trap" ? "严禁跨项混用" : "尚未批准生效");
+      const aPill = node("span", heroItem.category === "cross_project_trap" ? "严禁混用" : "尚未批准生效");
       aPill.className = "pill-after";
       pills.append(aPill);
     }
     (heroItem.citation_indices || []).forEach(idx => {
       const cBtn = node("button", `[${idx}]`);
       cBtn.className = "cite-sup";
-      cBtn.addEventListener("click", () => openHandoverRef(idx));
+      cBtn.addEventListener("click", () => openHandoverRef(idx, heroItem.warning + " " + heroItem.detail));
       pills.append(cBtn);
     });
     hero.append(pills);
@@ -605,18 +617,17 @@ async function teamLoadHandover(forceRefresh = false) {
       (item.citation_indices || []).forEach(idx => {
         const cBtn = node("button", `[${idx}]`);
         cBtn.className = "cite-sup";
-        cBtn.addEventListener("click", () => openHandoverRef(idx));
+        cBtn.addEventListener("click", () => openHandoverRef(idx, item.warning + " " + item.detail));
         h.append(cBtn);
       });
       const tagLabel = item.category === "cross_project_trap" ? "严禁混用" : item.category === "superseded" ? "已废止" : "未立项/待生效";
       const tag = node("span", tagLabel);
-      tag.className = "tag-amber-soft";
+      tag.className = (item.category === "cross_project_trap" || item.category === "superseded") ? "tag-redline-solid" : "tag-redline-soft";
       card.append(left, tag);
       redBox.append(card);
     });
   }
 
-  // Tier 2: In-Flight Horizontal Bars + 1-Click Adopt
   if (!value.in_flight.length) {
     const calm = node("div", "");
     calm.className = "inflight-bar secondary-bar";
@@ -651,7 +662,6 @@ async function teamLoadHandover(forceRefresh = false) {
     });
   }
 
-  // Tier 3: Quietly Collapsed Baseline Rules
   baseSummary.textContent = `现行安全铁律（${value.baseline_rules.length} 条稳定规则默认收起，按需展开）`;
   value.baseline_rules.forEach(item => {
     const row = node("div", "");
@@ -661,7 +671,7 @@ async function teamLoadHandover(forceRefresh = false) {
     (item.citation_indices || []).forEach(idx => {
       const cBtn = node("button", `[${idx}]`);
       cBtn.className = "cite-sup";
-      cBtn.addEventListener("click", () => openHandoverRef(idx));
+      cBtn.addEventListener("click", () => openHandoverRef(idx, item.rule));
       refsWrap.append(cBtn);
     });
     row.append(refsWrap);
@@ -693,6 +703,7 @@ async function teamAsk(continuing = false) {
   await refresh();
   if (value.status === "saved") {
     $("records").value = value.record_id;
+    syncPaperPicker("records");
     renderAnswer("answer", value);
     teamFollowInfo();
   }
@@ -725,7 +736,7 @@ async function teamImport(payload) {
   if (value.status === "published") {
     teamImportDraft = null;
     showPanel("qa");
-    message("资料已发布入库，已完成活跃钩子分级匹配与临时回执核对。");
+    message("资料已入库，已完成活跃钩子语义颠覆度评估与临时回执核对。");
   }
 }
 
@@ -767,6 +778,7 @@ async function teamLoadTasks() {
   options("verification-tasks", teamTasks, "task_id", t => t.question, "选择待裁决冲突事项");
   if (!($("verification-tasks").value) && teamTasks.length) {
     $("verification-tasks").value = teamTasks[0].task_id;
+    syncPaperPicker("verification-tasks");
   }
   teamSelectTask();
 }
@@ -789,12 +801,27 @@ function teamSelectTask() {
     const label = node("label", "效力裁决");
     const select = node("select", "");
     select.id = "disposition-" + index;
-    for (const [key, title] of [["", "请选择处置方式"], ["current", "维持现行有效"], ["limited", "限定条件适用"], ["superseded", "本范围内已被取代"]]) {
+    select.className = "sr-select";
+    const seg = node("div", "");
+    seg.className = "seg-group";
+    const dispChoices = [["current", "维持现行有效"], ["limited", "限定条件适用"], ["superseded", "本范围内已被取代"]];
+    for (const [key, title] of [["", "请选择处置方式"], ...dispChoices]) {
       const opt = node("option", title);
       opt.value = key;
       select.append(opt);
     }
-    label.append(select);
+    dispChoices.forEach(([key, title]) => {
+      const chip = node("button", title);
+      chip.type = "button";
+      chip.className = "seg-btn";
+      chip.addEventListener("click", () => {
+        select.value = key;
+        Array.from(seg.children || []).forEach(c => { c.className = "seg-btn"; });
+        chip.className = "seg-btn active";
+      });
+      seg.append(chip);
+    });
+    label.append(select, seg);
     item.append(label);
     const applies = node("label", "适用边界说明");
     const input = node("textarea", "");
@@ -848,6 +875,7 @@ if ($("team-work")) {
     const value = await api("answer", {record_id: teamDisplayed.original_record_id});
     if (value.status === "available") {
       $("records").value = value.record_id;
+      syncPaperPicker("records");
       renderAnswer("answer", value);
       teamFollowInfo();
       $("answer").scrollIntoView?.({block: "nearest"});
@@ -865,7 +893,6 @@ if ($("team-work")) {
   });
   bind("verification-refresh", teamLoadTasks);
   bind("verification-submit", teamSubmitDecision);
-  $("verification-tasks")?.addEventListener("change", teamSelectTask);
+  $("verification-tasks")?.addEventListener("change", () => { syncPaperPicker("verification-tasks"); teamSelectTask(); });
   $("records")?.addEventListener("change", () => { teamClear(); teamFollowInfo(); });
-  projectControl?.addEventListener("change", () => { teamClear(); teamRenderUpdates(); teamFollowInfo(); });
 }
