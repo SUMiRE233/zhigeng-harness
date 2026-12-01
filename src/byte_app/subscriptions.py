@@ -20,10 +20,13 @@ MATCH_PROMPT = """你负责根据上下文语义评估新入库知识对团队�
    - official / official_project_doc / authorized_project_decision：属于正式归档资料或负责人正式裁决，具备正式业务效力（但若原问答本身存在unresolved正式冲突，仍须verification_decision裁决单才可解除冲突）。
    - unverified：普通成员提交的待核实线索，不具备正式拍板效力；但若其内容在语义上与原回答结论或此前的provisional_reply矛盾，不得静默返回none，应返回kind="conflict"（提示出现矛盾线索待维护者核实）；若其针对空白缺口提供了待核实线索，返回kind="changed", severity="adjustment"提示待核实线索。
 2. kind与severity语义判定：
-   - breaking（高危颠覆熔断）：正式资料在语义上直接推翻原回答核心结论，或实质纠偏/改变了此前的provisional_reply临时口头回执（无论变更的是条件、范围、时间还是地址参数，均设kind="changed", severity="breaking"），或出现需核实的冲突（kind="conflict", severity="breaking"）；
+   - breaking（高危颠覆熔断）：正式资料在语义上直接推翻原回答核心结论，或实质纠偏/改变了此前的临时口头回执，或与前序已发布正式资料（见prior_updates）在同范围发生实质冲突/改写（均设kind="changed", severity="breaking"），或出现需核实的冲突（kind="conflict", severity="breaking"）；
    - adjustment（中危条件变更）：核心结论未完全反转，但适用条件、门槛、流程环节或窗口发生实质调整，或收到待核实补充线索，需提醒关注；
-   - supplement（低危补充/转正）：正式资料单纯填补此前未知的空白缺口（kind="filled"且无provisional_reply矛盾），或正式资料与此前provisional_reply核心内容一致完成归档转正（kind="confirmed_official"），或仅增加背景补充；
-   - none：纯排版措辞改写、无关地区/行业/项目、或语义上与候选问题无关。"""
+   - supplement（低危补充/转正）：正式资料单纯填补此前未知的空白缺口（kind="filled"且无矛盾），或正式资料与此前临时口头回执核心内容一致完成归档转正（kind="confirmed_official"），或仅增加背景补充；
+   - none：纯排版措辞改写、无关地区/行业/项目、或语义上与候选问题无关。
+3. 表达准则：
+   - 若候选带有prior_updates（该钩子近期已收到的前序变更摘要），before_after须结合最新前序变更对比本次新资料（例如体现从前序正式值到本次新值的递进变化或同域冲突，不要忽略前序变更只拿最早的临时回执对比）。
+   - before_after与reason必须使用纯正自然的中文业务表述（如“临时口头回执”“待核实线索”“正式归档通知”），严禁出现provisional_reply、unverified、confirmed_official、publication_class等内部英文键名。"""
 
 
 def normalized(value):
@@ -384,6 +387,18 @@ class Subscriptions:
                         broken_records.add(item["original_record_id"])
                         broken_records.add(value["latest_record_id"])
         knocks_view = self.knock_list({}, {"principal_id": owner, "authenticated": True}, now)
+        escalated = []
+        for trow in self.db.execute("SELECT payload FROM team_verifications ORDER BY rowid DESC"):
+            tdata = json.loads(trow[0])
+            if tdata.get("owner") == owner and self.team.read(tdata["task_id"], owner, now):
+                drow = self.db.execute("SELECT payload FROM team_decisions WHERE task_id=?", (tdata["task_id"],)).fetchone()
+                dstate = json.loads(drow[0])["status"] if drow else "pending_verification"
+                escalated.append({
+                    "task_id": tdata["task_id"],
+                    "record_id": tdata["record_id"],
+                    "candidate_index": tdata.get("candidate_index", 0),
+                    "state": dstate,
+                })
         return {
             "status": "available",
             "subscriptions": values,
@@ -391,6 +406,7 @@ class Subscriptions:
             "circuit_broken_record_ids": sorted(broken_records),
             "knocks": knocks_view.get("knocks", []),
             "inbox_count": knocks_view.get("inbox_count", 0),
+            "escalated_candidates": escalated,
             "model_calls": 0,
             "meaning": "not_adopted_or_business_completed",
         }
@@ -569,6 +585,16 @@ class Subscriptions:
                             kdata = json.loads(krow[0])
                             if kdata.get("provisional_reply"):
                                 provisional_text = kdata["provisional_reply"]["text"]
+                    prior_updates = []
+                    for rrow in self.db.execute("SELECT payload FROM app_follow_results WHERE subscription_id=? ORDER BY rowid DESC LIMIT 3", (sub["subscription_id"],)):
+                        rdata = json.loads(rrow[0])
+                        vis_r = self.result(sub, rdata, now)
+                        if vis_r and vis_r.get("kind") != "provisional_filled":
+                            prior_updates.append({
+                                "source_title": vis_r.get("source_title", ""),
+                                "before_after": vis_r.get("before_after", ""),
+                                "status": vis_r.get("status", ""),
+                            })
                     entry = {
                         "subscription_id": sub["subscription_id"],
                         "question": sub["question"],
@@ -579,6 +605,8 @@ class Subscriptions:
                     }
                     if provisional_text:
                         entry["provisional_reply"] = provisional_text
+                    if prior_updates:
+                        entry["prior_updates"] = list(reversed(prior_updates))
                     candidates.append(entry)
 
                 messages = [{"role": "system", "content": MATCH_PROMPT}, {"role": "user", "content": encoded({"now": now, "new_source": source, "candidates": candidates})}]

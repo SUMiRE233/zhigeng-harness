@@ -201,6 +201,8 @@ class WebApp:
                 value = {"status": "rejected", "reason": "invalid_input", "model_calls": 0}
             except Exception:
                 value = {"status": "incomplete", "message": "操作未完成；授权、输入、模型或保存故障。不会自动重试。", "model_calls": "unknown"}
+            if policies is not None and self.allow_role_switch and action in {"state", "follow_list"} and value.get("status") == "available":
+                value["role_badges"] = self._demo_role_badges(app, policies)
             if action == "state" and policies is not None:
                 from .team import ACCOUNTS
                 role_info = policies[auth["principal_id"]]
@@ -218,6 +220,29 @@ class WebApp:
                     "available_roles": available_roles,
                 }
             return resource_feedback(value, self.adapter.last_diagnostic) if action != "state" else value
+
+    @staticmethod
+    def _demo_role_badges(app, policies):
+        from .subscriptions import Subscriptions
+        from .team import ACCOUNTS, TeamVerification
+        ts = now()
+        subs = Subscriptions(app, policies)
+        tv = TeamVerification(app, policies)
+        badges = {}
+        for session_key, meta in ACCOUNTS.items():
+            principal = meta["principal"]
+            if not policies.get(principal, {}).get("active"):
+                continue
+            if meta["role"] in {"requester", "handover"}:
+                res = subs.listing(principal, ts).get("results", [])
+                badges[session_key] = sum(1 for r in res if r.get("unread"))
+            elif meta["role"] == "contributor":
+                badges[session_key] = subs.knock_list({}, {"principal_id": principal, "authenticated": True}, ts).get("inbox_count", 0)
+            elif meta["role"] == "verifier":
+                k_cnt = subs.knock_list({}, {"principal_id": principal, "authenticated": True}, ts).get("inbox_count", 0)
+                t_cnt = sum(1 for t in tv.tasks({"principal_id": principal, "authenticated": True}, ts).get("tasks", []) if t.get("state") == "pending_verification")
+                badges[session_key] = k_cnt + t_cnt
+        return badges
 
     def dispatch(self, app, auth, action, data):
         fields = {

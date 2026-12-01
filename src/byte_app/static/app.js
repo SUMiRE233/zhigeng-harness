@@ -65,11 +65,10 @@ function showFloatingPill(text, mode = "busy") {
 
 function progress(phase, humanText = null) {
   progressPhase = phase;
-  const elapsed = Math.max(0, (Date.now() - progressStarted) / 1000).toFixed(1);
-  if ($("operation-progress")) $("operation-progress").textContent = `${phase} · 已用 ${elapsed} 秒`;
+  if ($("operation-progress")) $("operation-progress").textContent = phase;
   if (busy) {
     const cleanPhase = humanText || (phase.includes("等待服务响应") ? `正在核查项目 ${currentProject()} 依据并推理` : phase);
-    showFloatingPill(`${cleanPhase} · ${elapsed}s`, "busy");
+    showFloatingPill(cleanPhase, "busy");
   }
 }
 
@@ -404,8 +403,7 @@ async function run(fn) {
   document.querySelectorAll("button,select").forEach(el => { if (el && ["BUTTON", "SELECT"].includes(el.tagName)) el.disabled = true; });
   message("正在处理中…");
   progressStarted = Date.now();
-  progress("正在处理本次操作", "正在准备上下文");
-  const timer = typeof setInterval === "function" && $("operation-progress") ? setInterval(() => { if (busy) progress(progressPhase); }, 200) : null;
+  progress("正在处理本次操作", "正在处理");
   let failed = false;
   try { await fn(); }
   catch (error) {
@@ -413,15 +411,14 @@ async function run(fn) {
     const errText = error.message || "操作未完成；请保留输入并核对服务和历史。";
     message(errText);
     showFloatingPill(errText, "error");
-    if ($("diagnostic-text")) $("diagnostic-text").textContent = "当前请求结果未确认；不要将等待失败当作零消耗，请核对历史和额度。";
+    if ($("diagnostic-text")) $("diagnostic-text").textContent = errText;
     if ($("diagnostics")) $("diagnostics").hidden = false;
   }
   finally {
-    if (timer !== null && typeof clearInterval === "function") clearInterval(timer);
+    busy = false;
     const totalSec = Math.max(0, (Date.now() - progressStarted) / 1000).toFixed(1);
     progress("本次页面操作已结束");
     if ($("operation-progress")) $("operation-progress").textContent = `本次页面操作已结束 · 耗时 ${totalSec} 秒`;
-    busy = false;
     if (!failed && $("floating-progress-pill") && !$("floating-progress-pill").className.includes("is-error")) {
       showFloatingPill(`已完成 · ${totalSec}s`, "done");
     }

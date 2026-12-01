@@ -1,6 +1,6 @@
 "use strict";
 let teamRevision = 0, teamPolling = false, teamTimer = null;
-let teamData = {subscriptions: [], results: [], knocks: [], circuit_broken_record_ids: [], inbox_count: 0};
+let teamData = {subscriptions: [], results: [], knocks: [], circuit_broken_record_ids: [], inbox_count: 0, escalated_candidates: [], role_badges: {}};
 let teamDisplayed = null, teamTasks = [], teamDecision = null, teamImportDraft = null, lastHandover = null;
 
 const teamId = () => globalThis.crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -111,9 +111,11 @@ function renderPersonaBar() {
     const chipLabel = PERSONA_CHIPS[item.session] || item.label;
     const btn = node("button", chipLabel);
     btn.className = "persona-card" + (item.session === state.team_session ? " active" : "");
-    const count = item.session === "requester"
-      ? (teamData.results || []).filter(r => r.unread).length
-      : openKnocksForRole(item.session);
+    const count = (state.allow_role_switch && teamData.role_badges && item.session in teamData.role_badges)
+      ? teamData.role_badges[item.session]
+      : (item.session === "requester"
+          ? (teamData.results || []).filter(r => r.unread).length
+          : openKnocksForRole(item.session));
     if (count > 0) {
       const badge = node("span", String(count));
       badge.className = "persona-badge";
@@ -177,7 +179,9 @@ async function teamPoll() {
       results: value.results || [],
       knocks: value.knocks || [],
       circuit_broken_record_ids: value.circuit_broken_record_ids || [],
-      inbox_count: value.inbox_count || 0
+      inbox_count: value.inbox_count || 0,
+      escalated_candidates: value.escalated_candidates || [],
+      role_badges: value.role_badges || state.role_badges || {}
     };
     if (teamDisplayed && !teamData.results.some(r => r.result_id === teamDisplayed.result_id)) {
       teamClear();
@@ -215,7 +219,7 @@ async function teamPoll() {
   }
 }
 
-/* Knock Inbox Trigger with Warm Amber Active State & Vermilion Bubble (#4) */
+/* Knock Inbox (Maintainers) vs Knock Tracker (Requesters) */
 function teamUpdateTopControls() {
   if ($("nav-issues")) $("nav-issues").hidden = Boolean(state.team_session);
   if ($("nav-handover")) $("nav-handover").hidden = !state.team_session;
@@ -223,15 +227,23 @@ function teamUpdateTopControls() {
   if ($("open-verification")) $("open-verification").hidden = state.team_role !== "verifier";
   const knockBtn = $("open-knock-drawer");
   if (knockBtn) {
-    const openCount = (teamData.knocks || []).filter(k => k.status === "open").length;
+    const isMaintainer = ["contributor", "verifier"].includes(state.team_role);
+    const myInbox = teamData.inbox_count || 0;
+    const projectTrackCount = (teamData.knocks || []).filter(k => k.project === currentProject() && ["open", "provisional_replied"].includes(k.status)).length;
     knockBtn.hidden = !state.team_session;
-    knockBtn.replaceChildren(node("span", "敲门信箱"));
-    if (openCount > 0) {
-      knockBtn.className = "pill-ghost knock-trigger-btn has-mail";
-      const bubble = node("span", String(openCount));
-      bubble.className = "persona-badge";
-      knockBtn.append(bubble);
+    if (isMaintainer) {
+      knockBtn.replaceChildren(node("span", "敲门信箱"));
+      if (myInbox > 0) {
+        knockBtn.className = "pill-ghost knock-trigger-btn has-mail";
+        const bubble = node("span", String(myInbox));
+        bubble.className = "persona-badge";
+        knockBtn.append(bubble);
+      } else {
+        knockBtn.className = "pill-ghost knock-trigger-btn";
+      }
     } else {
+      const labelText = projectTrackCount > 0 ? `敲门追踪 · ${projectTrackCount}` : "敲门追踪";
+      knockBtn.replaceChildren(node("span", labelText));
       knockBtn.className = "pill-ghost knock-trigger-btn";
     }
   }
@@ -268,9 +280,11 @@ async function teamRefresh() {
         results: value.results || [],
         knocks: value.knocks || [],
         circuit_broken_record_ids: value.circuit_broken_record_ids || [],
-        inbox_count: value.inbox_count || 0
+        inbox_count: value.inbox_count || 0,
+        escalated_candidates: value.escalated_candidates || [],
+        role_badges: value.role_badges || state.role_badges || {}
       }
-    : {subscriptions: [], results: [], knocks: [], circuit_broken_record_ids: [], inbox_count: 0};
+    : {subscriptions: [], results: [], knocks: [], circuit_broken_record_ids: [], inbox_count: 0, escalated_candidates: [], role_badges: {}};
 
   if (state.team_role === "verifier") {
     const tasks = await teamRequest("verify_tasks", {});
@@ -586,10 +600,12 @@ async function teamLoadHandover(forceRefresh = false) {
     const pills = node("div", "");
     pills.className = "before-after-pills";
     if (heroItem.category === "superseded") {
-      const parts = heroItem.detail.split(/→|；/);
+      const cleanedDetail = (heroItem.detail || "").replace(/^【[^】]*】\s*/, "").replace(/[。；\s]+$/, "");
+      const arrowParts = cleanedDetail.split(/\s*(?:→|->)\s*/).filter(Boolean);
+      const afterText = arrowParts.length >= 2 ? arrowParts[arrowParts.length - 1] : (cleanedDetail || heroItem.warning);
       const bPill = node("span", "Before · 旧口径已作废");
       bPill.className = "pill-before";
-      const aPill = node("span", "After · " + (parts[0] || heroItem.warning).slice(0, 26));
+      const aPill = node("span", "After · " + afterText.slice(0, 34));
       aPill.className = "pill-after";
       pills.append(bPill, aPill);
     } else {
@@ -749,16 +765,42 @@ function teamRenderCandidates(value) {
     const card = node("div", "");
     card.className = "conflict-row";
     card.append(node("p", "发现正式口径冲突：" + candidate.summary));
-    if ((candidate.status || "unresolved") === "unresolved") {
-      card.append(teamButton("升级负责人裁决", async () => {
-        const result = await api("verify_start", {record_id: value.record_id, candidate_index: index});
-        await teamRefresh();
-        message(result.status === "pending_verification" ? `已推送至 ${result.target_label || "项目负责人"} 待裁决队列。` : (labels[result.status] || result.status));
-      }, true));
-    } else {
+    const esc = (teamData.escalated_candidates || []).find(
+      e => e.record_id === value.record_id && e.candidate_index === index
+    );
+    if ((candidate.status || "unresolved") !== "unresolved") {
       const done = node("span", "已由核验决议处置");
       done.className = "hint";
       card.append(done);
+    } else if (esc && esc.state === "decision_published") {
+      const actions = node("div", "");
+      actions.className = "actions";
+      const pill = node("span", "负责人已发布正式裁决");
+      pill.className = "sev-pill supplement";
+      actions.append(pill, teamButton("按裁决刷新回答", async () => {
+        const res = await api("verify_resume", {task_id: esc.task_id, attempt_id: teamId()});
+        await refresh();
+        if (res.status === "new_answer_saved" && res.answer) {
+          $("records").value = res.answer.record_id;
+          syncPaperPicker("records");
+          renderAnswer("answer", res.answer, "按核验裁决更新后");
+          message("已按负责人正式核验裁决更新回答并解除冲突。");
+        } else {
+          report(res);
+        }
+      }, true));
+      card.append(actions);
+    } else if (esc) {
+      const waiting = node("span", "已移交负责人待拍板");
+      waiting.className = "sev-pill adjustment";
+      card.append(waiting);
+    } else {
+      card.append(teamButton("升级负责人裁决", async () => {
+        const result = await api("verify_start", {record_id: value.record_id, candidate_index: index});
+        await teamRefresh();
+        teamRenderCandidates(value);
+        message(result.status === "pending_verification" ? `已推送至 ${result.target_label || "项目负责人"} 待裁决队列（顶栏负责人角标已同步点亮）。` : (labels[result.status] || result.status));
+      }, true));
     }
     box.append(card);
   });
@@ -775,9 +817,16 @@ async function teamConfigure(mode) {
 async function teamLoadTasks() {
   const value = await api("verify_tasks", {});
   teamTasks = value.tasks || [];
-  options("verification-tasks", teamTasks, "task_id", t => t.question, "选择待裁决冲突事项");
-  if (!($("verification-tasks").value) && teamTasks.length) {
-    $("verification-tasks").value = teamTasks[0].task_id;
+  options(
+    "verification-tasks",
+    teamTasks,
+    "task_id",
+    t => `${t.state === "decision_published" ? "[已裁决] " : "[待拍板] "}${t.question}`,
+    "选择待裁决冲突事项"
+  );
+  const firstPending = teamTasks.find(t => t.state === "pending_verification") || teamTasks[0];
+  if ((!$("verification-tasks").value || !teamTasks.some(t => t.task_id === $("verification-tasks").value)) && firstPending) {
+    $("verification-tasks").value = firstPending.task_id;
     syncPaperPicker("verification-tasks");
   }
   teamSelectTask();
@@ -787,9 +836,15 @@ function teamSelectTask() {
   teamDecision = null;
   ["verification-conclusion", "verification-reason", "verification-from", "verification-until"].forEach(id => { if ($(id)) $(id).value = ""; });
   $("verification-evidence")?.replaceChildren();
-  if ($("verification-result")) $("verification-result").textContent = "";
+  if ($("verification-result")) {
+    $("verification-result").textContent = "";
+    $("verification-result").className = "hint";
+  }
   const task = teamTasks.find(t => t.task_id === $("verification-tasks")?.value);
   if (!task) return;
+  if (task.state === "decision_published" && $("verification-result")) {
+    $("verification-result").textContent = "该冲突事项已发布正式核验裁决。";
+  }
   $("verification-evidence").append(node("p", `项目 ${task.project} · 责任域 ${task.scope} · ${task.candidate.summary}`));
   task.evidence.forEach((e, index) => {
     const item = node("div", "");
@@ -798,7 +853,10 @@ function teamSelectTask() {
       node("h4", `冲突依据 ${index + 1}：《${e.title || "来源文档"}》`),
       node("p", e.source.paragraph?.text || "当前不可读")
     );
-    const label = node("label", "效力裁决");
+    const dispWrap = node("div", "");
+    dispWrap.className = "disp-field";
+    const dispTitle = node("span", "效力裁决（必选）");
+    dispTitle.className = "disp-label";
     const select = node("select", "");
     select.id = "disposition-" + index;
     select.className = "sr-select";
@@ -818,11 +876,15 @@ function teamSelectTask() {
         select.value = key;
         Array.from(seg.children || []).forEach(c => { c.className = "seg-btn"; });
         chip.className = "seg-btn active";
+        if ($("verification-result")) {
+          $("verification-result").textContent = "";
+          $("verification-result").className = "hint";
+        }
       });
       seg.append(chip);
     });
-    label.append(select, seg);
-    item.append(label);
+    dispWrap.append(dispTitle, select, seg);
+    item.append(dispWrap);
     const applies = node("label", "适用边界说明");
     const input = node("textarea", "");
     input.id = "applicability-" + index;
@@ -835,28 +897,57 @@ function teamSelectTask() {
 }
 
 async function teamSubmitDecision() {
+  const resEl = $("verification-result");
+  const failLocal = msg => {
+    if (resEl) {
+      resEl.textContent = msg;
+      resEl.className = "hint verification-feedback-error";
+    }
+    throw new Error(msg);
+  };
   const task = teamTasks.find(t => t.task_id === $("verification-tasks").value);
-  if (!task) throw new Error("请先选择待裁决事项");
+  if (!task) failLocal("请先选择一条待裁决冲突事项");
+
+  const dispositions = task.evidence.map((_, i) => {
+    const statusVal = ($("disposition-" + i)?.value || "").trim();
+    if (!statusVal) failLocal(`请为「冲突依据 ${i + 1}」点选效力裁决胶囊（维持现行有效 / 限定条件适用 / 本范围内已被取代）`);
+    const appVal = ($("applicability-" + i)?.value || "").trim();
+    if (!appVal) failLocal(`请填写「冲突依据 ${i + 1}」的适用边界说明`);
+    return {evidence_index: i + 1, status: statusVal, applicability: appVal};
+  });
+
+  const dispNameMap = {current: "维持现行有效", limited: "按限定条件适用", superseded: "在本范围内已被取代"};
+  const autoConclusion = dispositions.map((d, i) => {
+    const t = task.evidence[i]?.title || `依据${i + 1}`;
+    return `《${t}》${dispNameMap[d.status] || d.status}（${d.applicability}）`;
+  }).join("；") + "。";
+  const autoReason = `经项目 ${task.project} 负责人对同范围冲突依据逐条核验后明确现行效力优先级与适用边界。`;
+
+  const rawConclusion = ($("verification-conclusion")?.value || "").trim();
+  const rawReason = ($("verification-reason")?.value || "").trim();
+
   const decision = {
     decision_id: teamDecision?.id || teamId(),
     task_id: task.task_id,
     scope: task.scope,
-    conclusion: needed($("verification-conclusion").value, "请填写正式裁决结论"),
-    reason: needed($("verification-reason").value, "请填写裁决依据理由"),
-    dispositions: task.evidence.map((_, i) => ({
-      evidence_index: i + 1,
-      status: needed($("disposition-" + i).value, "请逐条选择冲突依据处置方式"),
-      applicability: needed($("applicability-" + i).value, "请填写适用边界说明")
-    })),
-    effective_from: $("verification-from").value ? new Date($("verification-from").value).toISOString() : teamDecision?.from || new Date().toISOString(),
+    conclusion: rawConclusion || autoConclusion,
+    reason: rawReason || autoReason,
+    dispositions,
+    effective_from: $("verification-from").value
+      ? new Date($("verification-from").value).toISOString()
+      : (teamDecision?.from || new Date(Date.now() - 1000).toISOString()),
     effective_to: $("verification-until").value ? new Date($("verification-until").value).toISOString() : null
   };
   teamDecision = {id: decision.decision_id, from: decision.effective_from};
   const value = await api("verify_decide", {decision});
-  $("verification-result").textContent = value.status === "decision_published"
-    ? "正式裁决纪要已入库，并已完成关联钩子唤醒检查。"
-    : (teamLabels[value.status] || labels[value.status] || value.status);
-  await teamRefresh();
+  if (resEl) {
+    resEl.className = "hint";
+    resEl.textContent = value.status === "decision_published"
+      ? "正式核验裁决已入库并自动唤醒下游关联钩子（顶栏相关成员未读提醒已同步更新）。"
+      : (teamLabels[value.status] || labels[value.status] || value.status);
+  }
+  await refresh();
+  await teamLoadTasks();
   report(value);
 }
 

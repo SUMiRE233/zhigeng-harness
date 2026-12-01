@@ -181,8 +181,8 @@
           <select id="verification-tasks" class="sr-select"></select>
         </div>
         <div id="verification-evidence" class="result"></div>
-        <label>正式裁决结论<textarea id="verification-conclusion" rows="2" placeholder="明确哪条规则现行有效、哪些存量或范围不受影响…"></textarea></label>
-        <label>裁决依据理由<textarea id="verification-reason" rows="2" placeholder="简述采信或取代原因…"></textarea></label>
+        <label>正式裁决结论（可选，留空将按所选效力处置自动生成）<textarea id="verification-conclusion" rows="2" placeholder="可补充额外结论说明；若已在上方逐条点选效力处置，可直接留空发布…"></textarea></label>
+        <label>裁决依据理由（可选，留空自动汇总）<textarea id="verification-reason" rows="2" placeholder="可补充取舍背景；留空将自动按证据效力生成核验说明…"></textarea></label>
         <div class="date-pair">
           <label>开始生效（空值表示立即生效）<input id="verification-from" type="datetime-local"></label>
           <label>截止时间（可选）<input id="verification-until" type="datetime-local"></label>

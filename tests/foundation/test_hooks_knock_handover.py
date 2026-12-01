@@ -355,7 +355,8 @@ class FoundationTests(unittest.TestCase):
         finally:
             self.adapter.generate = orig_gen
 
-        # 2. Requester contribute stamps 'unverified', whereas contributor contribute stamps 'official'
+        # 2. Switch hook to active 'gap' mode; requester contribute stamps 'unverified', contributor stamps 'official'
+        self.demo.handle("follow_set", {"record_id": q["record_id"], "mode": "gap"})
         req_pub = self.demo.handle("contribute", {
             "publication_id": "req-clue-1",
             "title": "群聊听说的邮箱线索",
@@ -382,6 +383,27 @@ class FoundationTests(unittest.TestCase):
             self.assertEqual(req_src["document"]["kind"], "unverified_clue")
             self.assertEqual(maint_src["trusted_source"]["publication_class"], "official")
             self.assertEqual(maint_src["document"]["kind"], "official_notice")
+
+        # 3. Second consecutive official publication passes prior_updates into MATCH_PROMPT context
+        maint_pub2 = self.demo.handle("contribute", {
+            "publication_id": "maint-official-2",
+            "title": "上海服饰试点二次变更通知",
+            "text": "试点补充资料提交地址改为 333333@163.com。",
+            "project": "A",
+            "confirmed": True,
+        })
+        self.assertEqual(maint_pub2["status"], "published")
+        last_match_ctx = json.loads(self.adapter.calls[-1][1]["content"])
+        self.assertTrue(any(c.get("prior_updates") for c in last_match_ctx["candidates"]))
+
+        # 4. Demo role_badges reflects pending verification on verifier_a across roles
+        self.as_role("requester")
+        v_q = self.demo.handle("verify_ask", {"question": "上海服饰冲突核验测试？", "project": "A"})
+        esc = self.demo.handle("verify_start", {"record_id": v_q["record_id"], "candidate_index": 0})
+        self.assertEqual(esc["status"], "pending_verification")
+        fl = self.demo.handle("follow_list", {})
+        self.assertGreaterEqual(fl["role_badges"]["verifier_a"], 1)
+        self.assertTrue(any(e["record_id"] == v_q["record_id"] for e in fl["escalated_candidates"]))
 
 
 if __name__ == "__main__":

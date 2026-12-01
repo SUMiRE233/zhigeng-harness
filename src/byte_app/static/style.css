@@ -1411,6 +1411,24 @@ mark.quote-mark {
   margin: 6px 0;
 }
 
+.disp-field {
+  margin-top: 12px;
+  margin-bottom: 10px;
+}
+
+.disp-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.verification-feedback-error {
+  color: var(--vermilion) !important;
+  font-weight: 600;
+}
+
 .next-step {
   background: var(--paper-warm);
   padding: 10px 14px;

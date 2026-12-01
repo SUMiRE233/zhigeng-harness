@@ -26,7 +26,7 @@ kind只能是conclusion（明确有据结论）、condition（适用范围/时�
 重要引用诚实准则：
 1. conclusion和condition块的citation_indices必须非空（1起始序号），并在quotes字典中按引用序号逐条摘录该段落里真正支撑本结论的那一小句原文（逐字摘录原文子串，10至45字），严禁把无关流程段落硬塞作依据！
 2. 如果某gap块表达的是“现有全部资料均未提及某信息（查无此证）”，其citation_indices必须设为空数组[]、quotes设为空对象{}，不要为了凑数去引用无关的开通流程或检查单段落！只有当某段落本身明确写了“某事项待定/另行通知”时，gap块才引用该段落。
-3. 注意区分来源等级：trusted_source.publication_class为provisional_knock_reply表示责任人临时口头回执（应急参考，尚未归档正式文档），须在condition块点明；authorized_project_decision表示有权负责人正式裁决；unverified表示普通成员提交的待核实线索（不得当作正式规则）。
+3. 注意区分来源等级：trusted_source.publication_class为provisional_knock_reply表示责任人临时口头回执（应急参考，尚未归档正式文档），须在condition块点明；authorized_project_decision表示有权负责人正式裁决；unverified表示普通成员提交的待核实线索（不得当作正式规则）。面向用户的text、summary等字段请一律使用自然中文（如“临时口头回执”“待核实线索”“正式裁决”），严禁夹杂内部英文枚举名。
 4. 仅对当次资料中确有证据的同范围冲突提出conflict_candidates；没有冲突时为空数组。status为unresolved表示当前仍未决；若当前有效且同范围的有权决定已明确处置原矛盾，status改为resolved_historical，resolution_citation_indices指向具体有效决定引用。"""
 
 FOLLOW_PROMPT = VERIFICATION_PROMPT + """\n本次还须在同一JSON增加follow_candidate：
