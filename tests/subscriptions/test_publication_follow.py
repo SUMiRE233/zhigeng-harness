@@ -30,6 +30,9 @@ class SubscriptionTests(unittest.TestCase):
         self.assertEqual(configured['status'],'active');return value,configured['subscription']
     def publish(self,pid='new',text=None,project='A'):
         return self.call('contributor','contribute',{'publication_id':pid,'title':'Synthetic independent source','text':text or self.fixture['gap']['new_text'],'project':project,'confirmed':True})
+    def reanswer_latest(self):
+        rid=self.state()['results'][0]['result_id']
+        return self.call('requester','follow_reanswer',{'result_id':rid})
     def state(self):return self.call('requester','follow_list',{})
     def revoke(self,receipt):
         with SourceStore(self.path/'app.sqlite3') as s:
@@ -38,7 +41,9 @@ class SubscriptionTests(unittest.TestCase):
     def test_default_seven_days_and_independent_gap_completion(self):
         first,sub=self.begin()
         self.assertEqual(instant(first['subscription']['expires_at'])-instant(first['subscription']['created_at']),timedelta(days=7))
-        published=self.publish();self.assertEqual(published['status'],'published');self.assertEqual(published['model_calls'],2)
+        published=self.publish();self.assertEqual(published['status'],'published');self.assertEqual(published['model_calls'],1)
+        alert=self.state()['results'][0];self.assertEqual(alert['status'],'alert_ready');self.assertTrue(alert['unread'])
+        reanswered=self.reanswer_latest();self.assertEqual(reanswered['status'],'new_answer_saved');self.assertEqual(reanswered['model_calls'],1)
         state=self.state();self.assertEqual(state['subscriptions'][0]['status'],'completed')
         result=state['results'][0];self.assertEqual(result['status'],'new_answer_saved');self.assertTrue(result['unread'])
         self.assertEqual(result['original_record_id'],first['record_id']);self.assertNotEqual(result['new_record_id'],first['record_id'])
@@ -50,15 +55,20 @@ class SubscriptionTests(unittest.TestCase):
         self.roles['requester'].index.db.close();self.roles['requester']=WebApp(self.path,team_session='requester',factory=lambda:self.adapter)
         self.assertEqual(self.state()['results'][0]['new_record_id'],result['new_record_id']);self.assertEqual(len(self.adapter.calls),before)
     def test_default_recent_not_only_explicit_subscription_and_normal_import(self):
-        first=self.call('requester','ask',{'question':self.fixture['gap']['question'],'project':'A'})
+        # Ask a resolved question (no gap) -> passive 'recent' 7-day safety net wakes on adjustment/breaking via normal import!
+        first=self.call('requester','ask',{'question':'上海服饰试点当前状态是什么？','project':'A'})
         self.assertEqual(first['subscription']['mode'],'recent')
-        self.assertEqual(self.call('contributor','import',{'title':'source','text':self.fixture['gap']['new_text'],'project':'A','confirmed':True})['status'],'published')
-        self.assertEqual(self.state()['results'][0]['status'],'new_answer_saved')
+        self.assertEqual(self.call('contributor','import',{'title':'source','text':self.fixture['change']['new_text'],'project':'A','confirmed':True})['status'],'published')
+        self.assertEqual(self.state()['results'][0]['status'],'alert_ready')
+        self.assertEqual(self.reanswer_latest()['status'],'new_answer_saved')
     def test_unrelated_duplicate_no_substantive_change(self):
         _,sub=self.begin('continuous');self.assertIsNone(sub['expires_at']);before=len(self.adapter.calls)
-        self.publish('other-project',project='B');self.publish('other-region',text=self.fixture['gap']['new_text'].replace('上海','北京'))
+        self.publish('other-project',project='B')
         self.publish('format-only',text=self.fixture['gap']['initial_text']+'\n ')
         self.assertEqual(len(self.adapter.calls),before);self.assertEqual(self.state()['results'],[])
+        # E2: unrelated region goes through semantic check (not fragile literal veto) and yields 0 alerts
+        region_res=self.publish('other-region',text=self.fixture['gap']['new_text'].replace('上海','北京'))
+        self.assertEqual(region_res['model_calls'],1);self.assertEqual(self.state()['results'],[])
         result=self.publish('no-change',text=self.fixture['no_change_text']);self.assertEqual(result['model_calls'],1)
         self.assertEqual(self.state()['results'],[])
     def test_cancel_expiry_and_explicit_extension(self):
@@ -85,7 +95,7 @@ class SubscriptionTests(unittest.TestCase):
         def conflict(messages):
             value=json.loads(generate(messages).content)
             if 'matches' in value:
-                for match in value['matches']:match['kind']='conflict'
+                for match in value['matches']:match['kind']='conflict';match['severity']='breaking'
             return Response(encoded(value))
         with patch.object(self.adapter,'generate',side_effect=conflict):published=self.publish()
         self.assertEqual(published['model_calls'],1);self.assertEqual(self.state()['results'][0]['status'],'pending_verification');self.assertEqual(self.state()['subscriptions'][0]['status'],'active')
@@ -96,24 +106,27 @@ class SubscriptionTests(unittest.TestCase):
             if 'follow_candidate' in value:
                 value['conflict_candidates']=[{'summary':'Still conflicting','scope':'retail-applications','citation_indices':[1,2],'status':'unresolved','resolution_citation_indices':[]}]
             return Response(encoded(value))
-        with patch.object(self.adapter,'generate',side_effect=unresolved):published=self.publish()
-        self.assertEqual(published['model_calls'],2);self.assertEqual(self.state()['results'][0]['status'],'conflict_unresolved');self.assertEqual(self.state()['subscriptions'][0]['status'],'active')
+        published=self.publish();self.assertEqual(published['model_calls'],1)
+        with patch.object(self.adapter,'generate',side_effect=unresolved):
+            reans=self.reanswer_latest()
+        self.assertEqual(reans['model_calls'],1);self.assertEqual(self.state()['results'][0]['status'],'conflict_unresolved');self.assertEqual(self.state()['subscriptions'][0]['status'],'active')
     def test_generation_failure_and_remaining_gap_keep_subscription_active(self):
-        self.begin();generate=self.adapter.generate
-        def fails(messages):
-            if '"matches"' not in messages[0]['content']:raise RuntimeError('fake answer failure')
-            return generate(messages)
-        with patch.object(self.adapter,'generate',side_effect=fails):published=self.publish()
-        self.assertEqual(published['model_calls'],2);self.assertEqual(self.state()['results'][0]['status'],'generation_failed');self.assertEqual(self.state()['subscriptions'][0]['status'],'active')
-        before=len(self.adapter.calls);self.assertEqual(self.publish()['model_calls'],0);self.assertEqual(len(self.adapter.calls),before)
+        self.begin()
+        published=self.publish();self.assertEqual(published['model_calls'],1)
+        with patch.object(self.adapter,'generate',side_effect=RuntimeError('fake answer failure')):
+            reans=self.reanswer_latest()
+        self.assertEqual(reans['model_calls'],1);self.assertEqual(self.state()['results'][0]['status'],'generation_failed');self.assertEqual(self.state()['subscriptions'][0]['status'],'active')
+        before=len(self.adapter.calls);self.assertEqual(self.reanswer_latest()['model_calls'],0);self.assertEqual(len(self.adapter.calls),before)
     def test_publication_budget_is_bounded_not_all_history_regenerated(self):
-        for _ in range(5):self.begin('continuous')
-        before=len(self.adapter.calls);published=self.publish();self.assertLessEqual(len(self.adapter.calls)-before,3)
-        self.assertEqual(published['model_calls'],3)
-        self.assertEqual(len(self.state()['results']),2)
+        for _ in range(12):self.begin('continuous')
+        before=len(self.adapter.calls);published=self.publish()
+        # E4: single batch check evaluates BATCH_LIMIT=10 in 1 call with 0 blocking re-answers!
+        self.assertEqual(published['model_calls'],1)
+        self.assertEqual(len(self.adapter.calls)-before,1)
+        self.assertEqual(len(self.state()['results']),10)
         with SourceStore(self.path/'app.sqlite3') as s:
             events=[json.loads(row[0]) for row in s.connection.execute('SELECT payload FROM app_follow_events')]
-        self.assertEqual(len(events[0]['deferred_subscription_ids']),3)
+        self.assertEqual(len(events[0]['deferred_subscription_ids']),2)
     def test_formal_conflict_requires_real_decision_even_if_match_claims_filled(self):
         generate=self.adapter.generate
         def original_conflict(messages):
@@ -138,7 +151,9 @@ class SubscriptionTests(unittest.TestCase):
             headers=f'POST /api/{action} HTTP/1.0\r\nHost: 127.0.0.1:8765\r\nOrigin: http://127.0.0.1:8765\r\nX-Byte-Token: test\r\nContent-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n'
             connection=Connection(headers.encode()+body);Handler(connection,('127.0.0.1',1),SimpleNamespace(server_port=8765,app=self.roles[role],token='test'))
             header,result=bytes(connection.output).split(b'\r\n\r\n',1);self.assertIn(b'200',header.splitlines()[0]);return json.loads(result)
-        self.call=http;self.begin();self.publish();self.assertEqual(self.state()['results'][0]['status'],'new_answer_saved')
+        self.call=http;self.begin();self.publish()
+        self.assertEqual(self.state()['results'][0]['status'],'alert_ready')
+        self.assertEqual(self.reanswer_latest()['status'],'new_answer_saved')
 
     def test_numeric_punctuation_change_is_not_deduplicated(self):
         from byte_app.subscriptions import normalized
@@ -150,8 +165,8 @@ class SubscriptionTests(unittest.TestCase):
         self.call('requester','follow_set',{'record_id':first['record_id'],'mode':'continuous'})
         before=len(self.adapter.calls);self.publish('whitespace-only',text=old_text+'\n  ');self.assertEqual(len(self.adapter.calls),before)
         changed=self.publish('decimal-change',text='上海服饰费用为15元')
-        self.assertEqual(changed['model_calls'],2);self.assertEqual(len(self.adapter.calls),before+2)
-        self.assertEqual(self.state()['results'][0]['status'],'new_answer_saved')
+        self.assertEqual(changed['model_calls'],1);self.assertEqual(len(self.adapter.calls),before+1)
+        self.assertEqual(self.reanswer_latest()['status'],'new_answer_saved')
 
     def test_original_gap_filled_with_unrequested_advice_retained(self):
         self.begin();generate=self.adapter.generate
@@ -161,8 +176,10 @@ class SubscriptionTests(unittest.TestCase):
                 value['answer']='The requested mailbox is contact@example.test; delivery testing is an optional next step.'
                 value['follow_candidate']['gap']='Optional delivery verification has not been performed.'
             return Response(encoded(value))
-        with patch.object(self.adapter,'generate',side_effect=advice):published=self.publish()
-        state=self.state();self.assertEqual(published['model_calls'],2);self.assertEqual(state['subscriptions'][0]['status'],'completed')
+        published=self.publish();self.assertEqual(published['model_calls'],1)
+        with patch.object(self.adapter,'generate',side_effect=advice):
+            self.reanswer_latest()
+        state=self.state();self.assertEqual(state['subscriptions'][0]['status'],'completed')
         result=state['results'][0];self.assertEqual(result['status'],'new_answer_saved')
         self.assertIn('Optional',result['answer']['follow_candidate']['gap'])
         self.assertEqual(result['answer']['follow_candidate']['original_gap']['target_gap'],state['subscriptions'][0]['focus']['gap'])
@@ -182,7 +199,9 @@ class SubscriptionTests(unittest.TestCase):
                 value['follow_candidate']['gap']=''
                 value['follow_candidate']['original_gap'].update(status='remaining',citation_indices=[])
             return Response(encoded(value))
-        with patch.object(self.adapter,'generate',side_effect=remains):self.publish()
+        self.publish()
+        with patch.object(self.adapter,'generate',side_effect=remains):
+            self.reanswer_latest()
         state=self.state();self.assertEqual(state['subscriptions'][0]['status'],'active');self.assertEqual(state['results'][0]['status'],'gap_incomplete')
 
     def test_gap_completion_needs_original_target_and_new_source_binding(self):
@@ -194,14 +213,18 @@ class SubscriptionTests(unittest.TestCase):
                 old_ids={d['version_id'] for d in context['documents'] if d['trusted_source']['publisher_id']=='synthetic-observer'}
                 value['follow_candidate']['original_gap']['citation_indices']=[i+1 for i,r in enumerate(value['citations']) if r['version_id'] in old_ids]
             return Response(encoded(value))
-        with patch.object(self.adapter,'generate',side_effect=wrong_binding):self.publish()
+        self.publish()
+        with patch.object(self.adapter,'generate',side_effect=wrong_binding):
+            self.reanswer_latest()
         self.assertEqual(self.state()['results'][0]['status'],'gap_incomplete');self.assertEqual(self.state()['subscriptions'][0]['status'],'active')
         def wrong_target(messages):
             value=json.loads(generate(messages).content)
             if 'follow_candidate' in value:value['follow_candidate']['original_gap']['target_gap']='an invented target'
             return Response(encoded(value))
-        with patch.object(self.adapter,'generate',side_effect=wrong_target):self.publish('wrong-target',text=self.fixture['gap']['new_text']+' New observation.')
-        self.assertEqual(self.state()['results'][-1]['status'],'generation_failed')
+        self.publish('wrong-target',text=self.fixture['gap']['new_text']+' New observation.')
+        with patch.object(self.adapter,'generate',side_effect=wrong_target):
+            self.reanswer_latest()
+        self.assertEqual(self.state()['results'][0]['status'],'generation_failed')
     def test_gap_and_change_experiment_entry_points(self):
         for kind in ['gap','change']:
             report=getattr(exp,'run_'+kind+'_experiment')(self.path/kind,exp.FollowFakeAdapter())

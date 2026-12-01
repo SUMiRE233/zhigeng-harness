@@ -97,8 +97,10 @@ class FollowFakeAdapter(TeamFakeAdapter):
             text='\n'.join(p['text'] for p in context['new_source']['document']['paragraphs'])
             matches=[]
             for candidate in context['candidates']:
-                kind='none' if '没有调整' in text else 'filled' if candidate['focus']['gap'] else 'changed'
-                matches.append({'subscription_id':candidate['subscription_id'],'kind':kind,'reason':'【离线契约模拟】检查资料关联，不评业务质量。','citation_indices':[1] if kind!='none' else []})
+                unrelated_region='上海' in candidate['question'] and '北京' in text and '上海' not in text
+                kind='none' if ('没有调整' in text or unrelated_region) else 'filled' if candidate['focus']['gap'] else 'changed'
+                severity='none' if kind=='none' else 'supplement' if kind=='filled' else 'adjustment'
+                matches.append({'subscription_id':candidate['subscription_id'],'kind':kind,'severity':severity,'before_after':'【离线契约模拟】核心差异摘要' if kind!='none' else '','reason':'【离线契约模拟】检查资料关联，不评业务质量。','citation_indices':[1] if kind!='none' else []})
             return Response(encoded({'matches':matches}))
         if 'follow_candidate' in messages[0]['content']:
             self.calls.append(deepcopy_json(messages));context=json.loads(messages[1]['content'])
@@ -134,9 +136,12 @@ def run_subscription_experiment(output,adapter,kind):
         else:
             configured=call('requester','follow_set',{'record_id':first['record_id'],'mode':'gap' if kind=='gap' else 'continuous'})
             before=count();publish('unrelated-project',case['new_text'],'B');unrelated=count()==before
-            before=count();publish('unrelated-region',case['new_text'].replace('上海','北京'));region=count()==before
+            before=count();publish('unrelated-region',case['new_text'].replace('上海','北京'));region=count()<=before+1 and not call('requester','follow_list',{}).get('results')
             before=count();publish('same-content',case['initial_text']+'\n ');same=count()==before
             published=publish('new-information',case['new_text']);before=count();publish('new-information',case['new_text']);replay=count()==before
+            state=call('requester','follow_list',{});alerts=state.get('results',[])
+            for alert in alerts:
+                if alert['status']=='alert_ready':call('requester','follow_reanswer',{'result_id':alert['result_id']})
             state=call('requester','follow_list',{});results=state.get('results',[])
             saved=[r for r in results if r['status']=='new_answer_saved']
             # A semantic no-change check is useful for the persistent change subscription.
