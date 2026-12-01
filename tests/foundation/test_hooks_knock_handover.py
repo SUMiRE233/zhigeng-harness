@@ -338,6 +338,23 @@ class FoundationTests(unittest.TestCase):
         replayed = self.demo.handle("answer", {"record_id": q["record_id"]})
         self.assertEqual(replayed["checked_titles"], q["checked_titles"])
 
+        # Pure gap-only answer (citations=[]) returned by real LLM when 0 docs mention the queried fact
+        orig_gen = self.adapter.generate
+        try:
+            self.adapter.generate = lambda messages: Response(encoded({
+                "blocks": [{"kind": "gap", "text": "本次提供的资料未提及接收邮箱，暂无法确认。", "citation_indices": [], "quotes": {}}],
+                "citations": [],
+                "conflict_candidates": [],
+                "follow_candidate": {"scope": "retail-applications", "terms": ["上海", "服饰"], "gap": "接收邮箱尚未提供", "safe_fallback": "请勿猜测邮箱"},
+            }))
+            pure_gap = self.demo.handle("follow_ask", {"question": "纯缺口无引用测试问题？", "project": "A"})
+            self.assertEqual(pure_gap["status"], "saved")
+            self.assertEqual(pure_gap["citations"], [])
+            self.assertEqual(pure_gap["blocks"][0]["kind"], "gap")
+            self.assertTrue(len(pure_gap["checked_titles"]) >= 3)
+        finally:
+            self.adapter.generate = orig_gen
+
         # 2. Requester contribute stamps 'unverified', whereas contributor contribute stamps 'official'
         req_pub = self.demo.handle("contribute", {
             "publication_id": "req-clue-1",

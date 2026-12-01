@@ -127,7 +127,7 @@ class QuestionAnswerApp:
         if set(value) != expected:
             raise ValueError("invalid response keys")
         refs = value["citations"]
-        if not isinstance(refs, list) or not refs:
+        if not isinstance(refs, list) or (not refs and not has_blocks):
             raise ValueError("nonempty citations required")
         blocks = None
         if has_blocks:
@@ -138,7 +138,10 @@ class QuestionAnswerApp:
             blocks = deepcopy(value["blocks"])
         else:
             answer_text = value["answer"]
-        cls._response(Response(encoded({"answer": answer_text, "citations": refs})), allowed_refs)
+        if refs:
+            cls._response(Response(encoded({"answer": answer_text, "citations": refs})), allowed_refs)
+        elif not isinstance(answer_text, str) or not answer_text.strip():
+            raise ValueError("invalid answer structure")
         # Preserve exact citation positions for index bindings across blocks and conflict_candidates.
         for ref in refs:
             if encoded(ref) not in allowed_refs:
@@ -376,8 +379,9 @@ class QuestionAnswerApp:
                         or len(set(chain)) != len(chain) or not set(chain).issubset(value["record"]["parent_record_ids"])):
                     return {"status": "unavailable"}
             allowed_refs = {encoded(r) for r in value["record"]["dependencies"]}
-            self._response(Response(encoded({"answer": envelope["answer"], "citations": envelope["citations"]})), allowed_refs)
             mode = envelope.get("answer_mode")
+            if not (mode in {"following", "verification"} and "blocks" in envelope):
+                self._response(Response(encoded({"answer": envelope["answer"], "citations": envelope["citations"]})), allowed_refs)
             if mode == "following":
                 payload = {k: envelope[k] for k in ("answer", "citations", "conflict_candidates", "follow_candidate")}
                 if "blocks" in envelope:
