@@ -27,6 +27,13 @@ const fixture=new Function('require','__dirname',prefix+'\nreturn fixture;')(req
  vm.runInContext('teamClear(); document.getElementById("projects").value="B";',ctx);release();await pending;
  assert.equal(f.elements.get('team-new').textContent,'');
  assert.equal(calls.some(url=>['/api/ask','/api/follow_ask','/api/verify_resume'].includes(url)),false);
+ // T22-R1 regression: conflict candidate rendered WITHOUT opening update detail must clear on revocation + refresh/poll!
+ revoked=false;vm.runInContext('teamRenderCandidates({status:"saved",record_id:"new",conflict_candidates:[{summary:"STALE_CONFLICT_CANDIDATE",status:"unresolved"}]})',ctx);
+ assert.match(f.elements.get('team-candidates').textContent,/STALE_CONFLICT_CANDIDATE/);
+ revoked=true;f.scenario.revoked=true;f.elements.get('records').value='';
+ await vm.runInContext('refresh()',ctx);
+ assert.equal(f.elements.get('team-candidates').textContent,'','T22-R1: team-candidates must be cleared when source is revoked');
+ f.scenario.revoked=false;revoked=false;
  delay=false;await vm.runInContext('teamLoadTasks()',ctx);f.elements.get('verification-tasks').value='task';vm.runInContext('teamSelectTask()',ctx);
  const Element=f.elements.get('question').constructor;
  for(const [id,tag,value] of [['disposition-0','select','current'],['applicability-0','textarea','Shanghai retail scope']]){const element=new Element(tag);element.value=value;f.elements.set(id,element);}

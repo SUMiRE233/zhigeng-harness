@@ -11,10 +11,43 @@ class EvidenceStub(OfflineQAStub):
     """Only copies current evidence pointers; never supplies a business answer."""
     def generate(self, messages):
         self._calls.append(deepcopy(messages))
-        documents = json.loads(messages[1]["content"])["documents"]
+        system = messages[0]["content"]
+        payload = json.loads(messages[1]["content"])
+        if '"matches"' in system:
+            text = "\n".join(p["text"] for p in payload["new_source"]["document"]["paragraphs"])
+            breaking = any(w in text for w in ("暂停", "停收", "作废", "周四"))
+            matches = [
+                {
+                    "subscription_id": c["subscription_id"],
+                    "kind": "changed" if breaking else ("filled" if c["focus"].get("gap") else "changed"),
+                    "severity": "breaking" if breaking else ("supplement" if c["focus"].get("gap") else "adjustment"),
+                    "before_after": f"【离线模拟】新入库资料《{payload['new_source']['document']['title']}》触发{'高危颠覆熔断' if breaking else '关联更新'}",
+                    "reason": "离线契约模拟匹配结果",
+                    "citation_indices": [1],
+                }
+                for c in payload["candidates"]
+            ]
+            return Response(encoded({"matches": matches}))
+        documents = payload["documents"]
         refs = [{"source_key": d["source_key"], "version_id": d["version_id"], "paragraph_id": p["id"]} for d in documents for p in d["document"]["paragraphs"]]
-        if '"blocks"' in messages[0]["content"]:
-            return Response(encoded({"blocks":[{"kind":"conclusion","text":"【离线模拟】仅验证分块和引用对应，不判断业务结论。","citation_indices":list(range(1,len(refs)+1))}],"citations":refs}))
+        question = messages[-1]["content"]
+        if "follow_candidate" in system:
+            has_gap = any(w in question for w in ("邮箱", "缺口", "待定", "批次")) and "follow_target" not in payload
+            blocks = [{"kind": "conclusion", "text": "【离线模拟】已关联当前项目授权证据段落，点击右上角标即可在右侧浮层核对原文。", "citation_indices": list(range(1, min(3, len(refs)) + 1))}]
+            clean_q = question.strip().rstrip("？?。.")
+            if has_gap:
+                blocks.append({"kind": "gap", "text": f"【离线模拟缺口】当前资料尚未记载「{clean_q}」的具体执行参数。", "citation_indices": [1]})
+            follow = {"scope": "retail-applications", "terms": [payload.get("project", "A")], "gap": f"尚缺「{clean_q}」明确口径" if has_gap else "", "safe_fallback": "正式文件落库前请按现行基准保守答复。" if has_gap else ""}
+            if "follow_target" in payload:
+                follow["original_gap"] = {"target_gap": payload["follow_target"]["gap"], "status": "filled", "citation_indices": [len(refs)]}
+            decided = any(d["document"]["kind"] == "verification_decision" for d in documents)
+            conflicts = [{"summary": "【离线模拟】检测到同范围多份通知口径待负责人裁决", "scope": "retail-applications", "citation_indices": [1, 2], "status": "unresolved", "resolution_citation_indices": []}] if ("冲突" in question and len(refs) >= 2 and not decided) else []
+            return Response(encoded({"blocks": blocks, "citations": refs, "conflict_candidates": conflicts, "follow_candidate": follow}))
+        if "conflict_candidates" in system:
+            conflicts = [{"summary": "【离线模拟】两份证据需负责人核验", "scope": "retail-applications", "citation_indices": [1, 2]}] if len(refs) >= 2 else []
+            return Response(encoded({"blocks": [{"kind": "conclusion", "text": "【离线模拟】核验模式分块引用输出。", "citation_indices": list(range(1, len(refs) + 1))}], "citations": refs, "conflict_candidates": conflicts}))
+        if '"blocks"' in system:
+            return Response(encoded({"blocks": [{"kind": "conclusion", "text": "【离线模拟】仅验证分块和引用对应，不判断业务结论。", "citation_indices": list(range(1, len(refs) + 1))}], "citations": refs}))
         return Response(json.dumps({"answer": "【离线模拟】仅验证当前证据指针和保存流程，不判断业务结论。", "citations": refs}, ensure_ascii=False))
 
 

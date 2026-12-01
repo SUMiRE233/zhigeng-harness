@@ -447,12 +447,21 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
+    def _drain_small_body(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if 0 < length <= 65536 and not self.headers.get("Transfer-Encoding"):
+                self.rfile.read(length)
+        except Exception:
+            pass
+
     def local(self, *, write=False):
         host = f"127.0.0.1:{self.server.server_port}"
         origin = self.headers.get("Origin")
         if (self.headers.get("Host") != host or self.headers.get("Sec-Fetch-Site") == "cross-site"
                 or (origin is not None and origin != "http://" + host)
                 or (write and (origin != "http://" + host or self.headers.get("X-Byte-Token") != self.server.token))):
+            self._drain_small_body()
             self.reply(403, {"status": "rejected", "message": "仅允许本机同源操作。"})
             return False
         return True
@@ -482,6 +491,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         action = self.path.removeprefix("/api/")
         if self.path != "/api/" + action or action not in ALLOWED_ACTIONS:
+            self._drain_small_body()
             self.reply(404, {"status": "not_found"})
             return
         try:

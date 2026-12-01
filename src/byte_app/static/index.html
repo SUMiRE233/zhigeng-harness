@@ -1,18 +1,236 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>byte · 本人知识工作台</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/team.js" defer></script></head>
-<body><header><p class="eyebrow">BYTE / LOCAL WORKSPACE</p><h1>本人知识工作台</h1><p id="workspace">正在加载工作区…</p><p class="notice">仅本人合成资料。输入、发布和新答保存不代表组织批准、用户采用或业务解决。</p><label class="project-label">当前已授权项目<select id="projects"></select></label></header>
-<main><nav class="view-nav" aria-label="工作区分区"><button id="nav-qa">问答</button><button id="nav-materials" class="secondary">资料</button><button id="nav-issues" class="secondary">待确认事项</button></nav>
-<p id="status" role="status" aria-live="polite">准备就绪后可开始。</p><p id="operation-progress" class="operation-progress" role="status" aria-live="polite"></p><details id="diagnostics" hidden><summary>诊断信息（可展开）</summary><pre id="diagnostic-text"></pre></details>
-<section id="panel-qa"><h2>问答与查证</h2><label>你的问题<textarea id="question" rows="4" placeholder="输入当前项目的问题"></textarea></label><div class="actions"><button id="ask">作为新问题，不带历史</button><button id="continue-ask" class="secondary">继续所选问答，保留原条件</button></div><p class="hint">新问题不带历史；继续时承接所选记录的明确条件，业务依据仍以当前可读资料为准。</p>
-<details class="resource-options"><summary>输入用量与引用设置</summary><label id="linked-label"><input id="linked-mode" type="checkbox" checked>按结论展示引用（旧记录不补造对应）</label><div class="actions"><button id="estimate-new" class="secondary">估算本次新问题</button><button id="estimate-follow" class="secondary">估算继续所选问答</button></div><p id="input-estimate" aria-live="polite">输入用量待更新。完整字符数不是模型 token 窗口。</p></details>
-<label>当前项目的本人历史<select id="records"><option value="">暂无历史</option></select></label><div class="actions"><button id="view" class="secondary">查看回答与引用</button><button id="open-issue" class="secondary">为所选回答补充资料</button></div><div id="answer" class="result"></div>
-<div id="team-work" hidden><p id="team-role" class="hint"></p><div id="team-candidates"></div><details open><summary>原回答的提醒设置</summary><p>新团队问答默认检查近期7天；订阅不代表采用。选择历史后可修改。</p><label>指定到期（可选；持续关注忽略此项）<input id="follow-until" type="datetime-local"></label><div class="actions"><button id="follow-gap">资料补齐后提醒我</button><button id="follow-change" class="secondary">这个结论变化时提醒我</button><button id="follow-continuous" class="secondary">持续关注，直到取消</button><button id="follow-stop" class="secondary">取消所选回答关注</button></div><p id="follow-state"></p></details><h3>这个项目的知识更新</h3><p id="team-poll-state" class="hint" aria-live="polite">正在检查更新…</p><div id="team-updates" aria-live="polite"></div><div id="team-comparison" class="grid"><div id="team-old" class="result"></div><div id="team-new" class="result"></div></div><button id="team-original" class="secondary" hidden>返回原问题</button></div></section>
-<section id="panel-materials" hidden><h2>资料</h2><p>粘贴当前项目的本人合成资料。标题自动建议，可修改；预览可选，写入需另行确认。</p><label>标题<input id="import-title" maxlength="300" placeholder="由正文首个非空行建议"></label><label>完整正文<textarea id="import-text" rows="9"></textarea></label><div class="actions"><button id="import-confirm">确认导入当前正文</button><button id="import-preview" class="secondary">展开预览</button><button id="import-cancel" class="secondary">收起 / 取消预览</button></div><pre id="import-preview-text" class="preview" hidden></pre><p>正文仅作为本人资料，不冒充组织决定。取消确认不会导入。</p></section>
-<section id="panel-issues" hidden><h2>待确认事项</h2><p id="issue-origin">可从具体回答进入，或选择已有事项继续。</p><details id="create-issue"><summary>为所选原回答建立事项</summary><label>原回答的明确缺口<textarea id="gap" rows="2" placeholder="由本人填写，不会自动检测"></textarea></label><button id="create">从所选原回答建待确认事项</button></details><label>已有待确认事项<select id="issues"><option value="">暂无事项</option></select></label><p id="issue-state"></p><p id="next-step" class="next-step">请选择事项查看下一步。</p>
-<div class="flow-step" id="step-input"><h3>1 · 记录本人输入</h3><label>本人显式补充<textarea id="statement" rows="3" placeholder="这里只记录输入，不会自动发布"></textarea></label><button id="confirm">记录本人输入</button></div>
-<div class="flow-step" id="step-publish"><h3>2 · 独立发布完整补充</h3><label>补充标题<input id="publish-title" maxlength="300" placeholder="由正文首个非空行建议"></label><label>完整补充正文<textarea id="publish-text" rows="5" placeholder="写清本人合成设定、范围和未决条件"></textarea></label><div class="actions"><button id="publish-confirm">明确发布当前补充</button><button id="publish-preview" class="secondary">展开完整预览</button><button id="publish-cancel" class="secondary">收起 / 取消预览</button></div><pre id="publish-preview-text" class="preview" hidden></pre><p>发布与本人输入是独立持久记录，不代表组织批准。</p></div>
-<div class="flow-step" id="step-resume"><h3>3 · 恢复原问题</h3><p>重新读取当前资料，保留原问题、原条件与父依赖；失败或未知不自动重试。</p><div class="actions"><button id="resume">恢复原问题 / 读取完成结果</button><button id="retry" class="secondary">显式开始新尝试</button><button id="compare" class="secondary">查看新旧对照</button></div></div>
-<div class="flow-step" id="step-compare"><h3>4 · 核对新旧回答与原文</h3><p id="comparison-note"></p><div class="grid"><div id="old-answer" class="result"></div><div id="new-answer" class="result"></div></div></div></section>
-<section id="panel-verification" hidden><h2>项目负责人核验</h2><p>仅显示本会话有权核验的问题与证据。一次明确提交会保存决定并发布独立来源；不是模拟真实组织审批。</p><button id="verification-refresh" class="secondary">读取当前核验任务</button><label>待核验问题<select id="verification-tasks"></select></label><div id="verification-evidence" class="result"></div><label>明确决定<textarea id="verification-conclusion" rows="3"></textarea></label><label>决定理由<textarea id="verification-reason" rows="2"></textarea></label><label>开始适用（空值表示现在）<input id="verification-from" type="datetime-local"></label><label>结束适用（可选）<input id="verification-until" type="datetime-local"></label><button id="verification-submit">提交决定并发布来源</button><p id="verification-result" role="status"></p></section>
-<button id="open-verification" class="secondary" hidden>进入本项目核验</button><aside id="shared-citation" aria-label="共享引用原文"><div id="citation" class="result"></div><button id="citation-close" class="secondary" hidden>关闭原文与选中结论</button></aside>
-</main><footer>同一工作区保存资料与已提交事项，刷新后可续用；未提交草稿不跨重开保存。切换项目会清除草稿和旧显示。离线模式不判断业务结论。停止服务：终端 Ctrl+C。</footer></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>byte · 团队知识问答与风险熔断中枢</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <script src="/team.js" defer></script>
+</head>
+<body>
+  <header class="top-stage">
+    <div class="persona-bar" id="persona-bar" aria-label="演示角色切换"></div>
+    <div class="top-meta-bar">
+      <div class="brand-cluster">
+        <span class="eyebrow">BYTE · HARNESS</span>
+        <h1 id="page-heading">本人知识工作台</h1>
+      </div>
+      <div class="context-controls">
+        <label class="project-pill-wrap">项目域
+          <select id="projects"></select>
+        </label>
+        <button id="open-knock-drawer" class="pill-ghost" hidden>敲门信箱</button>
+        <button id="open-verification" class="pill-ghost" hidden>冲突裁决台</button>
+        <button id="seed-demo-btn" class="pill-ghost" hidden>载入双项目样例</button>
+      </div>
+    </div>
+    <p id="workspace" class="workspace-meta">正在加载工作区…</p>
+    <p id="team-role" class="visually-subtle" hidden></p>
+  </header>
+
+  <nav class="floating-nav" aria-label="工作区分区">
+    <button id="nav-qa">问答</button>
+    <button id="nav-handover" class="secondary" hidden>交接桥</button>
+    <button id="nav-materials" class="secondary">资料</button>
+    <button id="nav-verification-pill" class="secondary" hidden>裁决</button>
+    <button id="nav-issues" class="secondary">待确认事项</button>
+  </nav>
+
+  <main class="editorial-canvas">
+    <div class="feedback-strip">
+      <p id="status" role="status" aria-live="polite">准备就绪。</p>
+      <p id="operation-progress" class="operation-progress" role="status" aria-live="polite"></p>
+    </div>
+    <details id="diagnostics" class="diag-fold" hidden>
+      <summary>运行诊断</summary>
+      <pre id="diagnostic-text"></pre>
+    </details>
+
+    <section id="panel-qa" class="canvas-panel">
+      <div class="composer-card">
+        <div class="composer-head">
+          <h2>提问与口径核查</h2>
+          <div class="history-inline">
+            <select id="records"><option value="">选择历史记录</option></select>
+            <button id="view" class="secondary compact-btn">查看</button>
+            <button id="open-issue" class="secondary compact-btn">补充资料</button>
+          </div>
+        </div>
+        <label class="sr-label" for="question">你的问题</label>
+        <textarea id="question" rows="3" placeholder="输入需要核实的业务口径、跨项目复用条件或截止规则…"></textarea>
+        <div class="composer-footer">
+          <div class="actions">
+            <button id="ask">发起核实提问</button>
+            <button id="continue-ask" class="secondary">承接所选记录追问</button>
+          </div>
+          <details class="resource-options">
+            <summary>上下文用量</summary>
+            <label id="linked-label"><input id="linked-mode" type="checkbox" checked>按结论绑定引用角标</label>
+            <div class="actions">
+              <button id="estimate-new" class="secondary compact-btn">估算新提问</button>
+              <button id="estimate-follow" class="secondary compact-btn">估算追问</button>
+            </div>
+            <p id="input-estimate" aria-live="polite">输入用量待估算。</p>
+          </details>
+        </div>
+      </div>
+
+      <div id="circuit-banner" class="circuit-banner" hidden></div>
+      <div id="answer" class="answer-stage result"></div>
+      <div id="gap-knock-note" class="gap-knock-note" hidden></div>
+      <div id="team-candidates" class="conflict-callout"></div>
+
+      <div id="team-work" class="team-stream" hidden>
+        <details class="watch-fold">
+          <summary>钩子盯防策略</summary>
+          <p id="follow-state" class="hint">默认开启 7 天高危颠覆熔断保护；边缘补充静默不打扰。</p>
+          <div class="watch-controls">
+            <div class="actions">
+              <button id="follow-gap" class="secondary compact-btn">缺口补齐提醒</button>
+              <button id="follow-change" class="secondary compact-btn">条件变更提醒</button>
+              <button id="follow-continuous" class="secondary compact-btn">重点长期盯防</button>
+              <button id="follow-stop" class="secondary compact-btn">取消关注</button>
+            </div>
+            <label class="until-inline">指定到期（可选）<input id="follow-until" type="datetime-local"></label>
+          </div>
+        </details>
+
+        <div class="updates-section">
+          <div class="updates-head">
+            <h3>知识变动与钩子动态</h3>
+            <span id="team-poll-state" class="hint" aria-live="polite">自动监听中</span>
+          </div>
+          <div id="team-updates" aria-live="polite"></div>
+          <div id="team-comparison" class="comparison-deck grid">
+            <div id="team-old" class="result"></div>
+            <div id="team-new" class="result"></div>
+          </div>
+          <button id="team-original" class="secondary compact-btn" hidden>返回原回答</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-handover" class="canvas-panel handover-panel" hidden>
+      <div class="handover-masthead">
+        <div>
+          <h2 id="handover-title" class="editorial-serif">项目 A · 交接排雷透视</h2>
+          <p class="handover-sub">免前任撰写 · 实时透视失效口径、未决暗雷与现行底表</p>
+        </div>
+        <div class="handover-actions">
+          <span class="editorial-stamp">交接生效中</span>
+          <button id="handover-refresh" class="secondary compact-btn">刷新快照</button>
+        </div>
+      </div>
+
+      <div class="tier-block">
+        <h3 class="tier-heading tier-red"><span class="dot-red"></span>保命红线 · 严禁误用</h3>
+        <div id="handover-redlines" class="redline-collage"></div>
+      </div>
+
+      <div class="tier-block">
+        <h3 class="tier-heading tier-amber"><span class="dot-amber"></span>马上接手的在途事务</h3>
+        <div id="handover-inflight" class="inflight-stack"></div>
+      </div>
+
+      <details id="handover-baseline-fold" class="baseline-fold">
+        <summary id="handover-baseline-summary">现行安全铁律（稳定规则默认收起，按需展开）</summary>
+        <div id="handover-baseline" class="baseline-list"></div>
+      </details>
+    </section>
+
+    <section id="panel-materials" class="canvas-panel" hidden>
+      <div class="composer-card">
+        <h2>发布与归档项目资料</h2>
+        <p class="hint">粘贴正式通知、规则文档或会议纪要。首行自动建议标题；入库后将自动匹配活跃钩子并收口相关临时口头回执。</p>
+        <label>文档标题<input id="import-title" maxlength="300" placeholder="由正文首行自动提取，可手改"></label>
+        <label>完整正文<textarea id="import-text" rows="8" placeholder="粘贴需要入库的业务规则或补充公告正文…"></textarea></label>
+        <label class="until-inline">业务生效时间（留空表示立即生效；未来日期将纳入未生效预警）<input id="import-effective" type="datetime-local"></label>
+        <div class="actions">
+          <button id="import-confirm">发布入库</button>
+          <button id="import-preview" class="secondary">预览正文</button>
+          <button id="import-cancel" class="secondary">收起预览</button>
+        </div>
+        <pre id="import-preview-text" class="preview" hidden></pre>
+      </div>
+      <div id="materials-library" class="library-list"></div>
+    </section>
+
+    <section id="panel-verification" class="canvas-panel" hidden>
+      <div class="composer-card">
+        <div class="composer-head">
+          <h2>负责人冲突拍板台</h2>
+          <button id="verification-refresh" class="secondary compact-btn">刷新待办</button>
+        </div>
+        <p class="hint">仅展示当前角色责任域内的正式规则冲突。提交裁决将自动生成可读规则纪要入库并唤醒下游钩子。</p>
+        <label>待裁决冲突事项<select id="verification-tasks"></select></label>
+        <div id="verification-evidence" class="result"></div>
+        <label>正式裁决结论<textarea id="verification-conclusion" rows="2" placeholder="明确哪条规则现行有效、哪些存量或范围不受影响…"></textarea></label>
+        <label>裁决依据理由<textarea id="verification-reason" rows="2" placeholder="简述采信或取代原因…"></textarea></label>
+        <div class="date-pair">
+          <label>开始生效（空值表示立即生效）<input id="verification-from" type="datetime-local"></label>
+          <label>截止时间（可选）<input id="verification-until" type="datetime-local"></label>
+        </div>
+        <button id="verification-submit">发布正式裁决</button>
+        <p id="verification-result" role="status" class="hint"></p>
+      </div>
+    </section>
+
+    <section id="panel-issues" class="canvas-panel" hidden>
+      <div class="composer-card">
+        <h2>待确认事项</h2>
+        <p id="issue-origin">可从具体回答进入，或选择已有事项继续。</p>
+        <details id="create-issue">
+          <summary>为所选原回答建立事项</summary>
+          <label>原回答的明确缺口<textarea id="gap" rows="2" placeholder="填写待确认缺口"></textarea></label>
+          <button id="create">从所选原回答建待确认事项</button>
+        </details>
+        <label>已有待确认事项<select id="issues"><option value="">暂无事项</option></select></label>
+        <p id="issue-state"></p>
+        <p id="next-step" class="next-step">请选择事项查看下一步。</p>
+        <div class="flow-step" id="step-input">
+          <h3>1 · 记录本人输入</h3>
+          <label>本人显式补充<textarea id="statement" rows="3"></textarea></label>
+          <button id="confirm">记录本人输入</button>
+        </div>
+        <div class="flow-step" id="step-publish">
+          <h3>2 · 独立发布完整补充</h3>
+          <label>补充标题<input id="publish-title" maxlength="300"></label>
+          <label>完整补充正文<textarea id="publish-text" rows="4"></textarea></label>
+          <div class="actions">
+            <button id="publish-confirm">明确发布当前补充</button>
+            <button id="publish-preview" class="secondary">展开完整预览</button>
+            <button id="publish-cancel" class="secondary">收起 / 取消预览</button>
+          </div>
+          <pre id="publish-preview-text" class="preview" hidden></pre>
+        </div>
+        <div class="flow-step" id="step-resume">
+          <h3>3 · 恢复原问题</h3>
+          <div class="actions">
+            <button id="resume">恢复原问题 / 读取完成结果</button>
+            <button id="retry" class="secondary">显式开始新尝试</button>
+            <button id="compare" class="secondary">查看新旧对照</button>
+          </div>
+        </div>
+        <div class="flow-step" id="step-compare">
+          <h3>4 · 核对新旧回答与原文</h3>
+          <p id="comparison-note"></p>
+          <div class="grid">
+            <div id="old-answer" class="result"></div>
+            <div id="new-answer" class="result"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="shared-citation" class="floating-drawer" aria-label="原文与敲门抽屉" hidden>
+    <div class="drawer-header">
+      <span id="drawer-eyebrow" class="eyebrow">SOURCE &amp; KNOCK</span>
+      <button id="citation-close" class="drawer-close" hidden>收起</button>
+    </div>
+    <div id="citation" class="drawer-body result"></div>
+    <div id="knock-drawer-body" class="drawer-body" hidden></div>
+  </aside>
+</body>
+</html>
