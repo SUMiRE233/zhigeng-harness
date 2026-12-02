@@ -322,11 +322,15 @@ function teamDecorateAnswer(value) {
   gapCard.hidden = true;
   if (stage) stage.className = "answer-stage result";
 
-  const breakingAlert = (teamData.results || []).find(
-    r => (r.original_record_id === value.record_id || teamSubscription()?.latest_record_id === value.record_id)
-      && r.severity === "breaking" && !r.new_record_id
-  );
-  if (breakingAlert || (teamData.circuit_broken_record_ids || []).includes(value.record_id)) {
+  const sub = (teamData.subscriptions || []).find(s => s.record_id === value.record_id || s.latest_record_id === value.record_id);
+  const inCurrentProject = !value.project || value.project === currentProject();
+  const breakingAlert = inCurrentProject
+    ? (teamData.results || []).find(
+        r => (r.original_record_id === value.record_id || (sub && r.subscription_id === sub.subscription_id && sub.latest_record_id === value.record_id))
+          && r.severity === "breaking" && !r.new_record_id
+      )
+    : null;
+  if (inCurrentProject && (breakingAlert || (teamData.circuit_broken_record_ids || []).includes(value.record_id))) {
     if (stage) stage.className = "answer-stage result is-frozen";
     const infoWrap = node("div", "");
     const titleSpan = node("span", `高危颠覆熔断：${breakingAlert?.before_after || "原回答核心前提已被最新入库规则推翻"}`);
@@ -346,11 +350,11 @@ function teamDecorateAnswer(value) {
     banner.hidden = false;
   }
 
-  const sub = (teamData.subscriptions || []).find(s => s.record_id === value.record_id || s.latest_record_id === value.record_id);
   const linkedKnock = sub?.provisional_knock_id
     ? (teamData.knocks || []).find(k => k.knock_id === sub.provisional_knock_id)
     : null;
   const gapText = value.follow_candidate?.gap || (sub?.mode === "gap" ? sub?.focus?.gap : "");
+  const matchedKnockId = value.follow_candidate?.matched_knock_id || sub?.focus?.matched_knock_id || "";
 
   if (linkedKnock && linkedKnock.status === "open") {
     const left = node("div", `待补缺口：${linkedKnock.gap} · 已有 ${linkedKnock.waiter_count} 人同问（已敲门 ${linkedKnock.target_label}）`);
@@ -371,8 +375,26 @@ function teamDecorateAnswer(value) {
     left.append(fb);
     gapCard.append(left);
     gapCard.hidden = false;
+  } else if ((linkedKnock && ["archived_official", "corrected_by_official"].includes(linkedKnock.status)) || sub?.status === "completed") {
+    const pendingFill = sub
+      ? (teamData.results || []).find(r => r.subscription_id === sub.subscription_id && !r.new_record_id && r.status === "alert_ready")
+      : null;
+    if (pendingFill || value.record_id === sub?.record_id) {
+      const docTitle = linkedKnock?.official_resolution?.title || pendingFill?.source_title || "正式归档文件";
+      const left = node("div", `该缺口已由《${docTitle}》正式归档闭环`);
+      left.className = "gap-knock-text";
+      const fb = node("span", linkedKnock?.official_resolution?.summary || "无需再次敲门催办；可按归档新规刷新生成完整带引回答。");
+      fb.className = "gap-knock-fallback";
+      left.append(fb);
+      gapCard.append(left);
+      if (pendingFill) {
+        gapCard.append(teamButton("按归档新规更新回答", () => teamReanswer(pendingFill.result_id), true));
+      }
+      gapCard.hidden = false;
+    }
   } else if (gapText && gapText.trim()) {
-    const existingOpen = (teamData.knocks || []).find(k => k.project === value.project && k.status === "open" && k.gap === gapText);
+    const existingOpen = (matchedKnockId ? (teamData.knocks || []).find(k => k.knock_id === matchedKnockId && k.status === "open") : null)
+      || (teamData.knocks || []).find(k => k.project === value.project && k.status === "open" && k.gap === gapText);
     const waiterHint = existingOpen ? ` · 已有 ${existingOpen.waiter_count} 人同问` : "";
     const left = node("div", `待补缺口：${gapText}${waiterHint}`);
     left.className = "gap-knock-text";
@@ -388,7 +410,9 @@ function teamDecorateAnswer(value) {
       teamDecorateAnswer(value);
       message(res.status === "merged_existing_knock"
         ? `已归并至同缺口敲门单（当前共 ${res.knock.waiter_count} 人等待），不重复打扰维护者。`
-        : `已向 ${res.knock?.target_label || "维护者"} 发送极简敲门卡。`);
+        : res.status === "already_resolved"
+          ? "该缺口已由正式资料闭环，无需重复敲门。"
+          : `已向 ${res.knock?.target_label || "维护者"} 发送极简敲门卡。`);
     }));
     gapCard.append(left, knockBtn);
     gapCard.hidden = false;

@@ -25,6 +25,12 @@ class FoundationFakeAdapter:
     def generate(self, messages):
         self.calls.append(json.loads(json.dumps(messages)))
         system = messages[0]["content"]
+        if '"matched_knock_id"' in system and '"blocks"' not in system:
+            ctx = json.loads(messages[1]["content"])
+            open_list = ctx.get("open_knocks") or []
+            new_gap = ctx.get("new_gap", "")
+            hit = next((k["knock_id"] for k in open_list if ("对账" in new_gap and "对账" in k["gap"]) or ("邮箱" in new_gap and "邮箱" in k["gap"])), "")
+            return Response(encoded({"matched_knock_id": hit}))
         if '"matches"' in system:
             context = json.loads(messages[1]["content"])
             new_text = "\n".join(p["text"] for p in context["new_source"]["document"]["paragraphs"])
@@ -113,6 +119,11 @@ class FoundationFakeAdapter:
                 "gap": gap,
                 "safe_fallback": "在正式确认前，仅告知客户按标准申请单留资待通知。" if gap else "",
             }
+            if gap and context.get("open_knocks"):
+                for ok in context["open_knocks"]:
+                    if ("邮箱" in gap and "邮箱" in ok["gap"]) or ("对账" in gap and "对账" in ok["gap"]):
+                        follow["matched_knock_id"] = ok["knock_id"]
+                        break
             if "follow_target" in context:
                 follow["original_gap"] = {
                     "target_gap": context["follow_target"]["gap"],
@@ -395,6 +406,7 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(maint_pub2["status"], "published")
         last_match_ctx = json.loads(self.adapter.calls[-1][1]["content"])
         self.assertTrue(any(c.get("prior_updates") for c in last_match_ctx["candidates"]))
+        self.assertTrue(all("mode" not in c for c in last_match_ctx["candidates"]))
 
         # 4. Demo role_badges reflects pending verification on verifier_a across roles
         self.as_role("requester")
@@ -404,6 +416,62 @@ class FoundationTests(unittest.TestCase):
         fl = self.demo.handle("follow_list", {})
         self.assertGreaterEqual(fl["role_badges"]["verifier_a"], 1)
         self.assertTrue(any(e["record_id"] == v_q["record_id"] for e in fl["escalated_candidates"]))
+
+        # 5. Non-substring semantic knock merge + block re-knocking after official archive!
+        orig_gen = self.adapter.generate
+        try:
+            def custom_gen(messages):
+                if '"blocks"' in messages[0]["content"] and "follow_candidate" in messages[0]["content"]:
+                    ctx = json.loads(messages[1]["content"])
+                    q_txt = messages[-1]["content"]
+                    gap_str = (
+                        "项目A灰度试点结算对账单的每月发送日期及指定接收人、部门或专用邮箱尚缺明确依据。"
+                        if "几号发给谁" in q_txt
+                        else "项目A灰度试点结算对账单的每月发送日期及接收对象尚无资料依据。"
+                    )
+                    matched = ctx["open_knocks"][0]["knock_id"] if ctx.get("open_knocks") else ""
+                    return Response(encoded({
+                        "blocks": [{"kind": "gap", "text": gap_str, "citation_indices": [], "quotes": {}}],
+                        "citations": [],
+                        "conflict_candidates": [],
+                        "follow_candidate": {
+                            "scope": "retail-applications",
+                            "terms": ["结算", "对账单"],
+                            "gap": gap_str,
+                            "safe_fallback": "待财务确认",
+                            "matched_knock_id": matched,
+                        },
+                    }))
+                return orig_gen(messages)
+
+            self.adapter.generate = custom_gen
+            self.as_role("requester")
+            qa_1 = self.demo.handle("follow_ask", {"question": "项目A结算对账单每月几号发给谁？", "project": "A"})
+            kn_1 = self.demo.handle("knock_create", {"record_id": qa_1["record_id"]})
+            self.assertEqual(kn_1["status"], "knock_sent")
+
+            self.as_role("handover")
+            qa_2 = self.demo.handle("follow_ask", {"question": "请问项目A试点结算对账单发到哪里？", "project": "A"})
+            self.assertEqual(qa_2["follow_candidate"]["matched_knock_id"], kn_1["knock"]["knock_id"])
+            kn_2 = self.demo.handle("knock_create", {"record_id": qa_2["record_id"]})
+            self.assertEqual(kn_2["status"], "merged_existing_knock")
+            self.assertEqual(kn_2["knock"]["knock_id"], kn_1["knock"]["knock_id"])
+            self.assertEqual(kn_2["knock"]["waiter_count"], 2)
+        finally:
+            self.adapter.generate = orig_gen
+
+        self.as_role("contributor")
+        self.demo.handle("knock_reply", {"knock_id": kn_1["knock"]["knock_id"], "reply_text": "每月5号前发 finance-a@example.com"})
+        self.demo.handle("contribute", {
+            "publication_id": "finance-archive-1",
+            "title": "财务对账规范",
+            "text": "每月5日前发至 finance-a@example.com。",
+            "project": "A",
+            "confirmed": True,
+        })
+        self.as_role("requester")
+        re_knock = self.demo.handle("knock_create", {"record_id": qa_1["record_id"]})
+        self.assertEqual(re_knock["status"], "already_resolved")
 
 
 if __name__ == "__main__":

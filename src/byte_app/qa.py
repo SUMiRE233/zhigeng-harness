@@ -33,6 +33,8 @@ FOLLOW_PROMPT = VERIFICATION_PROMPT + """\n本次还须在同一JSON增加follow
 {"scope":"retail-applications","terms":["上海","服饰"],"gap":"具体尚缺事实；没有缺口时为空字符串","safe_fallback":"存在缺口或未决冲突时，确认前对外安全保守口径；无缺口时为空字符串"}。
 terms为问题核心地区/行业/主题的1至4个短词（辅助索引，不作死板字面过滤）。scope为业务责任范围。"""
 
+FOLLOW_PROMPT += '''\n如果上下文包含open_knocks（当前项目挂起中的敲门单列表），且本次问题的尚缺事实与其中某条open_knock在业务语义上属于同一缺口（无论文字详略），须在follow_candidate内增加"matched_knock_id":"对应的knock_id"；若无同语义缺口或无缺口则设为空字符串""。'''
+
 FOLLOW_PROMPT += '''\n如果上下文包含follow_target，须在follow_candidate内增加original_gap：{"target_gap":"逐字复制follow_target.gap","status":"filled或remaining或unknown","citation_indices":[1]}。仅对原问题和原订阅缺口判定是否补齐；filled必须有具体当前证据引用。新想到的建议、原问题未要求的投递测试/执行验证不得追加为原缺口的完成条件；可在gap或blocks保留为独立建议。若原问题确实要求这些验证而资料未覆盖，仍为remaining或unknown，不能清空真实缺口。没有follow_target时不输出original_gap。'''
 
 
@@ -184,12 +186,13 @@ class QuestionAnswerApp:
             raise ValueError("invalid follow response")
         working = deepcopy(value)
         candidate = working.pop("follow_candidate")
-        allowed_candidate_keys = {"scope", "terms", "gap", "safe_fallback", "original_gap"}
+        allowed_candidate_keys = {"scope", "terms", "gap", "safe_fallback", "original_gap", "matched_knock_id"}
         if (not isinstance(candidate, dict) or not {"scope", "terms", "gap"}.issubset(candidate)
             or set(candidate) - allowed_candidate_keys
             or not isinstance(candidate["scope"], str) or not candidate["scope"].strip()
             or not isinstance(candidate["gap"], str)
             or ("safe_fallback" in candidate and not isinstance(candidate["safe_fallback"], str))
+            or ("matched_knock_id" in candidate and not isinstance(candidate["matched_knock_id"], str))
             or not isinstance(candidate["terms"], list) or not 1 <= len(candidate["terms"]) <= 4
             or any(not isinstance(t, str) or not t.strip() or len(t) > 40 for t in candidate["terms"])):
             raise ValueError("invalid follow candidate")
@@ -206,7 +209,7 @@ class QuestionAnswerApp:
             return answer, refs, conflicts, deepcopy(candidate), blocks
         return answer, refs, conflicts, deepcopy(candidate)
 
-    def assemble(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, answer_mode=None, follow_target=None):
+    def assemble(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, answer_mode=None, follow_target=None, open_knocks=None):
         """Shared authorized full input assembly; no adapter entry or history write."""
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
         if answer_mode not in {None, "linked", "verification", "following"}:
@@ -252,6 +255,8 @@ class QuestionAnswerApp:
                     or follow_target["question"] != question or not isinstance(follow_target["gap"], str) or not follow_target["gap"].strip()):
                 raise ValueError("invalid follow target")
             context["follow_target"] = deepcopy(follow_target)
+        if open_knocks:
+            context["open_knocks"] = deepcopy(open_knocks)
         prompt_text = FOLLOW_PROMPT if answer_mode == "following" else VERIFICATION_PROMPT if answer_mode == "verification" else LINKED_PROMPT if answer_mode == "linked" else PROMPT
         messages = [{"role": "system", "content": prompt_text}, {"role": "system", "content": encoded(context)}]
         if history_messages:
@@ -274,7 +279,7 @@ class QuestionAnswerApp:
         except Exception:
             return {"status": "unavailable", "reason": "invalid_input", "model_calls": 0}
 
-    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, diagnostics=False, answer_mode=None, follow_target=None):
+    def ask(self, question, project, session_id, *, current_principal_id, current_read_scopes, now, parent_record_ids=None, conversation_record_ids=None, diagnostics=False, answer_mode=None, follow_target=None, open_knocks=None):
         run_id, record_id = uuid4().hex, uuid4().hex
         calls, stage, usage = 0, "input", {"input_tokens": "unknown", "output_tokens": "unknown"}
         question, project, session_id, principal, scopes, clock = deepcopy((question, project, session_id, current_principal_id, current_read_scopes, now))
@@ -295,7 +300,7 @@ class QuestionAnswerApp:
                 handle.write(encoded({"event": "started", "run_id": run_id, "now": clock, "question": question, "project": project, "session_id": session_id, "principal_id": principal, "read_scopes": scopes, "context_char_limit": self.context_char_limit}) + "\n")
             stage = "context"
             prepared = self.assemble(question, project, session_id, current_principal_id=principal, current_read_scopes=scopes, now=clock,
-                                     parent_record_ids=parent_record_ids, conversation_record_ids=conversation_record_ids, answer_mode=answer_mode, follow_target=follow_target)
+                                     parent_record_ids=parent_record_ids, conversation_record_ids=conversation_record_ids, answer_mode=answer_mode, follow_target=follow_target, open_knocks=open_knocks)
             if prepared["status"] != "ready":
                 detail = {"reason": prepared["reason"]} if diagnostics or prepared["status"] == "blocked" else {}
                 return result(prepared["status"], **detail)

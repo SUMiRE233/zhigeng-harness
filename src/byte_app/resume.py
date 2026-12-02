@@ -13,6 +13,9 @@ class EvidenceStub(OfflineQAStub):
         self._calls.append(deepcopy(messages))
         system = messages[0]["content"]
         payload = json.loads(messages[1]["content"])
+        if '"matched_knock_id"' in system and '"blocks"' not in system:
+            open_list = payload.get("open_knocks") or []
+            return Response(encoded({"matched_knock_id": open_list[0]["knock_id"] if open_list else ""}))
         if '"matches"' in system:
             text = "\n".join(p["text"] for p in payload["new_source"]["document"]["paragraphs"])
             breaking = any(w in text for w in ("暂停", "停收", "作废", "周四"))
