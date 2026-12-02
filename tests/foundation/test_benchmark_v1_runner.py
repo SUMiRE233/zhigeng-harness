@@ -55,6 +55,35 @@ class BenchmarkV1RunnerTests(unittest.TestCase):
         in_flight = byte_res["C10"]["handover_view"]["in_flight"]
         self.assertEqual({item["item_type"] for item in in_flight}, {"conflict", "knock"})
 
+    def test_canonicalize_ref_handles_namespace_drift_but_rejects_forged_versions(self):
+        from byte_app.qa import QuestionAnswerApp
+        from byte_core.sources import encoded
+
+        supplied = [
+            {"source_key": {"namespace": "v03-fixture", "upstream_source_id": "A-PLAN"}, "version_id": "ver-plan-1", "paragraph_id": "A-PLAN#p1"},
+            {"source_key": {"namespace": "v11-messy-seed", "upstream_source_id": "A-MISFILED-B"}, "version_id": "ver-mis-2", "paragraph_id": "A-MISFILED-B#p1"},
+        ]
+        allowed = {encoded(r) for r in supplied}
+        drifted = {"source_key": {"namespace": "v03-fixture", "upstream_source_id": "A-MISFILED-B"}, "version_id": "ver-mis-2", "paragraph_id": "A-MISFILED-B#p1"}
+        resolved = QuestionAnswerApp._canonicalize_ref(drifted, allowed)
+        self.assertEqual(resolved, supplied[1])
+
+        forged = {"source_key": {"namespace": "v11-messy-seed", "upstream_source_id": "A-MISFILED-B"}, "version_id": "forged-ver", "paragraph_id": "A-MISFILED-B#p1"}
+        with self.assertRaises(ValueError):
+            QuestionAnswerApp._canonicalize_ref(forged, allowed)
+
+    def test_partial_byte_only_retest_subset(self):
+        tag = "unit-partial-" + uuid4().hex[:8]
+        manifest = rb.execute_benchmark(mode="stub", allow_real=False, max_calls=10, run_name=tag, byte_only=True, cases=["C01", "C03", "C05"])
+        self.assertEqual(manifest["baseline_calls"], 0)
+        self.assertEqual(manifest["byte_calls"], 6)
+        out_dir = Path(manifest["output_dir"])
+        byte_res = json.loads((out_dir / "byte_results.json").read_text(encoding="utf8"))
+        self.assertEqual(set(byte_res.keys()), {"C01", "C03", "C05"})
+        self.assertEqual(byte_res["C01"]["status"], "saved")
+        self.assertEqual(byte_res["C03"]["status"], "saved")
+        self.assertEqual(byte_res["C05"]["reanswer"]["status"], "new_answer_saved")
+
 
 if __name__ == "__main__":
     unittest.main()

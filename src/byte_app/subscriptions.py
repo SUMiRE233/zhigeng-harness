@@ -700,17 +700,26 @@ class Subscriptions:
                 if current["status"] != "available" or current["version_id"] != source["version_id"]:
                     continue
 
-                # Guard: ordinary contribution cannot silently resolve a formal conflict without an authorized verifier decision.
+                # Guard: ordinary contribution cannot silently resolve a formal conflict without an authorized verifier decision,
+                # while still preserving genuine policy-change diffs (before_after) on non-gap change alerts.
                 if any(c.get("status", "unresolved") == "unresolved" for c in old.get("conflict_candidates", [])):
                     ref = {"source_key": key, "version_id": source["version_id"], "paragraph_id": source["document"]["paragraphs"][0]["id"]}
                     if not self.valid_decision(ref, identity, now):
-                        match = {
-                            **match,
-                            "kind": "conflict",
-                            "severity": "breaking",
-                            "before_after": "原问题仍存在正式规则冲突，普通补充不能替代负责人裁决",
-                            "reason": "原问题存在未决正式冲突，须经有权负责人发布核验决定后方可解除。",
-                        }
+                        orig_ba = match.get("before_after", "").strip()
+                        orig_reason = match.get("reason", "").strip()
+                        if sub["mode"] == "gap" or match["kind"] in {"filled", "conflict"}:
+                            match = {
+                                **match,
+                                "kind": "conflict",
+                                "severity": "breaking",
+                                "before_after": f"{orig_ba}（注：原问题另有未决冲突待负责人裁决）" if orig_ba else "原问题仍存在正式规则冲突，普通补充不能替代负责人裁决",
+                                "reason": f"{orig_reason} 原问题存在未决正式冲突，须经有权负责人发布核验决定后方可解除。".strip(),
+                            }
+                        else:
+                            match = {
+                                **match,
+                                "before_after": orig_ba or "原结论发生变更（注：原问题另有未决冲突待裁决）",
+                            }
 
                 # E3 Asymmetric threshold: passive 7-day 'recent' safety net stays silent on minor supplements!
                 if sub["mode"] == "recent" and not sub.get("awaiting_official") and match["severity"] == "supplement" and match["kind"] != "conflict":
@@ -792,7 +801,14 @@ class Subscriptions:
             return False
         if knock["status"] == "open" and match["kind"] != "filled":
             return False
-        knock["status"] = "corrected_by_official" if knock["status"] == "provisional_replied" and match["severity"] in {"breaking", "adjustment"} and match["kind"] in {"changed", "conflict"} else "archived_official"
+        is_correction = (
+            knock["status"] == "provisional_replied"
+            and (
+                match["severity"] == "breaking"
+                or (match["severity"] == "adjustment" and match["kind"] in {"changed", "conflict"})
+            )
+        )
+        knock["status"] = "corrected_by_official" if is_correction else "archived_official"
         knock["official_resolution"] = {
             "source_key": source["source_key"],
             "version_id": source["version_id"],

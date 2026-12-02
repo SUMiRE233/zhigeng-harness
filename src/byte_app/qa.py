@@ -24,11 +24,11 @@ VERIFICATION_PROMPT = PROMPT[:PROMPT.index("只返回 JSON：")] + """本次启�
 {"blocks":[{"kind":"conclusion","text":"关键结论或保守可执行口径","citation_indices":[1],"quotes":{"1":"该引用段落中直接支撑本句结论的关键原文原句"}}],"citations":[{"source_key":{"namespace":"...","upstream_source_id":"..."},"version_id":"...","paragraph_id":"..."}],"conflict_candidates":[{"summary":"同范围资料的具体矛盾及当前处理状态","scope":"retail-applications","citation_indices":[1,2],"status":"unresolved","resolution_citation_indices":[]}]}。
 kind只能是conclusion（明确有据结论）、condition（适用范围/时效/临时回执前提）或gap（资料未提及的待确认缺口及未确认前保守口径）。
 重要引用诚实准则：
-1. conclusion和condition块的citation_indices必须非空（1起始序号），并在quotes字典中按引用序号逐条摘录该段落里真正支撑本结论的那一小句原文（逐字摘录原文子串，10至45字），严禁把无关流程段落硬塞作依据！
+1. conclusion和condition块的citation_indices必须非空（1起始序号），并在quotes字典中按引用序号逐条摘录该段落里真正支撑本结论的那一小句原文（逐字摘录原文子串，10至45字），严禁把无关流程段落硬塞作依据！citations中的source_key.namespace必须逐字复制对应文档的source_key.namespace。
 2. 如果某gap块表达的是“现有全部资料均未提及某信息（查无此证）”，其citation_indices必须设为空数组[]、quotes设为空对象{}，不要为了凑数去引用无关的开通流程或检查单段落！只有当某段落本身明确写了“某事项待定/另行通知”时，gap块才引用该段落。
-3. 注意区分来源等级：trusted_source.publication_class为provisional_knock_reply表示责任人临时口头回执（应急参考，尚未归档正式文档），须在condition块点明；authorized_project_decision表示有权负责人正式裁决；unverified表示普通成员提交的待核实线索（不得当作正式规则）。面向用户的text、summary等字段请一律使用自然中文（如“临时口头回执”“待核实线索”“正式裁决”），严禁夹杂内部英文枚举名。
-4. 仅对当次资料中确有证据的同范围冲突提出conflict_candidates；没有冲突时为空数组。status为unresolved表示当前仍未决；若当前有效且同范围的有权决定已明确处置原矛盾，status改为resolved_historical，resolution_citation_indices指向具体有效决定引用。
-5. 防跨项目误归档渗透：元数据project仅代表存放目录。若某篇归在当前项目下的资料在正文中明确指向异构产品线或非本项目行业对象（与本项目基准文档界定的产品名称、目标客户群或核心机制排斥），须在证据可分析的前提下将其排除在本项目可执行结论之外，并在condition块及conflict_candidates中明确标注“疑似跨项目误归档资料，已排除适用并建议核实归属”（若正文无异构业务域线索则按正常规则处理，不凭空臆测）。"""
+3. 注意区分来源等级：trusted_source.publication_class为provisional_knock_reply表示责任人临时口头回执（应急参考，尚未归档正式文档，其本身已声明后续以正式发布文件为准；当同事项已有当前生效的official正式文档时，直接以正式文档为准并在condition块提示原临时回执已被正式文件覆盖或纠偏，无需列为unresolved冲突）；authorized_project_decision表示有权负责人正式裁决；unverified表示普通成员提交的待核实线索（不得当作正式规则）。面向用户的text、summary等字段请一律使用自然中文（如“临时口头回执”“待核实线索”“正式裁决”），严禁夹杂内部英文枚举名。
+4. 仅对与本次提问直接相关的同范围证据矛盾提出conflict_candidates；没有直接相关冲突时为空数组。status为unresolved表示当前仍未决；若当前有效且同范围的有权决定已明确处置原矛盾，status改为resolved_historical，resolution_citation_indices指向具体有效决定引用。
+5. 防跨项目误归档渗透：元数据project仅代表存放目录。若某篇归在当前项目下的资料在正文中明确指向异构产品线或非本项目行业对象（与本项目基准文档界定的产品名称、目标客户群或核心机制排斥）：当本次提问涉及该资料或易与其混淆时，须在证据可分析的前提下将其排除在本项目可执行结论之外，并在condition块及conflict_candidates中明确标注“疑似跨项目误归档资料，已排除适用并建议核实归属”；若该异构资料与本次提问主题完全无关（如问上海服饰资格而异构资料谈杭州餐饮观察期），直接忽略不引且不塞入conflict_candidates（若正文无异构业务域线索则按正常规则处理，不凭空臆测）。"""
 
 FOLLOW_PROMPT = VERIFICATION_PROMPT + """\n本次还须在同一JSON增加follow_candidate：
 {"scope":"retail-applications","terms":["上海","服饰"],"gap":"具体尚缺事实；没有缺口时为空字符串","safe_fallback":"存在缺口或未决冲突时，确认前对外安全保守口径；无缺口时为空字符串"}。
@@ -69,7 +69,32 @@ class QuestionAnswerApp:
         self.context_char_limit, self.allow_real = context_char_limit, allow_real
 
     @staticmethod
-    def _response(response, allowed_refs):
+    def _canonicalize_ref(ref, allowed_refs):
+        if not isinstance(ref, dict):
+            raise ValueError("citation not supplied to adapter")
+        if encoded(ref) in allowed_refs:
+            return deepcopy(ref)
+        sk = ref.get("source_key")
+        uid = sk.get("upstream_source_id") if isinstance(sk, dict) else None
+        vid = ref.get("version_id")
+        pid = ref.get("paragraph_id")
+        if (not isinstance(sk, dict) or set(sk) != {"namespace", "upstream_source_id"}
+                or set(ref) != {"source_key", "version_id", "paragraph_id"}
+                or not all(isinstance(x, str) and x for x in (sk.get("namespace"), uid, vid, pid))):
+            raise ValueError("citation not supplied to adapter")
+        matches = []
+        for raw in allowed_refs:
+            cand = json.loads(raw)
+            if (cand.get("source_key", {}).get("upstream_source_id") == uid
+                    and cand.get("version_id") == vid
+                    and cand.get("paragraph_id") == pid):
+                matches.append(cand)
+        if len(matches) == 1:
+            return matches[0]
+        raise ValueError("citation not supplied to adapter")
+
+    @classmethod
+    def _response(cls, response, allowed_refs):
         if not isinstance(response, Response) or not isinstance(response.content, str):
             raise ValueError("invalid adapter response")
         value = json.loads(response.content)
@@ -79,10 +104,9 @@ class QuestionAnswerApp:
             raise ValueError("nonempty citations required")
         refs = []
         for ref in value["citations"]:
-            if encoded(ref) not in allowed_refs:
-                raise ValueError("citation not supplied to adapter")
-            if ref not in refs:
-                refs.append(deepcopy(ref))
+            canon = cls._canonicalize_ref(ref, allowed_refs)
+            if canon not in refs:
+                refs.append(canon)
         return value["answer"], refs
 
     @staticmethod
@@ -116,7 +140,7 @@ class QuestionAnswerApp:
         answer = cls._validate_blocks(blocks, len(refs))
         cls._response(Response(encoded({"answer": answer, "citations": refs})), allowed_refs)
         # Preserve explicit array positions, including repeated global references.
-        return answer, deepcopy(refs), deepcopy(blocks)
+        return answer, [cls._canonicalize_ref(r, allowed_refs) for r in refs], deepcopy(blocks)
 
     @classmethod
     def _extract_body_and_blocks(cls, value, required_extra_keys, allowed_refs):
@@ -146,10 +170,8 @@ class QuestionAnswerApp:
         elif not isinstance(answer_text, str) or not answer_text.strip():
             raise ValueError("invalid answer structure")
         # Preserve exact citation positions for index bindings across blocks and conflict_candidates.
-        for ref in refs:
-            if encoded(ref) not in allowed_refs:
-                raise ValueError("citation not supplied to adapter")
-        return answer_text, deepcopy(refs), blocks
+        canonical_refs = [cls._canonicalize_ref(ref, allowed_refs) for ref in refs]
+        return answer_text, canonical_refs, blocks
 
     @classmethod
     def _verification_response(cls, response, allowed_refs, *, with_blocks=False):
