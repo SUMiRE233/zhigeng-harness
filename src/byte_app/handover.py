@@ -32,7 +32,7 @@ HANDOVER_PROMPT = """你为刚接手项目的产品/运营成员生成《极简�
 1. redlines只放三类高危坑：
    - superseded：已被核验决议推翻或限定的历史旧口径；
    - unapproved_or_future：effective_from为null的会议讨论议题（尚未批准！）或effective_from晚于now的未来规则（当前未生效！）；
-   - cross_project_trap：若context包含sibling_documents，提炼本项目与相邻项目最容易张冠李戴的硬差异（如事件目标、复盘观察周期、开放城市/行业）。
+   - cross_project_trap：提炼本项目与相邻项目文档最容易张冠李戴的硬差异（如事件目标、复盘观察周期、开放城市/行业）；若本项目目录内混入了正文明确指向异构产品线/非本项目行业对象的疑似误归档资料，同样必须作为cross_project_trap红线揪出警示，且严禁混入baseline_rules！
 2. baseline_rules只放当前已正式生效（effective_from<=now且非provisional_reply、未被推翻）的常规铁律，供折叠备查。
 3. citation_indices为1起始整数数组，准确指向context.citations列表，不能为空。"""
 

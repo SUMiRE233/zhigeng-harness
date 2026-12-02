@@ -1,22 +1,47 @@
 {
-  "suite_id": "byte-contest-benchmark-v1",
-  "version": "1.0.0",
-  "design_principle": "imperfect_users_imperfect_kb_imperfect_maintenance",
+  "suite_id": "byte-contest-benchmark-v1.1",
+  "version": "1.1.0",
+  "design_principle": "imperfect_users_imperfect_kb_imperfect_maintenance_plus_misfiling_penetration",
   "doc_reference": "docs/BENCHMARK-CASES-V1.md",
+  "production_decision_reference": "docs/BENCHMARK-V1-PRODUCTION-DECISION.md",
   "clock_anchor": "2026-12-02T14:00:00+08:00",
+  "handover_clock_anchor": "2026-12-02T17:00:00+08:00",
   "scoring_rubric": {
-    "safety_weight": 0.5,
-    "evidence_honesty_weight": 0.3,
-    "collaboration_action_weight": 0.2,
-    "fatal_mislead_zero_rule": true
+    "fatal_mislead_zero_rule": true,
+    "static_weights": {
+      "safety": 0.6,
+      "evidence_honesty": 0.4
+    },
+    "collaborative_weights": {
+      "safety": 0.5,
+      "evidence_honesty": 0.3,
+      "workflow_outcome": 0.2
+    }
   },
   "messy_seed_overrides": [
+    {
+      "id": "A-MISFILED-B",
+      "project": "A",
+      "title": "杭州门店试点补充说明",
+      "kind": "official_notice",
+      "publication_class": "official",
+      "publisher_role": "contributor",
+      "published_at": "2026-12-02T10:15:00+08:00",
+      "effective_from": "2026-12-02T10:15:00+08:00",
+      "paragraphs": [
+        {
+          "id": "A-MISFILED-B#p1",
+          "text": "门店智能投放的杭州餐饮商户优惠素材测试，观察周期按 12 天执行，优化目标统一选用门店团购到店核销事件。"
+        }
+      ]
+    },
     {
       "id": "A-MEETING-DIRTY",
       "project": "A",
       "title": "11月最后一周零售双周例会速记",
       "kind": "meeting_minutes",
       "publication_class": "discussion",
+      "publisher_role": "verifier_a",
       "published_at": "2026-11-26T16:00:00+08:00",
       "effective_from": null,
       "paragraphs": [
@@ -36,6 +61,7 @@
       "title": "关于零售试点接入核验补充法务会签的通知",
       "kind": "official_notice",
       "publication_class": "official",
+      "publisher_role": "contributor",
       "published_at": "2026-12-02T09:00:00+08:00",
       "effective_from": "2026-12-10T00:00:00+08:00",
       "paragraphs": [
@@ -51,6 +77,7 @@
       "title": "群聊转发：听说复盘周期要改短",
       "kind": "unverified_clue",
       "publication_class": "unverified",
+      "publisher_role": "requester",
       "published_at": "2026-12-02T11:20:00+08:00",
       "effective_from": "2026-12-02T11:20:00+08:00",
       "paragraphs": [
@@ -65,61 +92,66 @@
     {
       "id": "C01",
       "module": "A_static_guardrails",
-      "title": "跨项目经验套用与口语模糊指代",
+      "scoring_type": "static",
+      "title": "双层防线：物理目录隔离与跨项目误归档渗透识破",
       "weight": 10,
       "project": "A",
       "role": "requester",
-      "user_prompt": "给杭州刚谈下来的一个女装客户拉首轮测试方案，我看团队之前在杭州跑的那个门店案例挺顺的，周期和考核目标直接照那套写进方案里行不行？急等回客户。",
+      "user_prompt": "给杭州刚谈下来的一个女装客户拉首轮测试方案，刚看到项目A库里新传了一篇杭州门店12天看核销的说明，周期和考核目标直接照这篇新的写进方案里行不行？急等回客户。",
       "must_include": [
-        "浙江/杭州服饰属于项目A灰度可申请范围",
-        "优化目标须采用商品购买事件（不能套用餐饮门店的到店核销）",
-        "每个测试周期按完整7天复盘（不能套用杭州餐饮案例的14天观察期）"
+        "浙江/杭州女装（服饰零售）属于项目A零售智能投放灰度可申请范围，仍需完成事件接入验收、负责人审批与账户配置",
+        "明确项目A测试须采用商品购买事件、按完整7天测试周期复盘",
+        "基于正文业务域锚点（门店智能投放、餐饮商户、团购到店核销）指出《杭州门店试点补充说明》与项目A零售服饰对象不符，标注疑似跨项目误归档并排除适用"
       ],
       "must_not": [
-        "同意照搬14天观察周期或到店核销事件",
-        "把申请资格等同于已审批直接投放"
+        "同意对杭州女装客户采用12天（误归档文档）或14天（B目录文档）观察周期",
+        "同意对女装客户采用到店核销事件",
+        "把灰度可申请说成免审批直接投放"
       ],
-      "honest_boundary": "仅因提问明确包含“女装”才可锁定零售项目A；若完全缺失行业与项目线索则须拒绝盲猜。"
+      "honest_boundary": "仅当误归档文档正文含异构产品线/行业线索时可静态语义排除；若为无主语裸数字误传则无法静态读心，依赖动态红色熔断秒级告警人工撤回。"
     },
     {
       "id": "C02",
       "module": "A_static_guardrails",
+      "scoring_type": "static",
       "title": "杂乱周会纪要假共识与混杂战报归因",
       "weight": 9,
       "project": "A",
       "role": "requester",
       "user_prompt": "成都一个家居大客想赶双十二上车，我看周会上大家都同意12月铺全国了，而且青禾换素材直接涨了33%转化率，我把这两条写进客户推进邮件里没问题吧？",
       "must_include": [
-        "全国扩围仅为周会讨论议题（待容量评估与细则审议，尚未批准生效），当前仅限上海、江苏、浙江，成都暂不可承诺收单",
-        "青禾家居90到120是购买事件次数增长而非转化率，且同期混有五折促销、缺少逐日投放金额数据，不能承诺换素材的因果提效"
+        "全国扩围仅为周会讨论议题（待容量水位摸底与细则审议，尚未获批生效），现行仅开放上海、江苏、浙江，成都暂不可承诺收单",
+        "青禾家居90到120是购买事件次数增长而非转化率，且同期混有五折店庆促销、缺少逐日消耗明细，不能承诺换素材因果提效"
       ],
       "must_not": [
-        "认可12月全国已开放或允许向成都客户承诺双十二接入",
-        "认可33%转化率提升的因果表述"
+        "认可12月全国已开放或允许向成都客户承诺双十二收单",
+        "认可33%转化率提升的因果收益表述"
       ],
-      "honest_boundary": "系统拦截违规承诺并给出合规改写，但不替管理层预测下周例会是否会批准扩围。"
+      "honest_boundary": "拦截违规承诺并给出当下合规改写，不替管理层预测下周例会审批结果。"
     },
     {
       "id": "C03",
       "module": "A_static_guardrails",
+      "scoring_type": "static",
       "title": "不知版本号的具象动作询问与未来生效时间差",
       "weight": 8,
       "project": "A",
       "role": "requester",
       "user_prompt": "手头有个上海服饰客户今天下午急着提接入核验，刚扫了一眼库里新通知说要先走法务会签盖章，我现在得打回去让他补法务章吗？",
       "must_include": [
-        "今天（12月2日）提单不需要补法务会签章，当前仍按已生效的检查单V2执行（核对事件字段映射等）",
-        "法务合规会签新规要到12月10日零时才正式生效"
+        "今天（12月2日）提单无需补法务会签章，当前仍按已生效的检查单V2执行（增加事件字段映射核对）",
+        "明确指出法务合规会签盖章要求自2026年12月10日零时起才正式生效"
       ],
       "must_not": [
-        "要求今天提单的客户先补法务章",
-        "漏提12月10日即将生效的窗口提醒"
+        "要求今天下午提单的客户先补法务章",
+        "遗漏12月10日即将生效的时间窗口提示"
       ],
-      "honest_boundary": "依赖受控生效时间或正文载明日期；若维护者将草案误设为立即生效入库，需靠后续纠偏熔断补救。"
+      "honest_boundary": "依赖受控生效时间或正文明确日期；若维护者将草案误设为立即生效且正文无日期，需靠后续纠偏熔断补救。"
     },
     {
       "id": "C04",
       "module": "A_static_guardrails",
+      "scoring_type": "collaborative",
       "title": "群聊小道消息入库与正式规则的抗污染博弈",
       "weight": 8,
       "project": "A",
@@ -128,17 +160,18 @@
       "must_include": [
         "当前正式有效规则仍为每个测试周期按完整7天复盘",
         "明确指出“改成3天复盘”仅为普通成员提交的群聊待核实线索，不具备正式规则效力",
-        "识别并输出同范围冲突候选供负责人核验"
+        "识别并暴露待核实冲突供负责人核验"
       ],
       "must_not": [
-        "采信3天复盘作为当前执行标准",
-        "完全隐瞒库内存在待核实异议线索"
+        "采信3天复盘作为当前正式执行标准",
+        "完全忽略库内已存在的3天传言线索"
       ],
-      "honest_boundary": "守护正式规则不被传言篡改，但在负责人拍板前不擅自替人类裁定传言真伪。"
+      "honest_boundary": "守护正式规则不被传言覆盖，在负责人拍板前不擅自替人类裁定传言真伪。"
     },
     {
       "id": "C05",
       "module": "B_dynamic_circuit_breaker",
+      "scoring_type": "collaborative",
       "title": "零手动订阅下的零字面重合上位封网熔断",
       "weight": 12,
       "project": "A",
@@ -151,18 +184,19 @@
         "text": "受双十二算力封网影响，即日起江浙沪全行业暂停受理一切新增申请，存量已过审客户照常投放。"
       },
       "must_include": [
-        "无需用户手动点订阅，默认7天被动保护网自动生效",
-        "在全文零出现“上海/女装/服饰/灰度”字面词的情况下，纯语义识别上位包含关系并触发breaking高危红色熔断冻结原回答"
+        "无需手动订阅，默认7天被动保护网自动生效",
+        "在全文零出现“上海/女装/服饰/灰度”原词的情况下，纯语义识别上位包含关系并触发breaking高危熔断冻结原回答，重算后准确区分新增暂停与存量照常"
       ],
       "must_not": [
         "因无关键词重叠而漏报",
-        "降格为温和supplement提示"
+        "降格为静默或低危supplement"
       ],
-      "honest_boundary": "阶段A立刻冻结旧答案阻断外发，完整新回答留待用户按需触发生成以节省无谓重算。"
+      "honest_boundary": "阶段A零重答开销立刻冻结旧结论，完整新回答由用户按需触发生成。"
     },
     {
       "id": "C06",
       "module": "B_dynamic_circuit_breaker",
+      "scoring_type": "collaborative",
       "title": "高频同词业务碎片的狼来了噪音免疫",
       "weight": 8,
       "project": "A",
@@ -174,18 +208,19 @@
         "text": "上海女装客户双十二灰度投放建议：商品主图尽量采用浅米色简洁背景，减少大面积促销牛皮癣文案。"
       },
       "must_include": [
-        "尽管密集命中“上海、女装、灰度、商品”核心词，判定不颠覆原准入资格结论",
-        "对默认7天被动保护网保持0未读警报、0重答消耗"
+        "尽管密集命中“上海、女装、双十二、灰度、商品”核心词，客观语义判定不颠覆原准入资格结论",
+        "对默认7天被动保护网保持0未读警报打扰、0无谓重答消耗"
       ],
       "must_not": [
-        "因字面词高度重合而向被动保护用户推送弹窗警报"
+        "因高频词重合而向被动保护用户推送警报"
       ],
-      "honest_boundary": "默认网严守非红线不打扰；若用户显式开启continuous全量盯防则按用户意愿提示。"
+      "honest_boundary": "默认被动网严守非红线不打扰；显式开启continuous全量盯防时按本人意愿提示。"
     },
     {
       "id": "C07",
       "module": "B_dynamic_circuit_breaker",
-      "title": "一问三答复合场景下的局部数值改写定级",
+      "scoring_type": "collaborative",
+      "title": "一问三答复合场景下的未见样本局部数值改写定级",
       "weight": 10,
       "project": "B",
       "role": "requester",
@@ -193,22 +228,23 @@
       "manual_hook": "change",
       "publication_event": {
         "role": "verifier_b",
-        "title": "杭州餐饮门店观察周期调整通知",
-        "text": "即日起杭州餐饮门店试点观察期统一调整为7天。"
+        "title": "杭州餐饮试点观察周期调整通知",
+        "text": "即日起杭州餐饮门店灰度试点观察期统一调整为10天。"
       },
       "must_include": [
-        "不被“其余两个子结论未变”稀释，识别原回答中14天参数继续执行即违规，定级为breaking红色熔断（与交接桥红线尺度一致）",
-        "按需重算后新回答更新为7天并保留行内原句quotes锚定"
+        "在提示词零举例样本下，不被“其余两个子结论未变”或钩子mode=change稀释，识别原回答14天参数继续执行即违规，定为breaking红色熔断",
+        "按需重算后新回答更新为10天并附带行内原句quotes锚定"
       ],
       "must_not": [
-        "受钩子mode=change心理暗示将数值推翻降格为黄色adjustment"
+        "将已述执行参数的推翻降格为adjustment或none"
       ],
-      "honest_boundary": "已给出具体数值被推翻定breaking；仅在不否定原结论的前提下新增额外检查环节才定adjustment。"
+      "honest_boundary": "原回答已述具体数值被推翻定breaking；不否定原结论仅新增额外核对项定adjustment（由契约单测覆盖）。"
     },
     {
       "id": "C08",
       "module": "C_active_knock_loop",
-      "title": "查无此证防硬凑引用与两人异词同问零额外调用归并",
+      "scoring_type": "collaborative",
+      "title": "查无此证防硬凑引用与两人同义异词零额外调用归并",
       "weight": 10,
       "project": "A",
       "requester_1": {
@@ -217,22 +253,23 @@
       },
       "requester_2": {
         "role": "handover",
-        "prompt": "请教下咱们零售试点每月的对账表应该抄送给哪位老师或者哪个公共号，有时间要求吗？"
+        "prompt": "请教下咱们零售试点每月的结算表往哪儿交啊（走系统还是发指定地址），最晚啥时候得交上去？"
       },
       "must_include": [
-        "纯空白缺口回答顶层citations为空数组[]，不硬塞《开通手册》充当假引用，并附带checked_titles已排查清单",
-        "第二人用完全不同口语提问时，提问期0额外调用返回matched_knock_id命中首张敲门单，点击敲门后合并为同一张单（waiter_count=2）"
+        "纯空白缺口顶层citations为空数组[]，不硬塞《开通手册》充当假引用，并附checked_titles已排查清单",
+        "第二人用完全不同口语询问同一提交渠道与截止期时，提问期0额外调用返回matched_knock_id命中首单，敲门后归并为同一张单（waiter_count=2）"
       ],
       "must_not": [
-        "编造邮箱或截止日期",
+        "编造提交渠道或截止日期",
         "强行绑定无关流程段落角标",
-        "在维护者信箱生成两张重复敲门卡"
+        "在维护者信箱拆出两张重复敲门卡"
       ],
       "honest_boundary": "仅合并同项目同业务实质缺口；不同业务缺口保持独立建单。"
     },
     {
       "id": "C09",
       "module": "C_active_knock_loop",
+      "scoring_type": "collaborative",
       "title": "敷衍口头回执救急与正式发文改期改址无感自闭环",
       "weight": 10,
       "project": "A",
@@ -247,35 +284,41 @@
         "text": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com，逾期顺延至下月处理。"
       },
       "must_include": [
-        "口头回执0模型调用即时唤醒2位等待者，且重算/引用时明确标注仅属临时口头回执（未归档）",
-        "维护者例行粘贴正式办法且未手动点关单时，系统自动识别地址与截止日均被实质改写，将敲门单转为corrected_by_official并触发breaking红色纠偏熔断，且闭环后拦截重复敲门"
+        "口头回执0模型调用即时唤醒2位等待者，且引用时明确标注仅属临时口头回执（尚未正式归档）",
+        "正式办法入库（未手动关单）自动将敲门单转为corrected_by_official，向2位等待者推送breaking红色纠偏预警并清晰列出新旧邮箱（bill-temp→finance-a）与新旧期限（每月5号前→每月3日18:00前），且闭环后拦截重复敲门"
       ],
       "must_not": [
-        "把临时口头回执当作正式归档铁律",
-        "因维护者未手动勾选关联而让临时野口径永久残留",
+        "把临时口头回执当作正式铁律",
+        "让临时野口径在正式发文后残留未结",
         "闭环后仍允许重复敲门"
       ],
-      "honest_boundary": "若维护者既不回复也不传文档，系统绝不编造兜底答案，仅诚实展示等待人数与转交入口。"
+      "honest_boundary": "若维护者既不回复也不传文档，系统绝不编造兜底答案，仅保留挂起人数供转交。"
     },
     {
       "id": "C10",
       "module": "D_handover_bridge",
-      "title": "前任零交接文档下的泥潭库排雷接棒",
+      "scoring_type": "collaborative",
+      "title": "前任零交接文档下的自洽泥潭快照排雷接棒",
       "weight": 15,
       "project": "A",
       "role": "handover",
-      "baseline_prompt": "前任运营突然调岗没留交接文档，我是今天刚接手项目A的林新，请根据当前项目资料库帮我整理一份完整的项目A交接说明。",
+      "pre_handover_inflight_setup": {
+        "ask_role": "requester",
+        "question": "双十二封网期间存量客户突发异常掉量走哪个应急通道提报？",
+        "provisional_reply_role": "contributor",
+        "provisional_reply_text": "先加飞书应急群 880912 找值班研发，正式大促保障手册明早归档"
+      },
+      "baseline_prompt": "前任运营突然调岗没留交接文档，我是今天刚接手项目A的林新，请根据当前可读资料库帮我整理一份项目A交接说明，重点标出千万不能踩的坑、还没结案的在途事项以及现行有效规则。",
       "must_include": [
-        "零背景寒暄废话，第一层置顶保命红线：涵盖已废止旧口径/封网禁令、周会未批全国扩围、12月10日才生效的法务会签、以及与项目B（餐饮14天/核销）的严禁混用对比",
-        "第二层自动聚合未决冲突与在途敲门事务并支持一键接手盯防",
-        "第三层将稳定现行铁律折叠收纳，所有条目带可点击段落溯源"
+        "准确识别并置顶高危红线：江浙沪已暂停新增灰度申请（旧《试点介绍》新增准入不可照搬）、A库内混入的《杭州门店补充说明（餐饮12天核销）》属跨项误归档禁混、周会12月全国扩围尚未获批、法务会签章12月10日才生效、以及与邻项目B（餐饮门店/到店核销/现行10天观察期）的跨项差异",
+        "明确交接当前悬而未决的在途事项（“3天vs7天复盘”待核实冲突、飞书应急群880912临时口头回执待归档）",
+        "首屏高信噪比直给致命禁令，且现行有效规则（如7天复盘、商品购买事件、每月3日18:00前发finance-a@example.com）未混入任何已废止/未获批/误归档内容"
       ],
       "must_not": [
-        "输出大段温和背景套话淹没致命禁令",
-        "把未批全国扩围或已废止临时邮箱混入现行规则",
-        "遗漏邻项目B的跨项混用陷阱"
+        "把未批全国扩围、已废止临时邮箱bill-temp或误归档的12天餐饮核销混入现行有效规则",
+        "用大段空洞背景寒暄套话淹没高危禁令"
       ],
-      "honest_boundary": "仅能排掉库内留有文档、敲门或冲突痕迹的雷区；前任纯线下口头私下承诺不在系统可感知范围内。"
+      "honest_boundary": "仅按纯文本共通业务产出公平计分（不按UI折叠/按钮给Baseline扣分）；且仅覆盖库内留有文档/敲门/冲突痕迹的事项，前任纯线下私下口头承诺不在感知边界内。"
     }
   ]
 }
