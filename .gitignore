@@ -24,3 +24,6 @@ Hello同学*.pdf
 demo/out/*-bgm.mp4
 demo/out/zhigeng-demo-curated.mp4
 demo/out/zhigeng-demo-full.mp4
+
+# 公开提交版：协作指令仅保留本地
+AGENTS.md
