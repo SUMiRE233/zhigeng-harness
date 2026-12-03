@@ -539,7 +539,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="byte 多项目团队知识问答与风险熔断工作台")
+    parser = argparse.ArgumentParser(description="知更 多项目团队知识问答与风险熔断工作台")
     parser.add_argument("--workspace", default="default")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--adapter", choices=("stub", "gateway"), default="stub")

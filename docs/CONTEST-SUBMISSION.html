@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>byte · 参赛作品说明文档</title>
+  <title>知更 · 参赛作品说明文档</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -109,33 +109,8 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">byte · 参赛作品说明文档</h1>
+<h1 class="title">知更 · 参赛作品说明文档</h1>
 </header>
-<nav id="TOC" role="doc-toc">
-<ul>
-<li><a href="#一页速览致业务产品评审负责人"
-id="toc-一页速览致业务产品评审负责人">0.
-一页速览（致业务产品评审负责人）</a></li>
-<li><a href="#一场景理解为什么上了大模型知识库业务团队还是天天踩雷"
-id="toc-一场景理解为什么上了大模型知识库业务团队还是天天踩雷">一、场景理解：为什么上了大模型知识库，业务团队还是天天踩雷？</a></li>
-<li><a href="#二产品逻辑说明必填核心"
-id="toc-二产品逻辑说明必填核心">二、产品逻辑说明（必填核心）</a></li>
-<li><a href="#三ai-创新性把静态问答升维为活契约agent-harness"
-id="toc-三ai-创新性把静态问答升维为活契约agent-harness">三、AI
-创新性：把静态问答升维为「活契约」Agent Harness</a></li>
-<li><a href="#四产品设计与克制反目标做什么以及坚决不做什么"
-id="toc-四产品设计与克制反目标做什么以及坚决不做什么">四、产品设计与克制反目标：做什么，以及坚决不做什么</a></li>
-<li><a href="#五完成度与真机实测结果数据与诚实边界"
-id="toc-五完成度与真机实测结果数据与诚实边界">五、完成度与真机实测结果：数据与诚实边界</a></li>
-<li><a href="#六演进与维护这不是一次性-demo"
-id="toc-六演进与维护这不是一次性-demo">六、演进与维护：这不是一次性
-demo</a></li>
-<li><a href="#七ai-辅助与本人贡献" id="toc-七ai-辅助与本人贡献">七、AI
-辅助与本人贡献</a></li>
-<li><a href="#八评审快速体验指南"
-id="toc-八评审快速体验指南">八、评审快速体验指南</a></li>
-</ul>
-</nav>
 <blockquote>
 <p><strong>【05 挑战赛题】为知识密集型、多项目并行团队构建知识问答 Agent
 Harness</strong></p>
@@ -153,7 +128,7 @@ Harness</strong></p>
 <thead>
 <tr>
 <th style="text-align: left;">评审维度</th>
-<th style="text-align: left;"><code>byte</code>
+<th style="text-align: left;"><code>知更</code>
 的核心解法与交付成果</th>
 <th style="text-align: left;">量化实证 / 代码锚点</th>
 </tr>
@@ -175,16 +150,19 @@ href="BENCHMARK-CASES-V1.md">10大三不完美题集</a></td>
 <td style="text-align: left;">五类效力 × 四类对象 ×
 三个判定；角色权限矩阵、四条状态机与时序、异常兜底全部落成可审计规则。</td>
 <td style="text-align: left;">本文 §2<br><a
-href="../byte-demo.html">离线 Demo</a></td>
+href="../zhigeng-demo.html">离线 Demo</a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>3. AI 创新性</strong></td>
 <td style="text-align: left;">证明 2026
-底座模型单轮阅读已够强（基线静态得分率 <strong>91.1%</strong>），传统
-RAG 真正溃败在跨项目与时间轴（动态与协同得分率仅
-<strong>27.5%</strong>）。首创 <strong>「五级效力钢印 +
-默认7天非对称被动熔断网 + 0额外调用异词敲门归并 &amp; 口头回执转正闭环 +
-红线置顶交接桥」</strong> 四位一体 Harness。</td>
+底座模型单轮阅读已够强（基线静态得分率
+<strong>91.1%</strong>），<strong>本 baseline 配置</strong>（直塞 RAG +
+关键词监控）在跨项目与时间轴题仅得
+<strong>27.5%</strong>；差距不在单轮理解（静态
+<strong>91.1%</strong>），而在事件传播与治理。首创
+<strong>「五级效力钢印 + 默认7天非对称被动熔断网 + 0额外调用异词敲门归并
+&amp; 口头回执转正闭环 + 红线置顶交接桥」</strong> 四位一体
+Harness。</td>
 <td style="text-align: left;">真机加权总分：<strong><code>49.8</code> →
 <code>75.0</code> →
 <code>99.0</code></strong><br>致命业务误导：<strong><code>2 次</code> →
@@ -258,7 +236,7 @@ AI
 <hr />
 <h2 id="二产品逻辑说明必填核心">二、产品逻辑说明（必填核心）</h2>
 <blockquote>
-<p>如果只看一页：团队里的知识只有一个生命周期——<strong>进入、被引用、被质疑、被更新、被交接</strong>。<code>byte</code>
+<p>如果只看一页：团队里的知识只有一个生命周期——<strong>进入、被引用、被质疑、被更新、被交接</strong>。<code>知更</code>
 不新增第 5 套流程，而是把现有文档库的生命周期显式化为 <strong>5
 类来源效力 + 1 类负责人裁决、4 类对象、3
 个分级判定（另加引用与敲门两条契约）</strong>。</p>
@@ -417,7 +395,7 @@ style="text-align: left;">现在是否生效、是否未来生效、是否已被
 <h3 id="四条主流程">2.4 四条主流程</h3>
 <pre class="mermaid"><code>sequenceDiagram
   participant U as 提问者
-  participant H as byte Harness
+  participant H as 知更 Harness
   participant M as 维护者 / 负责人
   U-&gt;&gt;H: 提问（项目 A）
   H-&gt;&gt;H: 只读 {A, common}；按效力与生效时间过滤
@@ -444,7 +422,8 @@ style="text-align: left;">现在是否生效、是否未来生效、是否已被
 <code>authorized_project_decision</code> → 原冲突标记
 <code>resolved_historical</code> → 引用决定原文。</li>
 <li><strong>交接流程</strong>：确定性透视未结冲突 / 临时回执 / 活跃钩子
-→ 红线置顶 → 在途事务一键接棒 → 现行规则折叠。</li>
+→ 红线置顶 → 在途事务按角色分派（我的待办 / 我可盯防）→
+现行规则折叠。</li>
 </ul>
 <h3 id="三个判定可审计">2.5 三个判定（可审计）</h3>
 <table>
@@ -535,7 +514,7 @@ style="text-align: left;">fail-closed，返回「未完成」，不输出未校�
 <td style="text-align: left;">维护者不回复 / 不归档</td>
 <td
 style="text-align: left;">不编造兜底答案；保留挂起人数与未结清单</td>
-<td style="text-align: left;">交接人一键接棒</td>
+<td style="text-align: left;">交接人一键盯防（不接管他人待办）</td>
 </tr>
 <tr>
 <td style="text-align: left;">读取撤权</td>
@@ -562,7 +541,7 @@ style="text-align: left;">读取时按当前授权过滤；历史引用保留并
 底座上的双轨实验揭示了一个关键事实：<strong>底座大模型单次静态阅读能力已经高达
 91.1%（<code>C01–C04</code> 基线得 31.9/35
 分），真正的溃败发生在跨空间隔离与跨时间闭环（<code>C05–C10</code>
-基线仅得 17.9/65 分）</strong>。因此，<code>byte</code>
+基线仅得 17.9/65 分）</strong>。因此，<code>知更</code>
 没有去卷花哨的分块向量召回，而是围绕模型构建了一套<strong>顺应人性的受控治理挽具（Agent
 Harness）</strong>：</p>
 <pre class="mermaid"><code>flowchart TB
@@ -645,8 +624,10 @@ Bridge）」</strong>
 <li>前任突然离岗 0 操作下直接可用：混合 <strong>SQLite
 底层确定性在途状态查询</strong>（零幻觉提取全部未决冲突裁决单与尚未转正的临时口头回执，自动过滤已闭环历史单）与
 <strong>单次红线提炼</strong>，严格按接手人利害关系固定为 <strong>🔴
-保命红线置顶 → 🟡 在途事务一键接棒 → 🟢
-现行规则默认折叠</strong>，砍除一切灰色寒暄套话。</li>
+保命红线置顶 → 🟡 在途事务按角色分派 → 🟢
+现行规则默认折叠</strong>，砍除一切灰色寒暄套话。在途层不再把“待负责人拍板的冲突”“待维护者归档的临时回执”混成接手人的待办，而是分成
+<strong>我的待办（仅 <code>action_owner</code> 为当前角色）</strong> 与
+<strong>我可盯防（他人负责，接手人可一键挂盯防，负责人拍板或维护者归档后自动通知）</strong>——所有权不转移，只把“何时该回来”变成可订阅事件。</li>
 </ul></li>
 </ol>
 <hr />
@@ -672,7 +653,7 @@ id="四产品设计与克制反目标做什么以及坚决不做什么">四、�
 </ul>
 <h3 id="为什么不是另一个哪些链路直接用现成产品">2.
 为什么不是另一个：哪些链路直接用现成产品</h3>
-<p><code>byte</code> 的护城河不是“再做一个文档库 / 向量检索 /
+<p><code>知更</code> 的护城河不是“再做一个文档库 / 向量检索 /
 通知中心”，而是<strong>效力状态机 +
 事件传播</strong>。因此我们主动把商品化链路让出去：</p>
 <table>
@@ -772,9 +753,9 @@ href="BENCHMARK-V1-REPORT.md">BENCHMARK-V1-REPORT.md</a>）：</p>
 <th style="text-align: left;">评测指标</th>
 <th style="text-align: center;"><code>Baseline</code><br>（共享文档库
 RAG + 关键词监控）</th>
-<th style="text-align: center;"><code>byte</code>
+<th style="text-align: center;"><code>知更</code>
 首轮封存<br>（<code>live-v11-r2</code> 零干预）</th>
-<th style="text-align: center;"><code>byte</code>
+<th style="text-align: center;"><code>知更</code>
 1轮契约优化后<br>（<code>live-v11-r2</code> + <code>opt1</code>）</th>
 </tr>
 </thead>
@@ -832,7 +813,7 @@ Count）</strong></td>
 </table>
 <blockquote>
 <p><strong>工程诚实复盘亮点</strong>：在首轮 <code>live-v11-r2</code>
-中，<code>byte</code> 有两道题（<code>C01/C03</code>）因多命名空间
+中，<code>知更</code> 有两道题（<code>C01/C03</code>）因多命名空间
 <code>namespace</code> 字段被模型顺手补全不一致而被 <code>qa.py</code>
 契约校验器拦截拒收（记 0 分）。这恰恰验证了系统
 <strong>Fail-Closed（宁可明确报错拒收，绝不放行未经精确引用绑定的文本）</strong>
@@ -843,7 +824,7 @@ Count）</strong></td>
 诚实能力边界（我们绝不假装 AI 能解决什么）</h3>
 <ul>
 <li><strong>无业务锚点的纯盲误传</strong>：当跨项目误传文档含有行业/事件特征（如
-<code>C01</code> 中的“餐饮商户、团购核销”）时，<code>byte</code>
+<code>C01</code> 中的“餐饮商户、团购核销”）时，<code>知更</code>
 可在回答期直接静态识破排斥；但若有人手滑把一句毫无主语的“即日起周期改为
 12 天”传进项目 A，AI 绝不瞎猜归属，而是靠触发项目 A 全员红色
 <code>breaking</code> 熔断横幅，倒逼人类负责人在 1
@@ -908,9 +889,10 @@ Codex）</strong>：在本人设定的任务卡、验收条件与预算内完成
 <li><p><strong>零配置单文件交互演示版（推荐评审直接打开）</strong></p>
 <ul>
 <li>直接双击打开提交包中的
-<strong><code>byte-demo.html</code></strong>（零后端依赖、无需配置 API
-Key、断网可用；四幕业务剧 + 四角色视角 + 逐步证据抽屉。关键回答逐字来自
-2026-12-02 真机运行记录，交互为演示编排，不调用模型；本离线版不包含 Live
+<strong><code>zhigeng-demo.html</code></strong>（零后端依赖、无需配置
+API Key、断网可用；四幕业务剧 + 四角色视角 +
+逐步证据抽屉。关键回答逐字来自 2026-12-02
+真机运行记录，交互为演示编排，不调用模型；本离线版不包含 Live
 API）。</li>
 </ul></li>
 <li><p><strong>本地全栈真实工作台（Python 3.11+
@@ -925,8 +907,8 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-
 即可体验完整「问答护栏 → 主动敲门 → 10秒口头回执 → 正式发文熔断 →
 交接桥排雷」全链路。</p></li>
 <li><p><strong>2–3 分钟演示视频</strong>：<a
-href="../demo/out/byte-demo.mp4">demo/out/byte-demo.mp4</a>（Playwright
-脚本录制，1080p，字幕，2:34）。</p></li>
+href="../demo/out/zhigeng-demo.mp4">demo/out/zhigeng-demo.mp4</a>（Playwright
+脚本录制，1080p，字幕，2:12）。</p></li>
 <li><p><strong>复现自动化契约测试与基准套件</strong></p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>python run_tests<span class="op">.</span><span class="fu">py</span></span>

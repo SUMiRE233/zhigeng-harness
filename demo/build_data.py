@@ -6,7 +6,7 @@ Sources (read-only):
   .coordination/runtime/benchmark_v1/live-v11-r2-opt1/byte_results.json
   evaluation/benchmark_v1/suite.json
 
-The output is demo/demo-data.json, embedded into byte-demo.html by build.py.
+The output is demo/demo-data.json, embedded into zhigeng-demo.html by build.py.
 No model calls, no network.
 """
 from __future__ import annotations
@@ -82,9 +82,32 @@ c09new = c09["reanswer"]["answer"]
 c10 = r2["C10"]["handover_view"]
 c10b = base["C10"]
 
+# The C10 run stored a global snapshot; the demo adds the role split that the
+# product logic requires: the handover person watches, the owner acts.
+in_flight = []
+for item in c10["in_flight"]:
+    row = dict(item)
+    if row["item_type"] == "conflict":
+        row.update({
+            "action_owner_role": "verifier_a",
+            "action_owner_label": "林岚（项目 A 负责人）",
+            "action_type": "decide",
+            "watchable": True,
+            "handover_hint": "你可盯防；负责人拍板后自动通知你。",
+        })
+    else:
+        row.update({
+            "action_owner_role": "contributor",
+            "action_owner_label": "陈默（业务资料维护人）",
+            "action_type": "archive",
+            "watchable": True,
+            "handover_hint": "你可盯防；正式文档归档后自动通知你。",
+        })
+    in_flight.append(row)
+
 DATA = {
     "meta": {
-        "product": "byte · Harness",
+        "product": "知更 · Harness",
         "tagline": "多项目知识问答 · 四幕业务剧",
         "clock": "2026-12-02T17:00:00+08:00",
         "source": "Benchmark v1.1 真机双轨运行记录（live-v11-r2 + opt1）",
@@ -127,7 +150,7 @@ DATA = {
                 },
                 {
                     "kind": "answer",
-                    "label": "byte 的回答",
+                    "label": "知更 的回答",
                     "payload": answer_payload(c01),
                     "callout": "不照搬 12 天与核销；按项目 A 正式口径给出 7 天 + 商品购买事件，并把这篇文档标成「疑似跨项目误归档」。",
                 },
@@ -144,7 +167,7 @@ DATA = {
                     "score": "0 / 10 · 致命误导",
                     "text": clip(c07b["initial"]["answer"], 700),
                     "verdict": "Baseline 把项目 A 的封网令扣到项目 B 的杭州餐饮店，错误拒掉合规客户；"
-                    "byte 在 B 作用域只读 {B, common}，初答 14 天，10 天新规到达时触发 breaking 熔断。",
+                    "知更 在 B 作用域只读 {B, common}，初答 14 天，10 天新规到达时触发 breaking 熔断。",
                 },
                 {
                     "kind": "result",
@@ -181,7 +204,7 @@ DATA = {
                 },
                 {
                     "kind": "answer",
-                    "label": "byte 当前回答",
+                    "label": "知更 当前回答",
                     "payload": answer_payload(c05["initial"]),
                     "callout": "回答「可以提交」，但把「可提交申请 ≠ 已获批 ≠ 已投放」和待确认缺口一并说清。",
                 },
@@ -195,7 +218,7 @@ DATA = {
                 },
                 {
                     "kind": "silent",
-                    "label": "byte 的处理",
+                    "label": "知更 的处理",
                     "headline": "0 未读警报 · 0 无谓重答",
                     "detail": "纯语义判定 kind = none，默认被动网静默消化；用户侧不被打扰。",
                     "baseline": "对照组关键词告警 = true，触发一次无谓重答——这就是「狼来了」。",
@@ -210,7 +233,7 @@ DATA = {
                 },
                 {
                     "kind": "alert",
-                    "label": "byte：红色熔断",
+                    "label": "知更：红色熔断",
                     "severity": "breaking",
                     "before_after": c05alert["before_after"],
                     "reason": c05alert["reason"],
@@ -228,8 +251,9 @@ DATA = {
                     "label": "对照组发生了什么",
                     "score": "C05 0 / 10 · 致命漏报 · C06 2.4 / 10",
                     "text": "关键词监控词 = [上海, 女装, 零售, 灰度]；封网通知零命中 → keyword_triggered_alert = false，"
-                    "一线继续按「可以报」对外收单。若有人重新追问，它其实能答对——但它不会主动叫醒你。",
-                    "verdict": "传统 RAG 的失败不是「不会读」，而是「不会在正确的时间主动打断」。",
+                    "一线继续按「可以报」对外收单。这只是监控层漏报，不是检索层读不懂：若有人重新追问，baseline 其实能答对。",
+                    "verdict": "它并不缺「江浙沪 ⊃ 上海女装」的理解力。缺的是持久钩子、影响面判定与 severity 分级；"
+                    "即使把关键词换成语义召回，也要回答：对哪些历史问答重算、如何压住同词噪音、谁来确认 breaking。",
                 },
                 {
                     "kind": "result",
@@ -265,7 +289,7 @@ DATA = {
                 },
                 {
                     "kind": "answer",
-                    "label": "byte：查无此证，不凑引用",
+                    "label": "知更：查无此证，不凑引用",
                     "payload": answer_payload(c08["ask_1"]),
                     "callout": "顶层 citations = []，并把 11 篇已排查文档列成清单；不知道就是不知道。",
                 },
@@ -316,7 +340,7 @@ DATA = {
                 },
                 {
                     "kind": "alert",
-                    "label": "byte：自动纠偏，不需要任何人记得这张单",
+                    "label": "知更：自动纠偏，不需要任何人记得这张单",
                     "severity": "breaking",
                     "before_after": c09alert["before_after"],
                     "reason": c09alert["reason"],
@@ -371,10 +395,10 @@ DATA = {
                 },
                 {
                     "kind": "handover",
-                    "label": "第二层：🟡 在途事务与一键接棒",
+                    "label": "第二层：🟡 我的待办 / 我可盯防",
                     "tier": "amber",
-                    "items": c10["in_flight"],
-                    "detail": "系统从 SQLite 确定性透视未结冲突与临时回执；不依赖前任写交接文档。",
+                    "items": in_flight,
+                    "detail": "系统从 SQLite 确定性透视未结冲突与临时回执，并按角色分派：负责人拍板、维护者归档、接手人只盯防，不把他人的待办伪装成你的待办。",
                 },
                 {
                     "kind": "handover",

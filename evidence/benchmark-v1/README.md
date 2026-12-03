@@ -12,7 +12,7 @@
 | 文件 | 内容 |
 | :--- | :--- |
 | `baseline_results_r2.json` | Baseline 12 次调用的逐题输入/输出 |
-| `byte_results_r2.json` | byte 首轮 18 次调用的逐题结果（含 C01/C03 契约拒收、C05 摘要覆盖） |
+| `byte_results_r2.json` | 知更 首轮 18 次调用的逐题结果（含 C01/C03 契约拒收、C05 摘要覆盖） |
 | `byte_results_opt1.json` | 1 轮局部复测（C01/C03/C05/C06，6 次调用） |
 | `call_log_r2.json` / `call_log_opt1.json` | 每次真实调用的账本（时间、动作、调用数） |
 | `manifest_r2.json` / `manifest_opt1.json` | 运行清单 |

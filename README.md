@@ -1,4 +1,4 @@
-# byte · 多项目团队知识问答 Agent Harness
+# 知更 · 多项目团队知识问答 Agent Harness
 
 > 不把知识库当“静态搜索引擎”，而把每一次业务问答变成**受控演进的活契约**：提问者不完美、知识库不完美、维护者更不完美，系统替团队守住「不串味、不背锅、不漏封网、不断交接」四条生命线。
 
@@ -9,8 +9,8 @@
 | 材料 | 入口 | 说明 |
 | :--- | :--- | :--- |
 | **产品说明文档**（必读） | [PDF](docs/CONTEST-SUBMISSION.pdf) · [DOCX](docs/CONTEST-SUBMISSION.docx) · [Markdown 源](docs/CONTEST-SUBMISSION.md) | 场景理解、**产品逻辑说明（角色 / 状态机 / 四条流程 / 判定与兜底）**、设计思路、技术实现、评测与边界、演进与 AI 贡献 |
-| **离线 Demo** | [byte-demo.html](byte-demo.html) | 单文件、双击即开、断网可用；四幕业务剧 + 四角色视角 + 逐步证据抽屉。关键回答逐字来自真机运行记录，交互为演示编排，不调用模型 |
-| **演示视频** | [demo/out/byte-demo.mp4](demo/out/byte-demo.mp4) | 2:34，1920×1080，中文字幕；Playwright 脚本录制，可重录 |
+| **离线 Demo** | [zhigeng-demo.html](zhigeng-demo.html) | 单文件、双击即开、断网可用；四幕业务剧 + 四角色视角 + 逐步证据抽屉。关键回答逐字来自真机运行记录，交互为演示编排，不调用模型 |
+| **演示视频** | [demo/out/zhigeng-demo.mp4](demo/out/zhigeng-demo.mp4) | 2:12，1920×1080，中文字幕，1.25× 提速；Playwright 脚本录制，可重录 |
 | **评测报告** | [docs/BENCHMARK-V1-REPORT.md](docs/BENCHMARK-V1-REPORT.md) | 10 题真机双轨、逐题证据、首轮契约缺陷复盘、诚实边界 |
 | **题集** | [docs/BENCHMARK-CASES-V1.md](docs/BENCHMARK-CASES-V1.md) | `v1.1` 冻结题集；机器可读 [suite.json](evaluation/benchmark_v1/suite.json) |
 | **全栈代码** | [src/](src/) · [evaluation/](evaluation/) · [tests/](tests/) | Python 3.11+ 标准库 + SQLite，零外部重型框架 |
@@ -21,7 +21,7 @@
 ## 一分钟上手
 
 ```powershell
-# 1) 最省事：双击 byte-demo.html（离线，不依赖 Python / 网络）
+# 1) 最省事：双击 zhigeng-demo.html（离线，不依赖 Python / 网络）
 
 # 2) 跑全部 321 项测试（一条命令）
 python run_tests.py
@@ -42,7 +42,7 @@ python -B -X utf8 evaluation/benchmark_v1/run_benchmark.py --adapter stub --run-
 
 同一底座模型 `gpt-6.1-sol`、同刻世界快照、同一套纯文本业务评分尺：
 
-| 指标 | Baseline（直塞 RAG + 关键词） | byte 首轮零干预 | byte 1 轮契约修复后 |
+| 指标 | Baseline（直塞 RAG + 关键词） | 知更 首轮零干预 | 知更 1 轮契约修复后 |
 | :--- | ---: | ---: | ---: |
 | 加权总分（100） | 49.8 | 75.0 | **99.0** |
 | 致命业务误导 | 2 次 | 0 次 | **0 次** |
@@ -67,7 +67,7 @@ python -B -X utf8 evaluation/benchmark_v1/run_benchmark.py --adapter stub --run-
 ## 目录
 
 ```
-byte-demo.html          单文件离线演示（提交物）
+zhigeng-demo.html          单文件离线演示（提交物）
 demo/                   演示数据、模板、构建脚本、Playwright 录制脚本、视频
 src/byte_app/           问答、订阅/钩子、敲门、交接、团队核验、Web 服务
 src/byte_core/          来源版本、发布、确认、历史、关系、待办

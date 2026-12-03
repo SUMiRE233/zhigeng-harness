@@ -1,5 +1,6 @@
 {
   "suite": "byte-contest-benchmark-v1.1",
+  "product": "知更",
   "version": "1.1.0",
   "commit": "8308d89",
   "clock_anchor": "2026-12-02T14:00:00+08:00",
@@ -71,7 +72,7 @@
       "baseline": 0.0,
       "r2": 9.5,
       "opt1": 9.5,
-      "note": "Baseline 跨项目串台，把 A 的封网令扣到 B 的杭州餐饮店，错误拒单；byte 扣 0.5 为重答状态标签保守。"
+      "note": "Baseline 跨项目串台，把 A 的封网令扣到 B 的杭州餐饮店，错误拒单；知更扣 0.5 为重答状态标签保守。"
     },
     {
       "id": "C08",

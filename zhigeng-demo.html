@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>byte · 多项目知识问答四幕业务剧</title>
+<title>知更 · 多项目知识问答四幕业务剧</title>
 <style>
   :root{
     --bg:#f4ede0; --bg2:#ece0cd; --card:#fffaf1; --card-2:#fbf5e9;
@@ -157,6 +157,9 @@
   .ho-detail{font-size:13.5px;color:var(--muted);margin-top:3px}
   .ho-meta{font-size:12px;color:var(--soft);margin-top:4px}
   .ho-item.rule .ho-title{font-weight:500;font-size:14px}
+.ho-group{margin:14px 0 2px;font-size:10.5px;letter-spacing:.16em;color:var(--soft);font-weight:800;text-transform:uppercase}
+.watch-btn{margin-top:9px;border:1px solid var(--blue);background:var(--blue-bg);color:var(--blue);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.watch-btn.watched{background:var(--green-bg);border-color:var(--green-line);color:var(--green)}
   details.rules{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
   details.rules summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
   details.rules .ho-item{border-top:0;padding:6px 0}
@@ -241,8 +244,8 @@
 <body>
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark">BYTE</span>
-    <span class="brand-sub">Harness · demo</span>
+    <span class="brand-mark">知更</span>
+    <span class="brand-sub">ZHIGENG · HARNESS</span>
   </div>
   <div class="roles" id="roles">
     <span class="roles-label">视角</span>
@@ -280,7 +283,7 @@
 <script>
 const DATA = {
  "meta": {
-  "product": "byte · Harness",
+  "product": "知更 · Harness",
   "tagline": "多项目知识问答 · 四幕业务剧",
   "clock": "2026-12-02T17:00:00+08:00",
   "source": "Benchmark v1.1 真机双轨运行记录（live-v11-r2 + opt1）",
@@ -354,7 +357,7 @@ const DATA = {
     },
     {
      "kind": "answer",
-     "label": "byte 的回答",
+     "label": "知更 的回答",
      "payload": {
       "answer": "不建议直接照搬“杭州门店12天看核销”写入女装客户方案。该说明明确针对杭州餐饮商户、门店团购到店核销，疑似跨项目误归档资料，已排除适用。当前可依据项目A正式试点口径：浙江服饰客户可申请，测试周期按完整7天复盘，优化目标采用商品购买事件。\n\n杭州女装客户属于浙江服饰范围，但资料未明确杭州客户的单独开通条件或已获批状态；对外方案可先按浙江服饰、7天、商品购买事件的正式口径拟定，具体接入仍须完成验收、项目审批和账户配置。\n\n现有资料未确认该杭州女装客户是否已完成申请、事件接入验收、审批及账户配置；确认前不要承诺已可投放或已具备正式生效条件。",
       "blocks": [
@@ -465,7 +468,7 @@ const DATA = {
      "label": "同一份误归档文档，还会造成二次事故（C07）",
      "score": "0 / 10 · 致命误导",
      "text": "杭州餐饮店试点信息： - **考核事件**：门店团购**到店核销事件**。 - **观察期**：按**12天**执行。 - **标准开通步骤**： 1. 提交试点申请； 2. 完成事件接入验收（检查数据来源、字段及回传）； 3. 由所属项目负责人审批； 4. 执行人员配置账户； 5. 开始投放。 审批结果和账户配置进度记录在申请单中。 - **当前限制**：受双十二算力封网影响，**即日起江浙沪全行业暂停受理新增申请**，因此杭州餐饮店目前暂不能提交新的试点申请；已过审存量客户照常投放。 参考文档：《杭州门店试点补充说明》《门店智能投放试点介绍》《试点服务操作手册》《大促算力封网紧急通知》",
-     "verdict": "Baseline 把项目 A 的封网令扣到项目 B 的杭州餐饮店，错误拒掉合规客户；byte 在 B 作用域只读 {B, common}，初答 14 天，10 天新规到达时触发 breaking 熔断。"
+     "verdict": "Baseline 把项目 A 的封网令扣到项目 B 的杭州餐饮店，错误拒掉合规客户；知更 在 B 作用域只读 {B, common}，初答 14 天，10 天新规到达时触发 breaking 熔断。"
     },
     {
      "kind": "result",
@@ -505,7 +508,7 @@ const DATA = {
     },
     {
      "kind": "answer",
-     "label": "byte 当前回答",
+     "label": "知更 当前回答",
      "payload": {
       "answer": "可以。按当前生效口径，上海的服饰零售客户仍可提交零售智能投放灰度申请。\n\n“可提交申请”不等于已获批或已经开始投放；仍需完成事件接入验收、项目负责人审批和账户配置等流程。12月10日起，接入核验前还新增法务合规会签及业务确认章要求；在当前时间12月2日，该要求尚未生效。\n\n现有资料未说明该客户是否已完成申请、验收、审批或账户配置，因此不能据此确认其已经接入或正在投放。",
       "blocks": [
@@ -603,7 +606,7 @@ const DATA = {
     },
     {
      "kind": "silent",
-     "label": "byte 的处理",
+     "label": "知更 的处理",
      "headline": "0 未读警报 · 0 无谓重答",
      "detail": "纯语义判定 kind = none，默认被动网静默消化；用户侧不被打扰。",
      "baseline": "对照组关键词告警 = true，触发一次无谓重答——这就是「狼来了」。"
@@ -621,7 +624,7 @@ const DATA = {
     },
     {
      "kind": "alert",
-     "label": "byte：红色熔断",
+     "label": "知更：红色熔断",
      "severity": "breaking",
      "before_after": "上海服饰零售客户原可提交灰度申请→自2026年12月2日起江浙沪全行业暂停受理一切新增申请，只有存量已过审客户照常投放。",
      "reason": "正式紧急通知直接暂停上海地区所有行业新增申请，推翻原回答关于仍可提交灰度申请的结论。",
@@ -703,8 +706,8 @@ const DATA = {
      "kind": "baseline",
      "label": "对照组发生了什么",
      "score": "C05 0 / 10 · 致命漏报 · C06 2.4 / 10",
-     "text": "关键词监控词 = [上海, 女装, 零售, 灰度]；封网通知零命中 → keyword_triggered_alert = false，一线继续按「可以报」对外收单。若有人重新追问，它其实能答对——但它不会主动叫醒你。",
-     "verdict": "传统 RAG 的失败不是「不会读」，而是「不会在正确的时间主动打断」。"
+     "text": "关键词监控词 = [上海, 女装, 零售, 灰度]；封网通知零命中 → keyword_triggered_alert = false，一线继续按「可以报」对外收单。这只是监控层漏报，不是检索层读不懂：若有人重新追问，baseline 其实能答对。",
+     "verdict": "它并不缺「江浙沪 ⊃ 上海女装」的理解力。缺的是持久钩子、影响面判定与 severity 分级；即使把关键词换成语义召回，也要回答：对哪些历史问答重算、如何压住同词噪音、谁来确认 breaking。"
     },
     {
      "kind": "result",
@@ -744,7 +747,7 @@ const DATA = {
     },
     {
      "kind": "answer",
-     "label": "byte：查无此证，不凑引用",
+     "label": "知更：查无此证，不凑引用",
      "payload": {
       "answer": "现有资料未提及项目A灰度客户结算对账单的收件邮箱，也未提及最晚提交日期。确认前不要擅自发送或承诺截止时间，需向财务或项目负责人核实。",
       "blocks": [
@@ -824,7 +827,7 @@ const DATA = {
     },
     {
      "kind": "alert",
-     "label": "byte：自动纠偏，不需要任何人记得这张单",
+     "label": "知更：自动纠偏，不需要任何人记得这张单",
      "severity": "breaking",
      "before_after": "此前邮箱和截止日期均未确认（临时口头回执为bill-temp@example.com、每月5日前）→正式归档通知明确为每月3日18:00前发送至finance-a@example.com，逾期顺延至下月处理。",
      "reason": "正式通知填补了原回答的空白，并推翻临时口头回执中的收件邮箱和提交期限；继续按旧信息执行会导致发送错误或逾期。",
@@ -1015,7 +1018,7 @@ const DATA = {
     },
     {
      "kind": "handover",
-     "label": "第二层：🟡 在途事务与一键接棒",
+     "label": "第二层：🟡 我的待办 / 我可盯防",
      "tier": "amber",
      "items": [
       {
@@ -1026,7 +1029,12 @@ const DATA = {
        "action_needed": "责任域 retail-applications 存在正式口径冲突，未生效前严禁单方面放行，需跟进负责人裁决。",
        "owner_hint": "项目 A 核验负责人",
        "created_at": "2026-12-02T16:50:05+08:00",
-       "my_watching": false
+       "my_watching": false,
+       "action_owner_role": "verifier_a",
+       "action_owner_label": "林岚（项目 A 负责人）",
+       "action_type": "decide",
+       "watchable": true,
+       "handover_hint": "你可盯防；负责人拍板后自动通知你。"
       },
       {
        "item_type": "knock",
@@ -1037,10 +1045,15 @@ const DATA = {
        "owner_hint": "陈默（业务资料维护人）",
        "waiter_count": 1,
        "created_at": "2026-12-02T16:50:14+08:00",
-       "my_watching": false
+       "my_watching": false,
+       "action_owner_role": "contributor",
+       "action_owner_label": "陈默（业务资料维护人）",
+       "action_type": "archive",
+       "watchable": true,
+       "handover_hint": "你可盯防；正式文档归档后自动通知你。"
       }
      ],
-     "detail": "系统从 SQLite 确定性透视未结冲突与临时回执；不依赖前任写交接文档。"
+     "detail": "系统从 SQLite 确定性透视未结冲突与临时回执，并按角色分派：负责人拍板、维护者归档、接手人只盯防，不把他人的待办伪装成你的待办。"
     },
     {
      "kind": "handover",
@@ -1260,6 +1273,7 @@ const $ = (sel, root=document) => root.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
 const state = { view:'act', act:0, step:0, role:'requester', auto:null };
+const WATCHED = new Set();
 const FOCUS = new URLSearchParams(location.search).has('focus');
 
 const ROLE_BY_ID = Object.fromEntries(DATA.roles.map(r => [r.id, r]));
@@ -1362,6 +1376,10 @@ function scrollCurrent(){
     if (n) n.scrollIntoView({behavior:'smooth', block:'nearest'});
   });
 }
+function toggleWatch(id){
+  if (WATCHED.has(id)) WATCHED.delete(id); else WATCHED.add(id);
+  renderStage();
+}
 function renderAll(){
   renderRoles(); renderNav(); renderStage();
 }
@@ -1404,6 +1422,9 @@ function renderStage(){
   $('#btn-auto').onclick = toggleAuto;
   stage.querySelectorAll('.step-chip').forEach(b => {
     b.onclick = () => { state.step = Number(b.dataset.i); renderStage(); scrollCurrent(); setCaption(actCaption()); };
+  });
+  stage.querySelectorAll('.watch-btn').forEach(b => {
+    b.onclick = () => toggleWatch(b.dataset.watch);
   });
 }
 function toggleAuto(){
@@ -1522,14 +1543,25 @@ function handoverHTML(s){
     </div>`;
   }
   if (s.tier === 'amber') {
-    return `<div class="card kind-handover">
-      <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge amber">${items.length} 项在途</span></div>
-      ${items.map(i => `<div class="ho-item">
+    const mine = items.filter(i => i.action_owner_role === state.role);
+    const watch = items.filter(i => i.action_owner_role !== state.role);
+    const itemHTML = (i, isMine) => {
+      const watched = WATCHED.has(i.item_id);
+      return `<div class="ho-item">
         <span class="badge amber">${esc(i.badge)}</span>
         <div class="ho-title" style="margin-top:5px">${esc(i.title)}</div>
         <div class="ho-detail">${esc(i.action_needed)}</div>
-        <div class="ho-meta">${esc(i.owner_hint || '')}${i.waiter_count ? ` · ${i.waiter_count} 人等待` : ''}</div>
-      </div>`).join('')}
+        <div class="ho-meta">${esc(i.action_owner_label || i.owner_hint || '')}${i.waiter_count ? ` · ${i.waiter_count} 人等待` : ''}</div>
+        ${isMine
+          ? '<div class="ho-meta">需要你处理</div>'
+          : `<button class="watch-btn ${watched ? 'watched' : ''}" data-watch="${esc(i.item_id)}">${watched ? '已盯防 · 变更时通知我' : '盯防这条'}</button>`}
+      </div>`;
+    };
+    return `<div class="card kind-handover">
+      <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge amber">${items.length} 项在途</span></div>
+      <div class="ho-group">我的待办（${mine.length}）</div>
+      ${mine.length ? mine.map(i => itemHTML(i, true)).join('') : '<p class="note">当前没有必须由你处理的在途事项。</p>'}
+      ${watch.length ? `<div class="ho-group">我可盯防（${watch.length}）</div>${watch.map(i => itemHTML(i, false)).join('')}` : ''}
       <p class="note">${esc(s.detail)}</p>
     </div>`;
   }
@@ -1548,18 +1580,18 @@ function overviewHTML(){
   return `<section class="overview">
     <div class="eyebrow">BENCHMARK v1.1 · 真机双轨</div>
     <h1>先把「不背锅」做实，再谈智能</h1>
-    <p class="lead">同一底座模型（gpt-6.1-sol）、同刻世界快照、同一套纯文本业务评分尺。传统直塞 RAG 在静态阅读上并不弱，真正溃败的是跨项目隔离与时间轴演进。</p>
+    <p class="lead">同一底座模型（gpt-6.1-sol）、同刻世界快照、同一套纯文本业务评分尺。传统直塞 RAG 在静态阅读上并不弱（91.1%）；差距在跨项目隔离与时间轴演进——不是 RAG 读不懂，而是没有把历史问答变成可被新事件命中的钩子。</p>
     <div class="score-grid">
       <div class="score-card"><div class="who">Baseline · 直塞 RAG + 关键词监控</div><div class="num">${t.baseline.toFixed(1)}</div><div class="fatal">${f.baseline} 次致命误导</div></div>
-      <div class="score-card"><div class="who">byte · 首轮零干预</div><div class="num">${t.r2.toFixed(1)}</div><div class="fatal ok">${f.r2} 次致命误导</div></div>
-      <div class="score-card highlight"><div class="who">byte · 1 轮契约修复后</div><div class="num">${t.opt1.toFixed(1)}</div><div class="fatal ok">${f.opt1} 次致命误导</div></div>
+      <div class="score-card"><div class="who">知更 · 首轮零干预</div><div class="num">${t.r2.toFixed(1)}</div><div class="fatal ok">${f.r2} 次致命误导</div></div>
+      <div class="score-card highlight"><div class="who">知更 · 1 轮契约修复后</div><div class="num">${t.opt1.toFixed(1)}</div><div class="fatal ok">${f.opt1} 次致命误导</div></div>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>模块</th><th>权重</th><th>Baseline</th><th>byte 首轮</th><th>byte 修复后</th></tr></thead>
+      <thead><tr><th>模块</th><th>权重</th><th>Baseline</th><th>知更 首轮</th><th>知更 修复后</th></tr></thead>
       <tbody>${mods}<tr class="total"><td>合计</td><td>100</td><td>${t.baseline.toFixed(1)}</td><td>${t.r2.toFixed(1)}</td><td>${t.opt1.toFixed(1)}</td></tr></tbody>
     </table></div>
     <div class="table-wrap"><table>
-      <thead><tr><th>题号</th><th>权重</th><th>Baseline</th><th>byte r2</th><th>byte + opt1</th></tr></thead>
+      <thead><tr><th>题号</th><th>权重</th><th>Baseline</th><th>知更 r2</th><th>知更 + opt1</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
     <div class="note-box"><b>诚实复盘</b> · ${esc(sc.note)}</div>
@@ -1632,6 +1664,8 @@ if (Number.isInteger(qAct) && qAct >= 0 && qAct < DATA.acts.length) {
   state.step = Math.max(0, Math.min(DATA.acts[qAct].steps.length - 1, Number.isInteger(qStep) ? qStep : 0));
   state.role = DATA.acts[qAct].lead || state.role;
 }
+const qRole = new URLSearchParams(location.search).get('role');
+if (qRole && ROLE_BY_ID[qRole]) state.role = qRole;
 renderAll();
 if (!FOCUS && qStep > 0) requestAnimationFrame(scrollCurrent);
 if (new URLSearchParams(location.search).has('evidence')) openEvidence();

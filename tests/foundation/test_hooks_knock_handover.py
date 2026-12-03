@@ -321,6 +321,16 @@ class FoundationTests(unittest.TestCase):
         self.assertIn("cross_project_trap", categories)
         self.assertTrue(any(item["item_id"] == kid for item in hv1["in_flight"]))
         self.assertTrue(len(hv1["baseline_rules"]) >= 1)
+        # Handover person is not the action owner of the conflict / provisional / knock;
+        # every in-flight item must be watch-only for them, with a structured owner label.
+        self.assertTrue(all(item.get("watchable") is True for item in hv1["in_flight"]))
+        self.assertTrue(all(item.get("my_action") is False for item in hv1["in_flight"]))
+        self.assertTrue(all(item.get("action_owner_label") for item in hv1["in_flight"]))
+        self.assertTrue(all(item.get("action_type") in {"decide", "archive", "reply"} for item in hv1["in_flight"]))
+        self.as_role("contributor")
+        hv_contrib = self.demo.handle("handover_view", {"project": "A"})
+        self.assertTrue(any(item.get("my_action") is True and item["item_type"] == "knock" for item in hv_contrib["in_flight"]))
+        self.as_role("handover")
 
         hv2 = self.demo.handle("handover_view", {"project": "A"})
         self.assertTrue(hv2["cached"])

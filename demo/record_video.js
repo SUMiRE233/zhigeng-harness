@@ -1,4 +1,4 @@
-/* Record a 2:20-ish 1080p walkthrough of byte-demo.html with captions.
+/* Record a 2:20-ish 1080p walkthrough of zhigeng-demo.html with captions.
  * Uses local Chrome (channel: chrome) + Playwright video, then ffmpeg-static to mp4.
  * Run from anywhere: node demo/record_video.js
  */
@@ -12,12 +12,12 @@ const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
-const URL = pathToFileURL(path.join(ROOT, 'byte-demo.html')).href + '?video=1&focus=1';
+const URL = pathToFileURL(path.join(ROOT, 'zhigeng-demo.html')).href + '?video=1&focus=1';
 
 const scenes = [
   { act: 0, step: 0, ms: 7000, caption: '四幕业务剧：同一个大模型，为什么业务团队还是天天踩雷？' },
   { act: 0, step: 1, ms: 8000, caption: '项目 A 目录里，混进了项目 B 的「12 天核销」说明。' },
-  { act: 0, step: 2, ms: 11000, caption: 'byte：识破误归档，守住 7 天周期 + 商品购买事件。' },
+  { act: 0, step: 2, ms: 11000, caption: '知更：识破误归档，守住 7 天周期 + 商品购买事件。' },
   { act: 0, step: 4, ms: 10000, caption: '对照组：把 A 的封网令扣到 B 的餐饮店，错误拒掉合规客户。' },
   { act: 1, step: 0, ms: 6500, caption: '下午 2 点：上海女装客户还能报零售灰度吗？当前答案：可以。' },
   { act: 1, step: 3, ms: 8500, caption: '高频同词碎片：0 未读警报，0 无谓重答。' },
@@ -29,9 +29,10 @@ const scenes = [
   { act: 2, step: 7, ms: 9000, caption: '正式文件入库：自动纠偏，新旧邮箱与期限逐项列出。' },
   { act: 2, step: 8, ms: 8000, caption: '正式口径生效；冲突候选保留，建议财务确认。' },
   { act: 3, step: 1, ms: 10000, caption: '交接：红线置顶，在途次之，现行规则折叠。' },
-  { act: 3, step: 4, ms: 9000, caption: '对照组漏掉误归档暗雷；byte 零遗漏接棒。' },
+  { act: 3, step: 2, ms: 7000, caption: '在途事务按角色分派：我的待办 / 我可盯防；盯防后变更自动通知。' },
+  { act: 3, step: 4, ms: 9000, caption: '对照组漏掉误归档暗雷；知更 零遗漏接棒。' },
   { overview: true, ms: 8000, caption: '49.8 → 75.0 → 99.0；致命误导 2 次 → 0 次。作者自评，不是独立盲评。' },
-  { overview: true, ms: 6000, caption: '不假装能解决：盲误传、中间态泛化、规模边界。' },
+  { overview: true, ms: 9000, caption: '不假装能解决：盲误传、中间态泛化、规模边界。' },
 ];
 
 (async () => {
@@ -67,13 +68,23 @@ const scenes = [
   await context.close();
   await browser.close();
   const webm = await video.path();
-  const mp4 = path.join(OUT, 'byte-demo.mp4');
+  const raw = path.join(OUT, 'zhigeng-demo-raw.mp4');
+  const mp4 = path.join(OUT, 'zhigeng-demo.mp4');
   console.log('webm:', webm);
   execFileSync(ffmpeg, [
     '-y', '-i', webm,
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+    raw,
+  ], { stdio: 'inherit' });
+  // 1.25x: 1.5x would drop the current cut below the 2-minute floor.
+  execFileSync(ffmpeg, [
+    '-y', '-i', raw,
+    '-filter:v', 'setpts=0.8*PTS', '-an', '-r', '30',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
+    '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     mp4,
   ], { stdio: 'inherit' });
+  fs.unlinkSync(raw);
   console.log('mp4:', mp4, `(${(fs.statSync(mp4).size / 1024 / 1024).toFixed(1)} MB)`);
 })().catch((e) => { console.error(e); process.exit(1); });

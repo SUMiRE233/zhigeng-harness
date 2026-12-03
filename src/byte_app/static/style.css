@@ -1195,6 +1195,14 @@ input[type=checkbox] {
   gap: 12px;
 }
 
+.inflight-group-title {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  letter-spacing: .14em;
+  color: #8a7a63;
+  text-transform: uppercase;
+}
+
 .inflight-bar {
   background: #f3ece0;
   border-radius: 18px;

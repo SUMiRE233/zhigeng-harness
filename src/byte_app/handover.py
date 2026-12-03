@@ -239,6 +239,7 @@ class HandoverBridge:
                 if eff and instant(eff) > instant(now):
                     future_note = f"（已拍板但将于 {eff[:10]} 生效，当前仍处过渡期）"
             watching = any(s.get("adopted_from") == f"conflict:{task['task_id']}" or s["record_id"] == task["record_id"] for s in my_active_subs)
+            conflict_owner = self.team.policy(task["owner"], now)
             items.append({
                 "item_type": "conflict",
                 "item_id": task["task_id"],
@@ -246,6 +247,13 @@ class HandoverBridge:
                 "title": task["candidate"]["summary"] + future_note,
                 "action_needed": f"责任域 {task['scope']} 存在正式口径冲突，未生效前严禁单方面放行，需跟进负责人裁决。",
                 "owner_hint": f"项目 {project} 核验负责人",
+                "action_owner": task["owner"],
+                "action_owner_role": conflict_owner["role"] if conflict_owner else "verifier",
+                "action_owner_label": conflict_owner["label"] if conflict_owner else f"项目 {project} 核验负责人",
+                "action_type": "decide",
+                "my_action": task["owner"] == actor_principal,
+                "watchable": True,
+                "handover_hint": "这是你的待办：请给出正式裁决。" if task["owner"] == actor_principal else "你可盯防；负责人拍板后自动通知你。",
                 "created_at": task["created_at"],
                 "my_watching": watching,
             })
@@ -259,6 +267,7 @@ class HandoverBridge:
             watching = view["my_watching"] or any(s.get("provisional_knock_id") == view["knock_id"] for s in my_active_subs)
             if view["status"] == "provisional_replied":
                 prov = view["provisional_reply"]
+                prov_owner = self.team.policy(prov["replied_by"], now)
                 items.append({
                     "item_type": "knock",
                     "item_id": view["knock_id"],
@@ -266,11 +275,19 @@ class HandoverBridge:
                     "title": f"缺口「{view['gap']}」目前仅靠口头回执顶替",
                     "action_needed": f"临时口径（{prov['replied_by_label']}）：{prov['text']} —— 尚未发正式文件，需盯防正式归档或变更。",
                     "owner_hint": prov["replied_by_label"],
+                    "action_owner": prov["replied_by"],
+                    "action_owner_role": prov_owner["role"] if prov_owner else "contributor",
+                    "action_owner_label": prov["replied_by_label"],
+                    "action_type": "archive",
+                    "my_action": prov["replied_by"] == actor_principal,
+                    "watchable": True,
+                    "handover_hint": "这是你的待办：请把正式文档归档。" if prov["replied_by"] == actor_principal else "你可盯防；正式文档归档后自动通知你。",
                     "waiter_count": view["waiter_count"],
                     "created_at": prov["replied_at"],
                     "my_watching": watching,
                 })
             else:
+                knock_owner = self.team.policy(view["target_principal"], now)
                 items.append({
                     "item_type": "knock",
                     "item_id": view["knock_id"],
@@ -278,6 +295,13 @@ class HandoverBridge:
                     "title": f"待补缺口：{view['gap']}",
                     "action_needed": f"已向 {view['target_label']} 敲门待回复。" + (f" 保守兜底：{view['safe_fallback']}" if view.get("safe_fallback") else ""),
                     "owner_hint": view["target_label"],
+                    "action_owner": view["target_principal"],
+                    "action_owner_role": knock_owner["role"] if knock_owner else "contributor",
+                    "action_owner_label": view["target_label"],
+                    "action_type": "reply",
+                    "my_action": view["target_principal"] == actor_principal,
+                    "watchable": True,
+                    "handover_hint": "这是你的待办：请回复该缺口。" if view["target_principal"] == actor_principal else "你可盯防；目标维护者回复后自动通知你。",
                     "waiter_count": view["waiter_count"],
                     "created_at": view["created_at"],
                     "my_watching": watching,

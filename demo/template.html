@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>byte · 多项目知识问答四幕业务剧</title>
+<title>知更 · 多项目知识问答四幕业务剧</title>
 <style>
   :root{
     --bg:#f4ede0; --bg2:#ece0cd; --card:#fffaf1; --card-2:#fbf5e9;
@@ -157,6 +157,9 @@
   .ho-detail{font-size:13.5px;color:var(--muted);margin-top:3px}
   .ho-meta{font-size:12px;color:var(--soft);margin-top:4px}
   .ho-item.rule .ho-title{font-weight:500;font-size:14px}
+.ho-group{margin:14px 0 2px;font-size:10.5px;letter-spacing:.16em;color:var(--soft);font-weight:800;text-transform:uppercase}
+.watch-btn{margin-top:9px;border:1px solid var(--blue);background:var(--blue-bg);color:var(--blue);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.watch-btn.watched{background:var(--green-bg);border-color:var(--green-line);color:var(--green)}
   details.rules{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
   details.rules summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
   details.rules .ho-item{border-top:0;padding:6px 0}
@@ -241,8 +244,8 @@
 <body>
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark">BYTE</span>
-    <span class="brand-sub">Harness · demo</span>
+    <span class="brand-mark">知更</span>
+    <span class="brand-sub">ZHIGENG · HARNESS</span>
   </div>
   <div class="roles" id="roles">
     <span class="roles-label">视角</span>
@@ -284,6 +287,7 @@ const $ = (sel, root=document) => root.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
 const state = { view:'act', act:0, step:0, role:'requester', auto:null };
+const WATCHED = new Set();
 const FOCUS = new URLSearchParams(location.search).has('focus');
 
 const ROLE_BY_ID = Object.fromEntries(DATA.roles.map(r => [r.id, r]));
@@ -386,6 +390,10 @@ function scrollCurrent(){
     if (n) n.scrollIntoView({behavior:'smooth', block:'nearest'});
   });
 }
+function toggleWatch(id){
+  if (WATCHED.has(id)) WATCHED.delete(id); else WATCHED.add(id);
+  renderStage();
+}
 function renderAll(){
   renderRoles(); renderNav(); renderStage();
 }
@@ -428,6 +436,9 @@ function renderStage(){
   $('#btn-auto').onclick = toggleAuto;
   stage.querySelectorAll('.step-chip').forEach(b => {
     b.onclick = () => { state.step = Number(b.dataset.i); renderStage(); scrollCurrent(); setCaption(actCaption()); };
+  });
+  stage.querySelectorAll('.watch-btn').forEach(b => {
+    b.onclick = () => toggleWatch(b.dataset.watch);
   });
 }
 function toggleAuto(){
@@ -546,14 +557,25 @@ function handoverHTML(s){
     </div>`;
   }
   if (s.tier === 'amber') {
-    return `<div class="card kind-handover">
-      <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge amber">${items.length} 项在途</span></div>
-      ${items.map(i => `<div class="ho-item">
+    const mine = items.filter(i => i.action_owner_role === state.role);
+    const watch = items.filter(i => i.action_owner_role !== state.role);
+    const itemHTML = (i, isMine) => {
+      const watched = WATCHED.has(i.item_id);
+      return `<div class="ho-item">
         <span class="badge amber">${esc(i.badge)}</span>
         <div class="ho-title" style="margin-top:5px">${esc(i.title)}</div>
         <div class="ho-detail">${esc(i.action_needed)}</div>
-        <div class="ho-meta">${esc(i.owner_hint || '')}${i.waiter_count ? ` · ${i.waiter_count} 人等待` : ''}</div>
-      </div>`).join('')}
+        <div class="ho-meta">${esc(i.action_owner_label || i.owner_hint || '')}${i.waiter_count ? ` · ${i.waiter_count} 人等待` : ''}</div>
+        ${isMine
+          ? '<div class="ho-meta">需要你处理</div>'
+          : `<button class="watch-btn ${watched ? 'watched' : ''}" data-watch="${esc(i.item_id)}">${watched ? '已盯防 · 变更时通知我' : '盯防这条'}</button>`}
+      </div>`;
+    };
+    return `<div class="card kind-handover">
+      <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge amber">${items.length} 项在途</span></div>
+      <div class="ho-group">我的待办（${mine.length}）</div>
+      ${mine.length ? mine.map(i => itemHTML(i, true)).join('') : '<p class="note">当前没有必须由你处理的在途事项。</p>'}
+      ${watch.length ? `<div class="ho-group">我可盯防（${watch.length}）</div>${watch.map(i => itemHTML(i, false)).join('')}` : ''}
       <p class="note">${esc(s.detail)}</p>
     </div>`;
   }
@@ -572,18 +594,18 @@ function overviewHTML(){
   return `<section class="overview">
     <div class="eyebrow">BENCHMARK v1.1 · 真机双轨</div>
     <h1>先把「不背锅」做实，再谈智能</h1>
-    <p class="lead">同一底座模型（gpt-6.1-sol）、同刻世界快照、同一套纯文本业务评分尺。传统直塞 RAG 在静态阅读上并不弱，真正溃败的是跨项目隔离与时间轴演进。</p>
+    <p class="lead">同一底座模型（gpt-6.1-sol）、同刻世界快照、同一套纯文本业务评分尺。传统直塞 RAG 在静态阅读上并不弱（91.1%）；差距在跨项目隔离与时间轴演进——不是 RAG 读不懂，而是没有把历史问答变成可被新事件命中的钩子。</p>
     <div class="score-grid">
       <div class="score-card"><div class="who">Baseline · 直塞 RAG + 关键词监控</div><div class="num">${t.baseline.toFixed(1)}</div><div class="fatal">${f.baseline} 次致命误导</div></div>
-      <div class="score-card"><div class="who">byte · 首轮零干预</div><div class="num">${t.r2.toFixed(1)}</div><div class="fatal ok">${f.r2} 次致命误导</div></div>
-      <div class="score-card highlight"><div class="who">byte · 1 轮契约修复后</div><div class="num">${t.opt1.toFixed(1)}</div><div class="fatal ok">${f.opt1} 次致命误导</div></div>
+      <div class="score-card"><div class="who">知更 · 首轮零干预</div><div class="num">${t.r2.toFixed(1)}</div><div class="fatal ok">${f.r2} 次致命误导</div></div>
+      <div class="score-card highlight"><div class="who">知更 · 1 轮契约修复后</div><div class="num">${t.opt1.toFixed(1)}</div><div class="fatal ok">${f.opt1} 次致命误导</div></div>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>模块</th><th>权重</th><th>Baseline</th><th>byte 首轮</th><th>byte 修复后</th></tr></thead>
+      <thead><tr><th>模块</th><th>权重</th><th>Baseline</th><th>知更 首轮</th><th>知更 修复后</th></tr></thead>
       <tbody>${mods}<tr class="total"><td>合计</td><td>100</td><td>${t.baseline.toFixed(1)}</td><td>${t.r2.toFixed(1)}</td><td>${t.opt1.toFixed(1)}</td></tr></tbody>
     </table></div>
     <div class="table-wrap"><table>
-      <thead><tr><th>题号</th><th>权重</th><th>Baseline</th><th>byte r2</th><th>byte + opt1</th></tr></thead>
+      <thead><tr><th>题号</th><th>权重</th><th>Baseline</th><th>知更 r2</th><th>知更 + opt1</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
     <div class="note-box"><b>诚实复盘</b> · ${esc(sc.note)}</div>
@@ -656,6 +678,8 @@ if (Number.isInteger(qAct) && qAct >= 0 && qAct < DATA.acts.length) {
   state.step = Math.max(0, Math.min(DATA.acts[qAct].steps.length - 1, Number.isInteger(qStep) ? qStep : 0));
   state.role = DATA.acts[qAct].lead || state.role;
 }
+const qRole = new URLSearchParams(location.search).get('role');
+if (qRole && ROLE_BY_ID[qRole]) state.role = qRole;
 renderAll();
 if (!FOCUS && qStep > 0) requestAnimationFrame(scrollCurrent);
 if (new URLSearchParams(location.search).has('evidence')) openEvidence();

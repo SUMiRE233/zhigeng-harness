@@ -674,32 +674,52 @@ async function teamLoadHandover(forceRefresh = false) {
     calm.append(node("span", "当前无悬而未决的冲突或待归档临时回执。"));
     infBox.append(calm);
   } else {
-    value.in_flight.forEach((item, idx) => {
-      const bar = node("div", "");
-      bar.className = "inflight-bar" + (idx > 0 ? " secondary-bar" : "");
-      const left = node("div", "");
-      left.className = "inflight-left";
-      const badge = node("span", item.badge);
-      badge.className = "badge-amber-solid";
-      const title = node("span", item.title);
-      title.className = "inflight-title";
-      const sub = node("span", item.action_needed);
-      sub.className = "inflight-sub";
-      left.append(badge, title, sub);
-
-      const adoptBtn = node("button", item.my_watching ? "已接手盯防" : "一键接手盯防");
-      adoptBtn.className = item.my_watching ? "secondary compact-btn" : "compact-btn";
-      if (!item.my_watching) {
-        adoptBtn.addEventListener("click", () => run(async () => {
-          const res = await api("handover_adopt", {item_type: item.item_type, item_id: item.item_id});
-          await refresh();
-          await teamLoadHandover(false);
-          message(res.status === "adopted" ? "已接手该在途钩子！后续正式文档入库或负责人拍板将自动唤醒你。" : "接手已完成。");
-        }));
-      }
-      bar.append(left, adoptBtn);
-      infBox.append(bar);
-    });
+    const mine = value.in_flight.filter(item => item.my_action === true);
+    const watch = value.in_flight.filter(item => item.my_action !== true);
+    const renderGroup = (title, items, isMine) => {
+      if (!items.length) return;
+      const head = node("div", title);
+      head.className = "inflight-group-title";
+      infBox.append(head);
+      items.forEach((item, idx) => {
+        const bar = node("div", "");
+        bar.className = "inflight-bar" + (idx > 0 ? " secondary-bar" : "");
+        const left = node("div", "");
+        left.className = "inflight-left";
+        const badge = node("span", item.badge);
+        badge.className = "badge-amber-solid";
+        const title = node("span", item.title);
+        title.className = "inflight-title";
+        const sub = node("span", item.action_needed);
+        sub.className = "inflight-sub";
+        left.append(badge, title, sub);
+        if (isMine) {
+          const tag = node("span", "需要你处理");
+          tag.className = "badge-amber-solid";
+          bar.append(left, tag);
+        } else {
+          const adoptBtn = node("button", item.my_watching ? "已盯防" : "一键盯防");
+          adoptBtn.className = item.my_watching ? "secondary compact-btn" : "compact-btn";
+          if (!item.my_watching) {
+            adoptBtn.addEventListener("click", () => run(async () => {
+              const res = await api("handover_adopt", {item_type: item.item_type, item_id: item.item_id});
+              await refresh();
+              await teamLoadHandover(false);
+              message(res.status === "adopted" ? "已盯防该在途钩子；后续正式文档入库或负责人拍板将自动唤醒你。" : "盯防已完成。");
+            }));
+          }
+          bar.append(left, adoptBtn);
+        }
+        infBox.append(bar);
+      });
+    };
+    if (!mine.length) {
+      const calm = node("div", "当前没有必须由你处理的在途事项。");
+      calm.className = "inflight-bar secondary-bar";
+      infBox.append(calm);
+    }
+    renderGroup(`我的待办（${mine.length}）`, mine, true);
+    renderGroup(`我可盯防（${watch.length}）`, watch, false);
   }
 
   baseSummary.textContent = `现行安全铁律（${value.baseline_rules.length} 条稳定规则默认收起，按需展开）`;
