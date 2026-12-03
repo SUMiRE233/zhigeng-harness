@@ -16,8 +16,8 @@
 | `demo-data.json` | 四幕演示数据（真实文本 + 少量演示元信息） |
 | `template.html` | 单文件 HTML/CSS/JS 模板（含 `/*__DATA__*/` 占位） |
 | `build.py` | 注入数据，生成根目录 `zhigeng-demo.html` |
-| `record_video.js` | Playwright 驱动 demo 走 18 个镜头并录 1080p，再用 `ffmpeg-static` 转 mp4 并 1.25× 提速 |
-| `out/zhigeng-demo.mp4` | 2:12 演示视频（提交物，1.25× 提速后仍在 2–3 分钟区间） |
+| `record_video.js` | Playwright 驱动 demo 走 22 个镜头（含 4 张幕前报幕卡）并录 1080p，再用 `ffmpeg-static` 转 mp4 并 1.4× 提速 |
+| `out/zhigeng-demo.mp4` | 2:10 演示视频（提交物，22 镜头含幕前报幕卡，1.4× 提速后仍在 2–3 分钟区间） |
 
 ## 重建
 
