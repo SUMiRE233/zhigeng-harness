@@ -117,8 +117,7 @@ Harness</strong></p>
 <p><strong>一句话定位</strong>：不把知识库当“静态搜索引擎”，而把每一次业务问答变成<strong>受控演进的活契约</strong>——在<strong>提问者不完美、知识库不完美、维护者更不完美</strong>的真实多项目现场，替团队守住「不串味、不背锅、不漏封网、不断交接」四条生命线。</p>
 </blockquote>
 <hr />
-<h2 id="一页速览致业务产品评审负责人">0.
-一页速览（致业务产品评审负责人）</h2>
+<h2 id="一页速览">0. 一页速览</h2>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -127,7 +126,7 @@ Harness</strong></p>
 </colgroup>
 <thead>
 <tr>
-<th style="text-align: left;">评审维度</th>
+<th style="text-align: left;">维度</th>
 <th style="text-align: left;"><code>知更</code>
 的核心解法与交付成果</th>
 <th style="text-align: left;">量化实证 / 代码锚点</th>
@@ -188,7 +187,7 @@ href="../src/byte_app/handover.py">handover.py</a></td>
 SQLite WAL 事务账本 + 原生前端），单端口即开即用；配套 <strong>321
 项自动化契约与回归单测全绿</strong>（<code>python run_tests.py</code>
 一条命令） + 真实 <code>gpt-6.1-sol</code> 双轨 36
-次网关调用完整留痕审计。</td>
+次调用完整留痕审计。</td>
 <td style="text-align: left;"><code>tests/</code>
 全套自动化单测<br><code>evaluation/benchmark_v1/</code></td>
 </tr>
@@ -234,7 +233,7 @@ AI
 </ul></li>
 </ol>
 <hr />
-<h2 id="二产品逻辑说明必填核心">二、产品逻辑说明（必填核心）</h2>
+<h2 id="二产品逻辑说明">二、产品逻辑说明</h2>
 <blockquote>
 <p>如果只看一页：团队里的知识只有一个生命周期——<strong>进入、被引用、被质疑、被更新、被交接</strong>。<code>知更</code>
 不新增第 5 套流程，而是把现有文档库的生命周期显式化为 <strong>5
@@ -315,8 +314,7 @@ style="text-align: left;">粘贴正式文档、回一句话临时口径、发布
 <td style="text-align: left;"><strong>来源效力</strong></td>
 <td style="text-align: left;"><code>official</code> /
 <code>discussion</code> / <code>observation</code> /
-<code>provisional_knock_reply</code> / <code>unverified</code>（5
-类）</td>
+<code>provisional_knock_reply</code> / <code>unverified</code></td>
 <td style="text-align: left;">能不能作为对外承诺依据</td>
 </tr>
 <tr>
@@ -425,7 +423,7 @@ style="text-align: left;">现在是否生效、是否未来生效、是否已被
 → 红线置顶 → 在途事务按角色分派（我的待办 / 我可盯防）→
 现行规则折叠。</li>
 </ul>
-<h3 id="三个判定可审计">2.5 三个判定（可审计）</h3>
+<h3 id="三个判定">2.5 三个判定</h3>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -524,16 +522,6 @@ style="text-align: left;">读取时按当前授权过滤；历史引用保留并
 </tr>
 </tbody>
 </table>
-<h3 id="明确不做与产品逻辑同源的反目标">2.7
-明确不做（与产品逻辑同源的反目标）</h3>
-<ul>
-<li>不替人拍板：正式冲突只生成带双边原句的裁决工单，最终决定权在负责人。</li>
-<li>不伪造引用：查无此证就空引用 + 已排查清单，不拿无关手册充数。</li>
-<li>不做全员广播：默认 7 天被动网只唤醒 <code>breaking</code> /
-<code>adjustment</code>，<code>supplement</code> 静默。</li>
-<li>不让维护者手动关单：正式文件入库自动匹配原钩子，口径一致转正、冲突纠偏。</li>
-<li>不做前任手动打包：交接桥从底层状态确定性生成，前任零操作也可用。</li>
-</ul>
 <hr />
 <h2 id="三ai-创新性把静态问答升维为活契约agent-harness">三、AI
 创新性：把静态问答升维为「活契约」Agent Harness</h2>
@@ -634,8 +622,8 @@ Bridge）」</strong>
 <h2
 id="四产品设计与克制反目标做什么以及坚决不做什么">四、产品设计与克制反目标：做什么，以及坚决不做什么</h2>
 <p>面向高频高压的业务产品与运营团队，好工具的标准不是“按钮越多越专业”，而是<strong>认知负荷最低、关键风险最刺眼</strong>。</p>
-<h3 id="暖纸编辑部工作台editorial-workbench细节打磨">1.
-暖纸编辑部工作台（Editorial Workbench）细节打磨</h3>
+<h3 id="暖纸编辑部工作台editorial-workbench">1.
+暖纸编辑部工作台（Editorial Workbench）</h3>
 <ul>
 <li><strong>逐句 <code>&lt;mark&gt;</code>
 原句高亮与防凑数空引用</strong>：每一条业务结论（<code>conclusion</code>）与前提条件（<code>condition</code>）必须绑定
@@ -646,10 +634,7 @@ id="四产品设计与克制反目标做什么以及坚决不做什么">四、�
 回答“不知道”却在底下硬塞三篇无关手册充数的恶习。</li>
 <li><strong>效力徽章一眼辨真伪</strong>：引用区与通知流清晰区分
 <code>正式归档</code>、<code>例会讨论（未生效）</code>、<code>临时口头回执（待转正）</code>、<code>待核实线索</code>、<code>负责人正式裁决</code>
-五类语义徽章，严禁内部英文枚举裸露到界面。</li>
-<li><strong>呼吸态胶囊进度与单窗四角色走查</strong>：摒弃制造焦虑的读秒计时器，采用柔和呼吸圆点胶囊反馈当前阶段；顶栏内置自定义圆角角色切换器（提问运营王小雨
-/ 资料维护陈默 / 项目 A 负责人林岚 /
-接手新人林新），服务端严格按所选角色实时映射读写权限与待办徽标计数。</li>
+五类语义徽章。</li>
 </ul>
 <h3 id="为什么不是另一个哪些链路直接用现成产品">2.
 为什么不是另一个：哪些链路直接用现成产品</h3>
@@ -716,8 +701,8 @@ style="text-align: left;">现成产品做不了「确定性提取未结冲突与
 <blockquote>
 <p>一句话：<strong>存储、检索、通知、审批都可以买；只有“这条规则现在还算不算数、它影响了谁、谁该被叫醒”必须自己管。</strong></p>
 </blockquote>
-<h3 id="明确砍掉的-5-项伪严谨反目标anti-goals">3. 明确砍掉的 5
-项“伪严谨反目标”（Anti-Goals）</h3>
+<h3 id="明确砍掉的-5-项伪严谨反目标">3. 明确砍掉的 5
+项“伪严谨反目标”</h3>
 <ol type="1">
 <li>❌
 <strong>不让维护者导入正式文档时手动勾选关联敲门单</strong>：人忙起来绝不会去翻工单列表，必须靠底层钩子语义匹配自动收口。</li>
@@ -803,12 +788,6 @@ Count）</strong></td>
 <td style="text-align: center;"><strong>0 次</strong> ✅</td>
 <td style="text-align: center;"><strong>0 次</strong> ✅</td>
 </tr>
-<tr>
-<td style="text-align: left;"><strong>真实网关调用消耗</strong></td>
-<td style="text-align: center;">12 次</td>
-<td style="text-align: center;">18 次</td>
-<td style="text-align: center;">18 + 6（局部复测）</td>
-</tr>
 </tbody>
 </table>
 <blockquote>
@@ -872,9 +851,8 @@ hash；<code>MATCH_PROMPT</code> / <code>QA_PROMPT</code>
 <hr />
 <h2 id="七ai-辅助与本人贡献">七、AI 辅助与本人贡献</h2>
 <ul>
-<li><strong>本人（sumire）</strong>：确定赛题方向与目标团队；提出并拍板「问题先行三问」、五级效力、主动敲门、红色熔断、交接桥等产品机制；确定评测口径、预算与取舍；逐轮验收并对最终结论负责。</li>
-<li><strong>AI（Claude /
-Codex）</strong>：在本人设定的任务卡、验收条件与预算内完成代码实现、测试编写、文档草拟与评测执行；关键设计由本人拍板，AI
+<li><strong>本人</strong>：确定赛题方向与目标团队；提出「问题先行三问」、五级效力、主动敲门、红色熔断、交接桥等产品机制；确定评测口径、预算与取舍；逐轮验收并对最终结论负责。</li>
+<li><strong>AI</strong>：在本人设定的任务卡、验收条件与预算内完成代码实现、测试编写、文档草拟与评测执行；关键设计由本人拍板，AI
 不自行扩大范围。</li>
 <li><strong>可核对</strong>：git
 提交历史、<code>docs/implementation/</code> 与
@@ -917,8 +895,7 @@ Sascha Ende CC BY 4.0、音效 Kenney CC0，署名见
 class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>python run_tests<span class="op">.</span><span class="fu">py</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>B <span class="op">-</span>X utf8 evaluation<span class="op">/</span>benchmark_v1<span class="op">/</span>run_benchmark<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>adapter stub <span class="op">--</span>run-name dry-check</span></code></pre></div></li>
 <li><p><strong>代码仓库（public）</strong>：<a
-href="https://github.com/SUMiRE233/zhigeng-harness">github.com/SUMiRE233/zhigeng-harness</a>；提交包内另附可选全栈代码
-zip。</p></li>
+href="https://github.com/SUMiRE233/zhigeng-harness">github.com/SUMiRE233/zhigeng-harness</a></p></li>
 </ol>
 <hr />
 <h2 id="附录-a样例资料与运行记录索引">附录
@@ -1059,17 +1036,11 @@ none：排版措辞改写、无关地区/行业/项目，或语义无关。</cod
 <h2 id="附录-c第三方素材模型与-ai-使用声明">附录 C：第三方素材、模型与
 AI 使用声明</h2>
 <ul>
-<li><strong>模型</strong>：通过自建网关调用
+<li><strong>模型</strong>：调用
 <code>gpt-6.1-sol</code>；所有业务资料、问题与评分均为合成，不含真实企业或客户数据。</li>
 <li><strong>演示</strong>：<code>zhigeng-demo.html</code>
 为真实运行记录的回放，不调用模型；视频由 Playwright 录制，非实况 API
 演示。</li>
-<li><strong>音乐</strong>：Sascha Ende《Happy Beats / Business Moves
-Vol. 1》，CC BY 4.0；音效：Kenney，CC0。署名与时间点见
-<code>demo/out/zhigeng-demo-audio-credits.txt</code> 与
-<code>-cues.json</code>。</li>
-<li><strong>AI 使用与本人贡献</strong>：见 §七；AI
-未虚构功能、未代替本人做产品决策，评测结论按作者自评口径披露。</li>
 </ul>
 </body>
 </html>
