@@ -14,6 +14,7 @@
 | **评测报告** | [docs/BENCHMARK-V1-REPORT.md](docs/BENCHMARK-V1-REPORT.md) | 10 题真机双轨、逐题证据、首轮契约缺陷复盘、诚实边界 |
 | **题集** | [docs/BENCHMARK-CASES-V1.md](docs/BENCHMARK-CASES-V1.md) | `v1.1` 冻结题集；机器可读 [suite.json](evaluation/benchmark_v1/suite.json) |
 | **全栈代码** | [src/](src/) · [evaluation/](evaluation/) · [tests/](tests/) | Python 3.11+ 标准库 + SQLite，零外部重型框架 |
+| **提交清单** | [SUBMISSION-MANIFEST.md](SUBMISSION-MANIFEST.md) | 必交/可选材料、SHA-256、提交前自检 |
 
 ---
 
