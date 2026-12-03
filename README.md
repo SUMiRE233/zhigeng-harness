@@ -8,7 +8,7 @@
 
 | 材料 | 入口 | 说明 |
 | :--- | :--- | :--- |
-| **产品说明文档**（必读） | [docs/CONTEST-SUBMISSION.md](docs/CONTEST-SUBMISSION.md) | 场景理解、**产品逻辑说明（角色 / 状态机 / 四条流程 / 判定与兜底）**、设计思路、技术实现、评测与边界、演进与 AI 贡献 |
+| **产品说明文档**（必读） | [PDF](docs/CONTEST-SUBMISSION.pdf) · [DOCX](docs/CONTEST-SUBMISSION.docx) · [Markdown 源](docs/CONTEST-SUBMISSION.md) | 场景理解、**产品逻辑说明（角色 / 状态机 / 四条流程 / 判定与兜底）**、设计思路、技术实现、评测与边界、演进与 AI 贡献 |
 | **离线 Demo** | [byte-demo.html](byte-demo.html) | 单文件、双击即开、断网可用；四幕业务剧 + 四角色视角 + 逐步证据抽屉。关键回答逐字来自真机运行记录，交互为演示编排，不调用模型 |
 | **演示视频** | [demo/out/byte-demo.mp4](demo/out/byte-demo.mp4) | 2:34，1920×1080，中文字幕；Playwright 脚本录制，可重录 |
 | **评测报告** | [docs/BENCHMARK-V1-REPORT.md](docs/BENCHMARK-V1-REPORT.md) | 10 题真机双轨、逐题证据、首轮契约缺陷复盘、诚实边界 |

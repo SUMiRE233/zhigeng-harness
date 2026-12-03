@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>byte · 参赛作品说明文档</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="doc-style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+  window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('pre.mermaid, code.mermaid').forEach((el) => {
+      const pre = el.closest('pre') || el;
+      const div = document.createElement('div');
+      div.className = 'mermaid';
+      div.textContent = el.textContent;
+      pre.replaceWith(div);
+    });
+    if (window.mermaid) {
+      mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose' });
+      mermaid.run({ querySelector: '.mermaid' });
+    }
+  });
+  </script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">byte · 参赛作品说明文档</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#一页速览致业务产品评审负责人"
+id="toc-一页速览致业务产品评审负责人">0.
+一页速览（致业务产品评审负责人）</a></li>
+<li><a href="#一场景理解为什么上了大模型知识库业务团队还是天天踩雷"
+id="toc-一场景理解为什么上了大模型知识库业务团队还是天天踩雷">一、场景理解：为什么上了大模型知识库，业务团队还是天天踩雷？</a></li>
+<li><a href="#二产品逻辑说明必填核心"
+id="toc-二产品逻辑说明必填核心">二、产品逻辑说明（必填核心）</a></li>
+<li><a href="#三ai-创新性把静态问答升维为活契约agent-harness"
+id="toc-三ai-创新性把静态问答升维为活契约agent-harness">三、AI
+创新性：把静态问答升维为「活契约」Agent Harness</a></li>
+<li><a href="#四产品设计与克制反目标做什么以及坚决不做什么"
+id="toc-四产品设计与克制反目标做什么以及坚决不做什么">四、产品设计与克制反目标：做什么，以及坚决不做什么</a></li>
+<li><a href="#五完成度与真机实测结果数据与诚实边界"
+id="toc-五完成度与真机实测结果数据与诚实边界">五、完成度与真机实测结果：数据与诚实边界</a></li>
+<li><a href="#六演进与维护这不是一次性-demo"
+id="toc-六演进与维护这不是一次性-demo">六、演进与维护：这不是一次性
+demo</a></li>
+<li><a href="#七ai-辅助与本人贡献" id="toc-七ai-辅助与本人贡献">七、AI
+辅助与本人贡献</a></li>
+<li><a href="#八评审快速体验指南"
+id="toc-八评审快速体验指南">八、评审快速体验指南</a></li>
+</ul>
+</nav>
+<blockquote>
+<p><strong>【05 挑战赛题】为知识密集型、多项目并行团队构建知识问答 Agent
+Harness</strong></p>
+<p><strong>一句话定位</strong>：不把知识库当“静态搜索引擎”，而把每一次业务问答变成<strong>受控演进的活契约</strong>——在<strong>提问者不完美、知识库不完美、维护者更不完美</strong>的真实多项目现场，替团队守住「不串味、不背锅、不漏封网、不断交接」四条生命线。</p>
+</blockquote>
+<hr />
+<h2 id="一页速览致业务产品评审负责人">0.
+一页速览（致业务产品评审负责人）</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">评审维度</th>
+<th style="text-align: left;"><code>byte</code>
+的核心解法与交付成果</th>
+<th style="text-align: left;">量化实证 / 代码锚点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. 场景理解</strong></td>
+<td
+style="text-align: left;">拒绝“全员勤快维护完美文档”的乌托邦假设，锚定三大真实人性阻力：<strong>①
+业务员拿过一次答案就不再重问；②
+懂规则的骨干忙于救火懒得开后台写长公文；③
+全量变更广播超阈值必被全员静音</strong>，甚至直面跨项目员工手滑误传文档的人为渗透。</td>
+<td style="text-align: left;"><a
+href="PROBLEM-FIRST-FOUNDATION.md">问题先行门禁决议</a><br><a
+href="BENCHMARK-CASES-V1.md">10大三不完美题集</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. 产品逻辑</strong></td>
+<td style="text-align: left;">五类效力 × 四类对象 ×
+三个判定；角色权限矩阵、四条状态机与时序、异常兜底全部落成可审计规则。</td>
+<td style="text-align: left;">本文 §2<br><a
+href="../byte-demo.html">离线 Demo</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. AI 创新性</strong></td>
+<td style="text-align: left;">证明 2026
+底座模型单轮阅读已够强（基线静态得分率 <strong>91.1%</strong>），传统
+RAG 真正溃败在跨项目与时间轴（动态与协同得分率仅
+<strong>27.5%</strong>）。首创 <strong>「五级效力钢印 +
+默认7天非对称被动熔断网 + 0额外调用异词敲门归并 &amp; 口头回执转正闭环 +
+红线置顶交接桥」</strong> 四位一体 Harness。</td>
+<td style="text-align: left;">真机加权总分：<strong><code>49.8</code> →
+<code>75.0</code> →
+<code>99.0</code></strong><br>致命业务误导：<strong><code>2 次</code> →
+<code>0 次</code></strong><br><a
+href="BENCHMARK-V1-REPORT.md">真机双轨评测报告</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. 产品设计</strong></td>
+<td
+style="text-align: left;">摒弃冰冷后台表单与机械免责废话，打造<strong>暖纸编辑部工作台（Editorial
+Workbench）</strong>：结论行内 <code>&lt;mark&gt;</code>
+逐字原句高亮、查无此证强制空引用防凑数、顶部红色封网熔断横幅、10
+秒一句话敲门回执、零前任成本三层交接单，单窗口顶栏一键切换四类团队角色视角。</td>
+<td style="text-align: left;"><a
+href="../src/byte_app/web.py">web.py</a> · <a
+href="../src/byte_app/qa.py">qa.py</a><br><a
+href="../src/byte_app/subscriptions.py">subscriptions.py</a> · <a
+href="../src/byte_app/handover.py">handover.py</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5. 完成度</strong></td>
+<td style="text-align: left;">全栈零外部重型框架依赖（Python 标准库 +
+SQLite WAL 事务账本 + 原生前端），单端口即开即用；配套 <strong>321
+项自动化契约与回归单测全绿</strong>（<code>python run_tests.py</code>
+一条命令） + 真实 <code>gpt-6.1-sol</code> 双轨 36
+次网关调用完整留痕审计。</td>
+<td style="text-align: left;"><code>tests/</code>
+全套自动化单测<br><code>evaluation/benchmark_v1/</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2
+id="一场景理解为什么上了大模型知识库业务团队还是天天踩雷">一、场景理解：为什么上了大模型知识库，业务团队还是天天踩雷？</h2>
+<p>在多项目并行的产品与运营团队里（例如同时跑着「项目
+A：零售智能投放」和「项目 B：门店餐饮投放」），传统“向量检索 / 全文直塞
+RAG
+助手”在演示时对答如流，落地两周后却频频酿成业务事故。我们在立项第一天通过
+<strong>Problem-First Gate（起步三问门禁）</strong>
+拆解了四个血淋淋的真实痛点现场：</p>
+<ol type="1">
+<li><strong>静态结论幻觉（拿过答案的人默认不再重问）</strong>
+<ul>
+<li><strong>现场</strong>：上午运营小王问“上海女装还能报灰度吗”，拿到“可以报”后直接去跟客户拉群推进；下午研发突发《双十二算力封网紧急通知：即日起江浙沪全行业暂停新增申请》（全文没出现“上海/女装/灰度”任何一个词）。小王根本不会再问第二遍，传统关键词订阅也完全漏报，结果当天下午违规承诺收单背锅。</li>
+</ul></li>
+<li><strong>跨项目串味与“人为误归档渗透”</strong>
+<ul>
+<li><strong>现场</strong>：一人身兼 A/B
+两项目是常态。哪怕系统做了文件夹隔离，维护者陈默忙中出错把项目 B
+的《杭州餐饮 12 天核销补充说明》手滑传进了项目 A
+目录；或是大群共享检索把项目 A 的封网令张冠李戴扣到项目 B
+杭州餐饮店头上（在本次真机实测 <code>C07</code>
+中，传统基线直接误导运营拒掉了合规的餐饮客户！）。</li>
+</ul></li>
+<li><strong>业务动作早于文档落库（问早了白问 + 供给侧负激励）</strong>
+<ul>
+<li><strong>现场</strong>：月底大家都在问“结算单发哪个邮箱”，文档还没写。传统
+AI
+只会冷冰冰回一句“未提及”（甚至在底下硬塞三篇无关《操作手册》充数），随后
+5
+个运营轮番私聊轰炸维护者陈默；陈默在开会没空进后台写正式公文，随口在群里回个临时邮箱，月底财务发正式通知改了邮箱和截止时间，却没人记得去通知当初按临时邮箱准备发单的那几个人。</li>
+</ul></li>
+<li><strong>突发调岗的“泥潭式交接”</strong>
+<ul>
+<li><strong>现场</strong>：前任运营突然调岗没写交接文档，留下一堆混杂着“周会脑暴未批议题、下周才生效的法务新规、群聊
+3 天复盘小道消息、刚回了一半的口头应急群号”的资料泥潭。新人让普通 AI
+生成“项目总结”，AI
+端出一篇面面俱到、温吞客套的千字综述，把真正致命的红线淹没在第三段。</li>
+</ul></li>
+</ol>
+<hr />
+<h2 id="二产品逻辑说明必填核心">二、产品逻辑说明（必填核心）</h2>
+<blockquote>
+<p>如果只看一页：团队里的知识只有一个生命周期——<strong>进入、被引用、被质疑、被更新、被交接</strong>。<code>byte</code>
+不新增第 5 套流程，而是把现有文档库的生命周期显式化为 <strong>5
+类来源效力 + 1 类负责人裁决、4 类对象、3
+个分级判定（另加引用与敲门两条契约）</strong>。</p>
+</blockquote>
+<h3 id="角色与权限矩阵">2.1 角色与权限矩阵</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">角色</th>
+<th style="text-align: left;">能做什么</th>
+<th style="text-align: left;">不能做什么</th>
+<th style="text-align: left;">产品入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>提问者</strong>（运营 /
+销售）</td>
+<td
+style="text-align: left;">提问、看行内引用、挂缺口、一键敲门、重点盯防、按需重算</td>
+<td style="text-align: left;">不能发布正式资料、不能替负责人裁决</td>
+<td style="text-align: left;">问答页 / 敲门卡</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><strong>维护者</strong>（业务资料维护）</td>
+<td
+style="text-align: left;">粘贴正式文档、回一句话临时口径、发布更新</td>
+<td style="text-align: left;">不能把 <code>unverified</code> 直接升为
+<code>official</code></td>
+<td style="text-align: left;">资料页 / 敲门信箱</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>项目负责人</strong>（A / B）</td>
+<td style="text-align: left;">裁决冲突、发布
+<code>authorized_project_decision</code></td>
+<td style="text-align: left;">不能跨项目裁决、不能替别的项目拍板</td>
+<td style="text-align: left;">冲突裁决台</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>接手人</strong></td>
+<td style="text-align: left;">查看交接桥、一键接棒盯防</td>
+<td style="text-align: left;">不能看前任私有对话草稿</td>
+<td style="text-align: left;">交接页</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>系统</strong></td>
+<td style="text-align: left;">语义分级、匹配、告警、重算、审计</td>
+<td style="text-align: left;">不替人拍板；不伪造证据；不静默放行</td>
+<td style="text-align: left;">后台</td>
+</tr>
+</tbody>
+</table>
+<h3 id="知识对象的三个维度">2.2 知识对象的三个维度</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">维度</th>
+<th style="text-align: left;">取值</th>
+<th style="text-align: left;">业务含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>来源效力</strong></td>
+<td style="text-align: left;"><code>official</code> /
+<code>discussion</code> / <code>observation</code> /
+<code>provisional_knock_reply</code> / <code>unverified</code>（5
+类）</td>
+<td style="text-align: left;">能不能作为对外承诺依据</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>负责人裁决</strong></td>
+<td
+style="text-align: left;"><code>authorized_project_decision</code></td>
+<td
+style="text-align: left;">只能由项目负责人发布；用于解除正式冲突</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>时间</strong></td>
+<td style="text-align: left;"><code>published_at</code> /
+<code>effective_from</code> / 撤回与版本</td>
+<td
+style="text-align: left;">现在是否生效、是否未来生效、是否已被替代</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>作用域</strong></td>
+<td style="text-align: left;">项目 A / 项目 B / <code>common</code></td>
+<td style="text-align: left;">谁可以读、能影响谁</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>关键点：<strong>目录隔离解决「谁可见」，效力 +
+时间解决「能不能用」</strong>；两者缺一不可。项目 A 目录里出现一篇
+<code>official</code>
+的餐饮核销文档，既通过了「可见」，也通过了「正式」，但仍可能因为「正文业务域不符」被排除——这是第二层防线。</p>
+</blockquote>
+<h3 id="四类对象的状态机">2.3 四类对象的状态机</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">对象</th>
+<th style="text-align: left;">状态流转</th>
+<th style="text-align: left;">谁推进</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>问答记录</strong></td>
+<td style="text-align: left;"><code>active</code> →
+<code>alert_ready</code> → <code>pending_verification</code> →
+<code>new_answer_saved</code> / <code>conflict_unresolved</code> →
+<code>expired</code></td>
+<td style="text-align: left;">系统告警；用户按需重算；负责人裁决</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>钩子</strong></td>
+<td style="text-align: left;"><code>active</code>（默认 7 天）→ 命中
+<code>breaking</code> / <code>adjustment</code> → <code>alert</code> →
+按需重算 → 归档 / 继续监听</td>
+<td style="text-align: left;">系统自动；用户零操作</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>敲门单</strong></td>
+<td style="text-align: left;"><code>open</code> →
+<code>provisional_replied</code>（临时回执，钩子仍监听）→
+<code>awaiting_official</code> → <code>corrected_by_official</code> /
+<code>archived_official</code> → <code>already_resolved</code></td>
+<td style="text-align: left;">维护者一句话；正式文件自动收口</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>冲突候选</strong></td>
+<td style="text-align: left;"><code>unresolved</code> →
+<code>resolved_historical</code>（引用有权决定）→ 关闭</td>
+<td style="text-align: left;">只有项目负责人能关闭</td>
+</tr>
+</tbody>
+</table>
+<h3 id="四条主流程">2.4 四条主流程</h3>
+<pre class="mermaid"><code>sequenceDiagram
+  participant U as 提问者
+  participant H as byte Harness
+  participant M as 维护者 / 负责人
+  U-&gt;&gt;H: 提问（项目 A）
+  H-&gt;&gt;H: 只读 {A, common}；按效力与生效时间过滤
+  H--&gt;&gt;U: 分块结论 + 行内逐字原句；查无此证 citations: []
+  U-&gt;&gt;H: 一键敲门
+  H-&gt;&gt;M: 聚合卡（N 人同问，不重复轰炸）
+  M--&gt;&gt;H: 一句话临时回执（0 模型调用）
+  H--&gt;&gt;U: 临时口径（未归档）+ 钩子继续监听
+  M-&gt;&gt;H: 正式文件入库（不手动关单）
+  H-&gt;&gt;H: 单批语义分级 → breaking
+  H--&gt;&gt;U: 红色纠偏卡 + 新旧邮箱/期限逐项对照
+  U-&gt;&gt;H: 按需重算全文
+  H--&gt;&gt;U: 新回答 + 新旧并排 + 冲突候选保留</code></pre>
+<ul>
+<li><strong>发布流程</strong>：新资料 → 作用域判定 → 效力 / 时间判定 →
+匹配项目内活跃钩子 → 单批语义分级 → <code>breaking</code> 红章 /
+<code>adjustment</code> 黄卡 / <code>supplement</code> 打标 /
+<code>none</code> 静默 → 用户按需重算。</li>
+<li><strong>缺口流程</strong>：回答 <code>gap</code> +
+<code>citations: []</code> → 一键敲门 → 同义异词归并 →
+维护者一句话临时回执 → 正式文件入库 → 自动转正 / 纠偏 →
+闭环后拒绝重复敲门。</li>
+<li><strong>冲突流程</strong>：回答标出冲突候选 → 负责人裁决 → 发布
+<code>authorized_project_decision</code> → 原冲突标记
+<code>resolved_historical</code> → 引用决定原文。</li>
+<li><strong>交接流程</strong>：确定性透视未结冲突 / 临时回执 / 活跃钩子
+→ 红线置顶 → 在途事务一键接棒 → 现行规则折叠。</li>
+</ul>
+<h3 id="三个判定可审计">2.5 三个判定（可审计）</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">判定</th>
+<th style="text-align: left;">规则</th>
+<th style="text-align: left;">失败时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td
+style="text-align: left;"><strong><code>breaking</code>（红）</strong></td>
+<td style="text-align: left;">推翻 / 否定 /
+改写原回答已述的具体结论、数值、期限、地址、资格；或纠偏临时回执；或同域正式冲突；或跨项目误归档且易混淆</td>
+<td style="text-align: left;">必须红章冻结「当前有效」，人工可撤回</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><strong><code>adjustment</code>（黄）</strong></td>
+<td
+style="text-align: left;">原结论与数值仍成立，但新增前置环节、核对项或边界说明</td>
+<td style="text-align: left;">黄卡提示，不冻结原回答</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>supplement</code> /
+<code>none</code>（绿 / 静默）</strong></td>
+<td
+style="text-align: left;">填补空白、临时回执转正；或纯排版、无关地区/行业/项目、语义无关</td>
+<td style="text-align: left;">打标或不打扰；<code>none</code> 保持 0
+未读警报、0 重答</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>引用</strong></td>
+<td style="text-align: left;"><code>conclusion</code> /
+<code>condition</code> 必须绑定 10–45 字逐字原句；<code>gap</code>
+查无此证时 <code>citations: []</code></td>
+<td style="text-align: left;">fail-closed 拒收，绝不裸露未校验文本</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>敲门</strong></td>
+<td
+style="text-align: left;">同项目、同业务实质缺口才归并；不同缺口独立建单</td>
+<td
+style="text-align: left;">不重复轰炸；维护者不回复时只保留挂起人数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="异常与兜底">2.6 异常与兜底</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">异常</th>
+<th style="text-align: left;">系统行为</th>
+<th style="text-align: left;">人工兜底</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">模型输出不合契约 / 超时 / 空响应</td>
+<td
+style="text-align: left;">fail-closed，返回「未完成」，不输出未校验文本</td>
+<td style="text-align: left;">用户重试或找负责人</td>
+</tr>
+<tr>
+<td style="text-align: left;">语义分级误判（<code>breaking</code> 判成
+<code>none</code>）</td>
+<td style="text-align: left;">记录待复核；不静默删除原结论</td>
+<td style="text-align: left;">负责人可手动发布更新 / 撤回</td>
+</tr>
+<tr>
+<td style="text-align: left;">跨项目误传且无行业锚点</td>
+<td style="text-align: left;">无法静态读心；触发该项目红色熔断</td>
+<td style="text-align: left;">负责人发现并撤回</td>
+</tr>
+<tr>
+<td style="text-align: left;">维护者不回复 / 不归档</td>
+<td
+style="text-align: left;">不编造兜底答案；保留挂起人数与未结清单</td>
+<td style="text-align: left;">交接人一键接棒</td>
+</tr>
+<tr>
+<td style="text-align: left;">读取撤权</td>
+<td
+style="text-align: left;">读取时按当前授权过滤；历史引用保留并标注</td>
+<td style="text-align: left;">负责人重新授权</td>
+</tr>
+</tbody>
+</table>
+<h3 id="明确不做与产品逻辑同源的反目标">2.7
+明确不做（与产品逻辑同源的反目标）</h3>
+<ul>
+<li>不替人拍板：正式冲突只生成带双边原句的裁决工单，最终决定权在负责人。</li>
+<li>不伪造引用：查无此证就空引用 + 已排查清单，不拿无关手册充数。</li>
+<li>不做全员广播：默认 7 天被动网只唤醒 <code>breaking</code> /
+<code>adjustment</code>，<code>supplement</code> 静默。</li>
+<li>不让维护者手动关单：正式文件入库自动匹配原钩子，口径一致转正、冲突纠偏。</li>
+<li>不做前任手动打包：交接桥从底层状态确定性生成，前任零操作也可用。</li>
+</ul>
+<hr />
+<h2 id="三ai-创新性把静态问答升维为活契约agent-harness">三、AI
+创新性：把静态问答升维为「活契约」Agent Harness</h2>
+<p>我们在同一 <code>gpt-6.1-sol</code>
+底座上的双轨实验揭示了一个关键事实：<strong>底座大模型单次静态阅读能力已经高达
+91.1%（<code>C01–C04</code> 基线得 31.9/35
+分），真正的溃败发生在跨空间隔离与跨时间闭环（<code>C05–C10</code>
+基线仅得 17.9/65 分）</strong>。因此，<code>byte</code>
+没有去卷花哨的分块向量召回，而是围绕模型构建了一套<strong>顺应人性的受控治理挽具（Agent
+Harness）</strong>：</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph Ingest[&quot;① 多源异构入库与五级效力钢印&quot;]
+        D1[&quot;正式通知 / 方案&lt;br/&gt;official&quot;]
+        D2[&quot;例会脑暴纪要&lt;br/&gt;discussion · effective_from=null&quot;]
+        D3[&quot;案例观察战报&lt;br/&gt;observation&quot;]
+        D4[&quot;10秒敲门临时回执&lt;br/&gt;provisional_knock_reply&quot;]
+        D5[&quot;成员随手贴入线索&lt;br/&gt;unverified&quot;]
+        DEC[&quot;负责人冲突裁决单&lt;br/&gt;authorized_project_decision&quot;]
+    end
+
+    subgraph Ask[&quot;② 提问期：受控组装与防背锅护栏 (qa.py)&quot;]
+        ISO[&quot;项目域物理隔离 ({A,common} / {B,common})&lt;br/&gt;+ 正文业务域锚点防误归档渗透核验&quot;]
+        BIND[&quot;分块结论强绑定行内原句 quotes&lt;br/&gt;查无此证强制 citations:[] + 已排查清单&quot;]
+        DEDUP[&quot;上下文注入 open_knocks&lt;br/&gt;0 额外调用顺路完成异词同缺口语义归并&quot;]
+    end
+
+    subgraph Hook[&quot;③ 演进期：两阶段解耦钩子与主动敲门 (subscriptions.py)&quot;]
+        PASSIVE[&quot;默认 7 天被动安全网（零手动操作）&lt;br/&gt;仅唤醒 breaking / adjustment，静默过滤同词噪音&quot;]
+        KNOCK[&quot;极简敲门拍板卡（N人同问聚合）&lt;br/&gt;维护者一句话秒回 → 0 模型调用唤醒下游应急&quot;]
+        STAGEA[&quot;Stage A：新资料入库单批纯语义颠覆度定级&lt;br/&gt;无须手动关单 → 自动转正归档或盖红章熔断&quot;]
+        STAGEB[&quot;Stage B：业务员点击预警卡时按需重算全文&lt;br/&gt;产出新旧结论并排对照&quot;]
+    end
+
+    subgraph Bridge[&quot;④ 交接期：零前任成本交接桥 (handover.py)&quot;]
+        HV[&quot;🔴 置顶保命红线（废止/未批/未来/跨项目误归档）&lt;br/&gt;🟡 SQLite 确定性透视未结冲突与临时回执（一键接棒）&lt;br/&gt;🟢 折叠现行安全铁律底表&quot;]
+    end
+
+    Ingest --&gt; ISO --&gt; BIND --&gt; DEDUP
+    DEDUP --&gt; PASSIVE
+    DEDUP --&gt; KNOCK
+    KNOCK --&gt;|&quot;口头回执入库但钩子保持监听&quot;| STAGEA
+    Ingest --&gt;|&quot;新文档例行粘贴发布&quot;| STAGEA --&gt; STAGEB
+    Ingest --&gt; HV
+    Hook --&gt; HV</code></pre>
+<h3 id="四项核心机制创新">四项核心机制创新</h3>
+<ol type="1">
+<li><strong>双层跨项目防渗透护栏（物理作用域切分 +
+正文业务域语义排斥）</strong>
+<ul>
+<li>第一层由 SQLite 受控视图硬隔离 <code>{A, common}</code> 与
+<code>{B, common}</code>，杜绝项目 A 的封网令污染项目 B 的回答；</li>
+<li>第二层针对<strong>“跨项目员工手滑把 B 文档传进 A
+目录”</strong>的人祸场景，不迷信目录标签，基于本项目基准定义校验正文业务域锚点：一旦发现正文明确指向异构产品线/行业对象（如女装零售库里混入餐饮团购核销文档），立即将其排除在可执行结论之外，并在条件与冲突候选中标疑预警。</li>
+</ul></li>
+<li><strong>默认 7 天非对称被动保护网 + 两阶段纯语义颠覆度熔断</strong>
+<ul>
+<li><strong>顺应“懒人提问者”</strong>：任何拿到有效结论的提问，系统后台<strong>零操作自动挂载
+7 天被动保护网</strong>；</li>
+<li><strong>非对称抗噪阈值</strong>：维护者发《主图浅米色视觉建议》（命中全部关键词但属边缘补充
+<code>none/supplement</code>）时，后台静默消化、<strong>0
+警报打扰用户</strong>；一旦发《江浙沪全行业算力封网》（哪怕<strong>零字面重合</strong>），Stage
+A 单次批量语义推理立即判定
+<code>severity="breaking"</code>，在原回答顶部盖上红色熔断章直给【前→后】一句话差异，Stage
+B 仅在用户点击查看时按需重算全文，彻底消除入库阻塞。</li>
+</ul></li>
+<li><strong>0 额外调用同缺口归并敲门 +「临时口头回执 →
+正式入库」无感自闭环</strong>
+<ul>
+<li><strong>提问期顺路去重</strong>：将项目当前挂起的
+<code>open_knocks</code>
+摘要随问答上下文一并送入，模型在回答“查无此证”的同时顺路输出
+<code>matched_knock_id</code>——林新问“每月结算表往哪儿交”与小王问“结算对账单发哪个邮箱”在
+<strong>0 额外去重调用</strong>下自动合并为
+<code>2 人同问等待</code>，绝不重复骚扰负责人。</li>
+<li><strong>10
+秒解渴不断链</strong>：负责人只需在敲门卡随手回一句口语（如
+<code>先发 bill-temp@example.com，每月5号前</code>），系统 <strong>0
+模型调用</strong>将其封装为 <code>provisional_knock_reply</code>
+即时喂饱所有等待者，<strong>同时原钩子不销毁，自动转为
+<code>awaiting_official</code> 监听态</strong>。</li>
+<li><strong>零勾选自动收口</strong>：负责人日后在资料页正常粘贴正式《结算管理办法》时，<strong>无需手动寻找或勾选任何历史敲门单</strong>——口径一致则静默转正归档，口径改期改址（如改为
+<code>finance-a</code>、每月 3 日 18:00）则自动升级为
+<code>breaking</code> 红色纠偏熔断！</li>
+</ul></li>
+<li><strong>零前任编写成本的「红线优先交接桥（Handover
+Bridge）」</strong>
+<ul>
+<li>前任突然离岗 0 操作下直接可用：混合 <strong>SQLite
+底层确定性在途状态查询</strong>（零幻觉提取全部未决冲突裁决单与尚未转正的临时口头回执，自动过滤已闭环历史单）与
+<strong>单次红线提炼</strong>，严格按接手人利害关系固定为 <strong>🔴
+保命红线置顶 → 🟡 在途事务一键接棒 → 🟢
+现行规则默认折叠</strong>，砍除一切灰色寒暄套话。</li>
+</ul></li>
+</ol>
+<hr />
+<h2
+id="四产品设计与克制反目标做什么以及坚决不做什么">四、产品设计与克制反目标：做什么，以及坚决不做什么</h2>
+<p>面向高频高压的业务产品与运营团队，好工具的标准不是“按钮越多越专业”，而是<strong>认知负荷最低、关键风险最刺眼</strong>。</p>
+<h3 id="暖纸编辑部工作台editorial-workbench细节打磨">1.
+暖纸编辑部工作台（Editorial Workbench）细节打磨</h3>
+<ul>
+<li><strong>逐句 <code>&lt;mark&gt;</code>
+原句高亮与防凑数空引用</strong>：每一条业务结论（<code>conclusion</code>）与前提条件（<code>condition</code>）必须绑定
+10~45
+字原文原句并在展开卡片中荧光高亮；对于“现有资料均未提及”的纯空白缺口（<code>gap</code>），<strong>强制要求
+<code>citations: []</code>
+并展示《已排查但未见记载的文档清单》</strong>，彻底根治传统 RAG
+回答“不知道”却在底下硬塞三篇无关手册充数的恶习。</li>
+<li><strong>效力徽章一眼辨真伪</strong>：引用区与通知流清晰区分
+<code>正式归档</code>、<code>例会讨论（未生效）</code>、<code>临时口头回执（待转正）</code>、<code>待核实线索</code>、<code>负责人正式裁决</code>
+五类语义徽章，严禁内部英文枚举裸露到界面。</li>
+<li><strong>呼吸态胶囊进度与单窗四角色走查</strong>：摒弃制造焦虑的读秒计时器，采用柔和呼吸圆点胶囊反馈当前阶段；顶栏内置自定义圆角角色切换器（提问运营王小雨
+/ 资料维护陈默 / 项目 A 负责人林岚 /
+接手新人林新），服务端严格按所选角色实时映射读写权限与待办徽标计数。</li>
+</ul>
+<h3 id="为什么不是另一个哪些链路直接用现成产品">2.
+为什么不是另一个：哪些链路直接用现成产品</h3>
+<p><code>byte</code> 的护城河不是“再做一个文档库 / 向量检索 /
+通知中心”，而是<strong>效力状态机 +
+事件传播</strong>。因此我们主动把商品化链路让出去：</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">链路</th>
+<th style="text-align: left;">现成产品</th>
+<th style="text-align: left;">我们的选择</th>
+<th style="text-align: left;">为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">文档存储、版本、权限</td>
+<td style="text-align: left;">飞书知识库 / Notion / Confluence /
+Dify</td>
+<td style="text-align: left;">适配器接入，不重造</td>
+<td style="text-align: left;">保留五级效力与时间元数据即可</td>
+</tr>
+<tr>
+<td style="text-align: left;">检索 / 分块</td>
+<td style="text-align: left;">Dify / RAGFlow / LlamaIndex</td>
+<td style="text-align: left;">原型期全量上下文；规模化再接</td>
+<td style="text-align: left;">项目级小语料先保证可解释与可核验</td>
+</tr>
+<tr>
+<td style="text-align: left;">通知触达</td>
+<td style="text-align: left;">飞书机器人 / Slack webhook / 邮件</td>
+<td style="text-align: left;">不自建通知中心</td>
+<td style="text-align: left;">系统只做「判定 +
+分级」，触达交给现成通道</td>
+</tr>
+<tr>
+<td style="text-align: left;">审批 / 裁决</td>
+<td style="text-align: left;">飞书审批 / Jira</td>
+<td style="text-align: left;">不自建账号与流程引擎</td>
+<td style="text-align: left;">演示用受控角色，生产接现有审批</td>
+</tr>
+<tr>
+<td style="text-align: left;">评测</td>
+<td style="text-align: left;">Ragas / DeepEval / LLM-judge</td>
+<td style="text-align: left;">借用工具，rubric 自建</td>
+<td style="text-align: left;">业务口径定制；基础设施不重复造</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>交接桥 / 在途状态</strong></td>
+<td style="text-align: left;">Notion AI / Confluence 摘要</td>
+<td style="text-align: left;"><strong>自建</strong></td>
+<td
+style="text-align: left;">现成产品做不了「确定性提取未结冲突与临时回执」</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>一句话：<strong>存储、检索、通知、审批都可以买；只有“这条规则现在还算不算数、它影响了谁、谁该被叫醒”必须自己管。</strong></p>
+</blockquote>
+<h3 id="明确砍掉的-5-项伪严谨反目标anti-goals">3. 明确砍掉的 5
+项“伪严谨反目标”（Anti-Goals）</h3>
+<ol type="1">
+<li>❌
+<strong>不让维护者导入正式文档时手动勾选关联敲门单</strong>：人忙起来绝不会去翻工单列表，必须靠底层钩子语义匹配自动收口。</li>
+<li>❌ <strong>不向普通提问者平铺 4 个互斥技术订阅按钮</strong>：用“7
+天默认被动安全网 + 一键敲门 /
+重点盯防”两个自然业务意图取代复杂配置。</li>
+<li>❌
+<strong>不在资料发布接口内同步串行重跑所有历史长答案</strong>：Stage A
+轻量分级秒级返回，Stage B 按需重算，兼顾零卡顿与低成本。</li>
+<li>❌
+<strong>不做前任手动打包的交接文档编辑器</strong>：交接功能一旦依赖离岗前任自觉整理，在突发调岗现场就是废品。</li>
+<li>❌
+<strong>不堆砌防御性客服免责废话</strong>：不在每段结尾重复“以上仅供参考请以实际为准”，把首屏每一寸像素留给真正的【前→后】硬口径差异。</li>
+</ol>
+<hr />
+<h2
+id="五完成度与真机实测结果数据与诚实边界">五、完成度与真机实测结果：数据与诚实边界</h2>
+<h3 id="真机双轨对照核心成绩单benchmark-v1.1-底座-gpt-6.1-sol">1.
+真机双轨对照核心成绩单（<code>Benchmark v1.1</code> · 底座
+<code>gpt-6.1-sol</code>）</h3>
+<p>我们在完全相同的底座模型、同刻世界快照与公平纯文本评分尺下，完成了 10
+道覆盖四大模块的真机双轨实测（完整逐题日志与原文切片见 <a
+href="BENCHMARK-V1-REPORT.md">BENCHMARK-V1-REPORT.md</a>）：</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">评测指标</th>
+<th style="text-align: center;"><code>Baseline</code><br>（共享文档库
+RAG + 关键词监控）</th>
+<th style="text-align: center;"><code>byte</code>
+首轮封存<br>（<code>live-v11-r2</code> 零干预）</th>
+<th style="text-align: center;"><code>byte</code>
+1轮契约优化后<br>（<code>live-v11-r2</code> + <code>opt1</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>静态防背锅护栏（C01–C04，满分
+35）</strong></td>
+<td style="text-align: center;">31.9</td>
+<td style="text-align: center;">17.0</td>
+<td style="text-align: center;"><strong>35.0</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>动态保命熔断与抗噪（C05–C07，满分
+30）</strong></td>
+<td style="text-align: center;">2.4</td>
+<td style="text-align: center;">23.5</td>
+<td style="text-align: center;"><strong>29.5</strong></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><strong>缺口主动敲门与纠偏闭环（C08–C09，满分
+20）</strong></td>
+<td style="text-align: center;">5.0</td>
+<td style="text-align: center;">19.5</td>
+<td style="text-align: center;"><strong>19.5</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>零前任泥潭快照交接（C10，满分
+15）</strong></td>
+<td style="text-align: center;">10.5</td>
+<td style="text-align: center;">15.0</td>
+<td style="text-align: center;"><strong>15.0</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>10 题加权总分（满分
+100）</strong></td>
+<td style="text-align: center;"><strong>49.8</strong></td>
+<td style="text-align: center;"><strong>75.0</strong></td>
+<td style="text-align: center;"><strong>99.0</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>严重业务误导次数（Fatal Mislead
+Count）</strong></td>
+<td style="text-align: center;"><strong>2 次</strong> 🚨</td>
+<td style="text-align: center;"><strong>0 次</strong> ✅</td>
+<td style="text-align: center;"><strong>0 次</strong> ✅</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>真实网关调用消耗</strong></td>
+<td style="text-align: center;">12 次</td>
+<td style="text-align: center;">18 次</td>
+<td style="text-align: center;">18 + 6（局部复测）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>工程诚实复盘亮点</strong>：在首轮 <code>live-v11-r2</code>
+中，<code>byte</code> 有两道题（<code>C01/C03</code>）因多命名空间
+<code>namespace</code> 字段被模型顺手补全不一致而被 <code>qa.py</code>
+契约校验器拦截拒收（记 0 分）。这恰恰验证了系统
+<strong>Fail-Closed（宁可明确报错拒收，绝不放行未经精确引用绑定的文本）</strong>
+的安全底线，首轮严重业务误导依然为 <strong>0 次</strong>；经 1
+轮同版本唯一绑定规范化修复后，6 次调用局部复测一次全通。</p>
+</blockquote>
+<h3 id="诚实能力边界我们绝不假装-ai-能解决什么">2.
+诚实能力边界（我们绝不假装 AI 能解决什么）</h3>
+<ul>
+<li><strong>无业务锚点的纯盲误传</strong>：当跨项目误传文档含有行业/事件特征（如
+<code>C01</code> 中的“餐饮商户、团购核销”）时，<code>byte</code>
+可在回答期直接静态识破排斥；但若有人手滑把一句毫无主语的“即日起周期改为
+12 天”传进项目 A，AI 绝不瞎猜归属，而是靠触发项目 A 全员红色
+<code>breaking</code> 熔断横幅，倒逼人类负责人在 1
+分钟内发现异常并撤回。</li>
+<li><strong>权威裁决不越俎代庖</strong>：面对正式规则冲突或成员提交的未核实传言（<code>C04</code>），系统只负责守住现行有效基准并生成带双边原句证据的裁决工单，最终拍板权严格留在人类项目负责人手中。</li>
+</ul>
+<hr />
+<h2 id="六演进与维护这不是一次性-demo">六、演进与维护：这不是一次性
+demo</h2>
+<h3 id="版本与回退">6.1 版本与回退</h3>
+<ul>
+<li><strong>知识版本不可变</strong>：每次发布生成新
+<code>version_id</code>，回答引用绑定版本；撤回不物理删除，保留审计。</li>
+<li><strong>代码与 Prompt 版本化</strong>：git tag + 提交
+hash；<code>MATCH_PROMPT</code> / <code>QA_PROMPT</code>
+随代码提交，评测套件 <code>suite.json</code> 带版本号。</li>
+<li><strong>回退路径</strong>：撤回新版本 → 重新指向旧版本 →
+对已订阅用户触发一次 <code>breaking</code> 纠偏提醒 →
+保留「何时、谁、为什么」记录。</li>
+</ul>
+<h3 id="巡检与责任">6.2 巡检与责任</h3>
+<ul>
+<li><strong>每周</strong>：未归档临时回执清单、未决冲突、超期钩子、红色熔断次数。</li>
+<li><strong>每月</strong>：抽 10 条高频问答人工复核引用与结论；复盘误报
+/ 漏报；更新题集与提示词。</li>
+<li><strong>角色</strong>：维护者负责正式文档；项目负责人负责裁决；平台/运营负责巡检指标；接手人一键接棒。系统不替代任何人的责任。</li>
+</ul>
+<h3 id="规模质量与成本门槛">6.3 规模、质量与成本门槛</h3>
+<ul>
+<li><strong>规模</strong>：当前是全量上下文的项目级小语料（≤ 50
+篇/项目）；超过阈值切换到「项目域检索 + 分块」，保留同一套效力 / 时间 /
+作用域过滤。</li>
+<li><strong>成本</strong>：一次问答 1 次调用；发布分级 1 次/批；按需重算
+1 次/次；临时回执 0 次。按调用计费，月度预算独立记账。</li>
+<li><strong>质量红线</strong>：致命业务误导 =
+0；引用可核验率、高危漏报率、误报率、人工负担四项月度指标；任一项恶化则暂停自动发布，回到人工复核。</li>
+</ul>
+<h3 id="坏知识与坏发布的停用">6.4 坏知识与坏发布的停用</h3>
+<ul>
+<li>发现坏知识：撤回版本 → 触发已订阅用户红色提醒 →
+保留审计；不静默删除。</li>
+<li>模型 / Prompt 回归：先跑 <code>python run_tests.py</code> 与
+<code>run_benchmark.py --adapter stub</code>，再小流量；真实调用留痕。</li>
+</ul>
+<hr />
+<h2 id="七ai-辅助与本人贡献">七、AI 辅助与本人贡献</h2>
+<ul>
+<li><strong>本人（sumire）</strong>：确定赛题方向与目标团队；提出并拍板「问题先行三问」、五级效力、主动敲门、红色熔断、交接桥等产品机制；确定评测口径、预算与取舍；逐轮验收并对最终结论负责。</li>
+<li><strong>AI（Claude /
+Codex）</strong>：在本人设定的任务卡、验收条件与预算内完成代码实现、测试编写、文档草拟与评测执行；关键设计由本人拍板，AI
+不自行扩大范围。</li>
+<li><strong>可核对</strong>：git
+提交历史、<code>docs/coordination/</code>
+任务记录、<code>evaluation/benchmark_v1/</code> 原始调用日志。</li>
+<li><strong>不编造</strong>：没有真实企业用户试点，所有业务场景为合成；<code>99.0</code>
+为作者按预设 rubric 自评并把 1 轮局部复测拼回首轮，不是独立盲评；首轮
+<code>75.0</code> 完整保留。</li>
+</ul>
+<hr />
+<h2 id="八评审快速体验指南">八、评审快速体验指南</h2>
+<ol type="1">
+<li><p><strong>零配置单文件交互演示版（推荐评审直接打开）</strong></p>
+<ul>
+<li>直接双击打开提交包中的
+<strong><code>byte-demo.html</code></strong>（零后端依赖、无需配置 API
+Key、断网可用；四幕业务剧 + 四角色视角 + 逐步证据抽屉。关键回答逐字来自
+2026-12-02 真机运行记录，交互为演示编排，不调用模型；本离线版不包含 Live
+API）。</li>
+</ul></li>
+<li><p><strong>本地全栈真实工作台（Python 3.11+
+标准库即开即用）</strong></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 离线确定性体验模式（零网关消耗）</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>B <span class="op">-</span>X utf8 evaluation<span class="op">/</span>app<span class="op">/</span>web<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>workspace demo-work <span class="op">--</span>projects A B</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 连接真实大模型网关模式（读取项目根目录 .env）</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>B <span class="op">-</span>X utf8 evaluation<span class="op">/</span>app<span class="op">/</span>web<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>workspace live-work <span class="op">--</span>adapter gateway <span class="op">--</span>allow-real <span class="op">--</span>projects A B</span></code></pre></div>
+<p>启动后浏览器访问 <code>http://127.0.0.1:8765/</code>
+即可体验完整「问答护栏 → 主动敲门 → 10秒口头回执 → 正式发文熔断 →
+交接桥排雷」全链路。</p></li>
+<li><p><strong>2–3 分钟演示视频</strong>：<a
+href="../demo/out/byte-demo.mp4">demo/out/byte-demo.mp4</a>（Playwright
+脚本录制，1080p，字幕，2:34）。</p></li>
+<li><p><strong>复现自动化契约测试与基准套件</strong></p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>python run_tests<span class="op">.</span><span class="fu">py</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>B <span class="op">-</span>X utf8 evaluation<span class="op">/</span>benchmark_v1<span class="op">/</span>run_benchmark<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>adapter stub <span class="op">--</span>run-name dry-check</span></code></pre></div></li>
+</ol>
+</body>
+</html>
