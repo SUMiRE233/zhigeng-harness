@@ -8,15 +8,15 @@
 | :--- | :--- | :--- | :--- |
 | 离线 Demo | `zhigeng-demo.html` | 86 KB | `3620fe6d7fca030a62068e33d2b0b9e778870a49bc770d6e078dc197dce358b3` |
 | 演示视频 | `demo/out/zhigeng-demo.mp4` | 13095 KB | `2c2c0e1f56db22d0668ea1c5ae040606d39ffc4c9d22ef6747aceb8fc53ecdf4` |
-| 产品说明文档（PDF，推荐） | `docs/CONTEST-SUBMISSION.pdf` | 3466 KB | `8508b5c3e2b861e2193ec6b3f9a4379ee3ecd5c2c1506c3fd11ed9dfc9c78606` |
-| 产品说明文档（Word，可编辑） | `docs/CONTEST-SUBMISSION.docx` | 34 KB | `d77813939cd59a72c5a8bea69f4ad89823d569af1bc098f3a41ca6e4d4e51a72` |
-| 产品说明文档（Markdown 源） | `docs/CONTEST-SUBMISSION.md` | 32 KB | `3ebfa720193b543e43e5a04bac5dad1999a727e1ed43e8c1e1a969ee34dccfa4` |
+| 产品说明文档（PDF，推荐） | `docs/CONTEST-SUBMISSION.pdf` | 3466 KB | `440037d1fe686d156c01eba27d737515270dd376d4314f40db2e19f2ce02ea83` |
+| 产品说明文档（Word，可编辑） | `docs/CONTEST-SUBMISSION.docx` | 34 KB | `e621c696cea28fcc0a3b2efdccb3295e3e366635b8d8bb674f4fa3b177f934d7` |
+| 产品说明文档（Markdown 源） | `docs/CONTEST-SUBMISSION.md` | 32 KB | `5cda33a7f8f240428bb4aff0b22922bf2042935afdc2ae07e1b6e233d7cc581c` |
 
 ## 可选材料
 
 | 材料 | 文件 | 规格 | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| 全栈代码（已过滤 `.env` / `node_modules` / `.git` / 运行缓存） | `submission/zhigeng-fullstack-code.zip` | 0.97 MB | `b6de0d9b40192ee204b62d3bac7454b2da8f036140b41ffbc70687ee9edf93fe` |
+| 全栈代码（已过滤 `.env` / `node_modules` / `.git` / 运行缓存） | `submission/zhigeng-fullstack-code.zip` | 0.97 MB | `66a15df8740ab803fe0dadeba8cd3774350e56e359f51d4d8fdd81caa489f566` |
 
 ## 提交前 5 分钟自检
 

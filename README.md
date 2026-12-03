@@ -73,7 +73,7 @@ src/byte_app/           问答、订阅/钩子、敲门、交接、团队核验�
 src/byte_core/          来源版本、发布、确认、历史、关系、待办
 evaluation/             评测执行器、题集、既有组件证据
 tests/                  19 个功能目录 + 1 个根级测试，321 项 stdlib unittest
-docs/                   产品文档、评测报告、题集、问题先行门禁；历史过程文档在 coordination/ 下
+docs/                   产品文档、评测报告、题集、问题先行门禁；历史过程文档在 implementation/ 与 releases/ 下
 run_tests.py            一条命令跑全量测试
 ```
 
@@ -91,4 +91,4 @@ run_tests.py            一条命令跑全量测试
 
 ## 历史材料
 
-`docs/coordination/`、`docs/implementation/`、`docs/releases/`、`docs/review-v0.2/`、`docs/review-v0.3/` 是开发过程记录与旧版审阅包，保留用于追溯，不是本次提交入口。当前准绳以本 README、[产品说明文档](docs/CONTEST-SUBMISSION.md)、[评测报告](docs/BENCHMARK-V1-REPORT.md) 为准。
+`docs/implementation/`、`docs/releases/`、`docs/review-v0.2/`、`docs/review-v0.3/` 是开发过程记录与旧版审阅包，保留用于追溯，不是本次提交入口。当前准绳以本 README、[产品说明文档](docs/CONTEST-SUBMISSION.md)、[评测报告](docs/BENCHMARK-V1-REPORT.md) 为准。
