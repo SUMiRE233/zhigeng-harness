@@ -14,3 +14,13 @@ tmp/
 node_modules/
 demo/out/*.webm
 demo/out/frame*.jpg
+
+# 公开提交版：内部协调、原始赛题材料与宣传片工程不进仓库
+.coordination/
+docs/coordination/
+brag-output/
+【05挑战赛题】*.pdf
+Hello同学*.pdf
+demo/out/*-bgm.mp4
+demo/out/zhigeng-demo-curated.mp4
+demo/out/zhigeng-demo-full.mp4
