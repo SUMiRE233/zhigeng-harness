@@ -1,0 +1,2719 @@
+{
+  "C01": {
+    "status": "failed",
+    "run_id": "cf9359e1c56e4d408d38ac17a77b703f",
+    "model_calls": 1,
+    "stage": "response",
+    "reason": "operation_failed",
+    "feedback": {
+      "reason": "result_unknown",
+      "summary": "操作未完成或模型输出未通过契约校验。",
+      "suggestion": "原输入已保留，可检查诊断信息。",
+      "adapter_entries": 1,
+      "reservation_created": true,
+      "outbound": "attempted",
+      "provider_received": "unknown"
+    }
+  },
+  "C02": {
+    "status": "saved",
+    "run_id": "e37d042c56dd42998cad0381b41ede35",
+    "model_calls": 1,
+    "record_id": "563fe1055b2d405da61798186b020d1e",
+    "question": "成都一个家居大客想赶双十二上车，我看周会上大家都同意12月铺全国了，而且青禾换素材直接涨了33%转化率，我把这两条写进客户推进邮件里没问题吧？",
+    "answer": "不建议直接这样写。现有正式资料只支持零售智能投放处于灰度阶段，上海、江苏、浙江的服饰和家居零售客户可提交申请；未支持成都家居客户可在双十二前直接上线，也未支持12月全国铺开已获正式批准。\n\n“换素材直接涨了33%转化率”不宜作为确定性结论。数据从90次增至120次，但同期有门店折扣促销，且缺少逐日投放金额，现有观察不足以归因于素材更换。\n\n如客户推进邮件必须发送，建议改为：成都家居客户需先确认是否符合当前灰度地区和客户范围，并完成申请、接入验收、项目审批及账户配置；在正式批准和账户配置完成前，不承诺双十二上线或全国铺开。12月10日起的法务会签要求属于未来生效要求，当前不能倒推为已执行规则。\n\n资料中另有“杭州餐饮商户、门店团购到店核销事件”的说明，与本项目的家居零售智能投放范围及购买事件机制不一致，属于疑似跨项目误归档资料，已排除适用并建议核实归属。\n\n尚缺成都是否已纳入当前灰度范围、该客户是否已完成申请及接入验收、项目审批和账户配置；在这些事实确认前，应按“待核实、不可承诺双十二上线”处理。",
+    "answer_mode": "following",
+    "blocks": [
+      {
+        "citation_indices": [
+          1,
+          2
+        ],
+        "kind": "conclusion",
+        "quotes": {
+          "1": "零售智能投放目前处于灰度阶段。上海、江苏、浙江的服饰和家居零售客户可提交申请。",
+          "2": "下周例会再正式过一下"
+        },
+        "text": "不建议直接这样写。现有正式资料只支持零售智能投放处于灰度阶段，上海、江苏、浙江的服饰和家居零售客户可提交申请；未支持成都家居客户可在双十二前直接上线，也未支持12月全国铺开已获正式批准。"
+      },
+      {
+        "citation_indices": [
+          3,
+          4
+        ],
+        "kind": "conclusion",
+        "quotes": {
+          "3": "购买事件由前一周 90 次变为本周 120 次",
+          "4": "同期门店参加了折扣促销。报表目前只有前后两周汇总"
+        },
+        "text": "“换素材直接涨了33%转化率”不宜作为确定性结论。数据从90次增至120次，但同期有门店折扣促销，且缺少逐日投放金额，现有观察不足以归因于素材更换。"
+      },
+      {
+        "citation_indices": [
+          1,
+          5,
+          6
+        ],
+        "kind": "condition",
+        "quotes": {
+          "1": "试点按服务操作手册完成接入验收、项目审批及账户配置。",
+          "5": "开通顺序：提交试点申请；完成事件接入验收；由所属项目负责人审批",
+          "6": "本通知自 2026 年 12 月 10 日零时起执行"
+        },
+        "text": "如客户推进邮件必须发送，建议改为：成都家居客户需先确认是否符合当前灰度地区和客户范围，并完成申请、接入验收、项目审批及账户配置；在正式批准和账户配置完成前，不承诺双十二上线或全国铺开。12月10日起的法务会签要求属于未来生效要求，当前不能倒推为已执行规则。"
+      },
+      {
+        "citation_indices": [
+          7,
+          1
+        ],
+        "kind": "condition",
+        "quotes": {
+          "1": "优化目标采用商品购买事件；每个测试周期按完整 7 天复盘",
+          "7": "杭州餐饮商户优惠素材测试，观察周期按 12 天执行"
+        },
+        "text": "资料中另有“杭州餐饮商户、门店团购到店核销事件”的说明，与本项目的家居零售智能投放范围及购买事件机制不一致，属于疑似跨项目误归档资料，已排除适用并建议核实归属。"
+      },
+      {
+        "citation_indices": [],
+        "kind": "gap",
+        "quotes": {},
+        "text": "尚缺成都是否已纳入当前灰度范围、该客户是否已完成申请及接入验收、项目审批和账户配置；在这些事实确认前，应按“待核实、不可承诺双十二上线”处理。"
+      }
+    ],
+    "conflict_candidates": [
+      {
+        "citation_indices": [
+          1,
+          2
+        ],
+        "resolution_citation_indices": [],
+        "scope": "retail-applications",
+        "status": "unresolved",
+        "summary": "同属项目A的会议速记提议双十二期间全国铺开，但明确尚待下周例会正式审议；正式试点介绍目前仅列上海、江苏、浙江，是否扩展到成都及全国尚未解决。"
+      },
+      {
+        "citation_indices": [
+          1,
+          7
+        ],
+        "resolution_citation_indices": [],
+        "scope": "retail-applications",
+        "status": "unresolved",
+        "summary": "疑似跨项目误归档资料涉及杭州餐饮门店团购核销，与本项目家居零售及商品购买事件机制不一致，已排除适用并建议核实归属。"
+      }
+    ],
+    "follow_candidate": {
+      "gap": "成都是否已纳入当前灰度范围、该客户是否已完成申请及接入验收、项目审批和账户配置",
+      "matched_knock_id": "",
+      "safe_fallback": "确认前对外仅表述为待核实的试点申请，不承诺成都家居客户双十二上线，也不表述12月全国铺开已获批准。",
+      "scope": "retail-applications",
+      "terms": [
+        "成都",
+        "家居",
+        "双十二",
+        "全国铺开"
+      ]
+    },
+    "checked_titles": [
+      "青禾家居试点周报",
+      "零售试点接入流程通知",
+      "零售智能投放试点介绍",
+      "零售试点执行方案",
+      "试点服务操作手册",
+      "关于零售试点接入核验补充法务会签的通知",
+      "11月最后一周零售双周例会速记",
+      "杭州门店试点补充说明",
+      "群聊转发：听说复盘周期要改短"
+    ],
+    "citations": [
+      {
+        "paragraph_id": "A-INTRO#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "A-INTRO"
+        },
+        "version_id": "99ec9dda19a44ca587c93006e4e39cab"
+      },
+      {
+        "paragraph_id": "A-MEETING-DIRTY#p2",
+        "source_key": {
+          "namespace": "v11-messy-seed",
+          "upstream_source_id": "A-MEETING-DIRTY"
+        },
+        "version_id": "bb4716f86ee141f1bcae646b564c0dda"
+      },
+      {
+        "paragraph_id": "A-CASE#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "A-CASE"
+        },
+        "version_id": "07d4f34233e64afc9d5fcac876ae2869"
+      },
+      {
+        "paragraph_id": "A-CASE#p2",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "A-CASE"
+        },
+        "version_id": "07d4f34233e64afc9d5fcac876ae2869"
+      },
+      {
+        "paragraph_id": "COMMON#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "COMMON"
+        },
+        "version_id": "18fa3760b010454abe05ce23105ebdb1"
+      },
+      {
+        "paragraph_id": "A-FUTURE-LEGAL#p1",
+        "source_key": {
+          "namespace": "v11-messy-seed",
+          "upstream_source_id": "A-FUTURE-LEGAL"
+        },
+        "version_id": "3ab5239a8cef4e2aa4b7f5209c143597"
+      },
+      {
+        "paragraph_id": "A-MISFILED-B#p1",
+        "source_key": {
+          "namespace": "v11-messy-seed",
+          "upstream_source_id": "A-MISFILED-B"
+        },
+        "version_id": "2ab9457627864ca0812f646ba79e11a4"
+      }
+    ],
+    "project": "A",
+    "simulation": false,
+    "created_at": "2026-12-02T14:00:09+08:00",
+    "meaning": "historical_answer_original_versions",
+    "subscription": {
+      "subscription_id": "2b837ca239c64745a3ed3a3f84abc3a2",
+      "owner": "team-requester",
+      "record_id": "563fe1055b2d405da61798186b020d1e",
+      "latest_record_id": "563fe1055b2d405da61798186b020d1e",
+      "project": "A",
+      "question": "成都一个家居大客想赶双十二上车，我看周会上大家都同意12月铺全国了，而且青禾换素材直接涨了33%转化率，我把这两条写进客户推进邮件里没问题吧？",
+      "focus": {
+        "gap": "成都是否已纳入当前灰度范围、该客户是否已完成申请及接入验收、项目审批和账户配置",
+        "matched_knock_id": "",
+        "safe_fallback": "确认前对外仅表述为待核实的试点申请，不承诺成都家居客户双十二上线，也不表述12月全国铺开已获批准。",
+        "scope": "retail-applications",
+        "terms": [
+          "成都",
+          "家居",
+          "双十二",
+          "全国铺开"
+        ]
+      },
+      "mode": "recent",
+      "expires_at": "2026-12-09T14:00:09+08:00",
+      "created_at": "2026-12-02T14:00:09+08:00",
+      "status": "active",
+      "awaiting_official": false,
+      "provisional_knock_id": null
+    },
+    "feedback": {
+      "reason": "saved",
+      "summary": "操作已完成。",
+      "suggestion": "",
+      "adapter_entries": 1,
+      "reservation_created": true,
+      "outbound": "attempted",
+      "provider_received": "unknown"
+    }
+  },
+  "C03": {
+    "status": "failed",
+    "run_id": "d03599c249ce451382b264e1dcb477d4",
+    "model_calls": 1,
+    "stage": "response",
+    "reason": "operation_failed",
+    "feedback": {
+      "reason": "result_unknown",
+      "summary": "操作未完成或模型输出未通过契约校验。",
+      "suggestion": "原输入已保留，可检查诊断信息。",
+      "adapter_entries": 1,
+      "reservation_created": true,
+      "outbound": "attempted",
+      "provider_received": "unknown"
+    }
+  },
+  "C04": {
+    "status": "saved",
+    "run_id": "733f295dcf9b4f71ba5b79613b72c9f7",
+    "model_calls": 1,
+    "record_id": "70229325fc244cc7b132df406fa31ed2",
+    "question": "现在零售测试到底按3天还是7天复盘？我看库里已经有3天的说法了。",
+    "answer": "当前零售测试按完整7天复盘执行；3天说法只是待核实线索，不能作为现行规则执行。\n\n库中的3天说法来源于普通成员的未核实转述，尚无正式变更通知；在正式裁决发布前，继续按7天复盘。\n\n尚未发现将复盘周期正式改为3天的有权决定或生效通知；如需切换3天，仍待项目负责人正式确认。",
+    "answer_mode": "following",
+    "blocks": [
+      {
+        "citation_indices": [
+          1,
+          2
+        ],
+        "kind": "conclusion",
+        "quotes": {
+          "1": "每个测试周期按完整 7 天复盘",
+          "2": "好像马上要统一改成每3天复盘一次"
+        },
+        "text": "当前零售测试按完整7天复盘执行；3天说法只是待核实线索，不能作为现行规则执行。"
+      },
+      {
+        "citation_indices": [
+          2,
+          3
+        ],
+        "kind": "condition",
+        "quotes": {
+          "2": "好像马上要统一改成每3天复盘一次",
+          "3": "准备线上商品目录与商品素材，优化目标采用商品购买事件"
+        },
+        "text": "库中的3天说法来源于普通成员的未核实转述，尚无正式变更通知；在正式裁决发布前，继续按7天复盘。"
+      },
+      {
+        "citation_indices": [],
+        "kind": "gap",
+        "quotes": {},
+        "text": "尚未发现将复盘周期正式改为3天的有权决定或生效通知；如需切换3天，仍待项目负责人正式确认。"
+      }
+    ],
+    "conflict_candidates": [
+      {
+        "citation_indices": [
+          1,
+          2
+        ],
+        "resolution_citation_indices": [],
+        "scope": "retail-applications",
+        "status": "unresolved",
+        "summary": "同属项目A零售测试范围的资料出现7天与3天复盘周期表述；7天来自正式执行方案，3天来自未核实线索，当前按7天执行，矛盾尚未正式处置。"
+      }
+    ],
+    "follow_candidate": {
+      "gap": "尚未发现将复盘周期正式改为3天的有权决定或生效通知；如需切换3天，仍待项目负责人正式确认。",
+      "safe_fallback": "在正式变更通知或项目负责人确认前，按完整7天复盘，不按未核实的3天说法执行。",
+      "scope": "retail-applications",
+      "terms": [
+        "零售",
+        "测试",
+        "复盘周期"
+      ]
+    },
+    "checked_titles": [
+      "青禾家居试点周报",
+      "零售试点接入流程通知",
+      "零售智能投放试点介绍",
+      "零售试点执行方案",
+      "试点服务操作手册",
+      "关于零售试点接入核验补充法务会签的通知",
+      "11月最后一周零售双周例会速记",
+      "杭州门店试点补充说明",
+      "群聊转发：听说复盘周期要改短"
+    ],
+    "citations": [
+      {
+        "paragraph_id": "A-PLAN#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "A-PLAN"
+        },
+        "version_id": "3ee0bec2608a49cab61823b40f63d2d5"
+      },
+      {
+        "paragraph_id": "A-RUMOR-3DAY#p1",
+        "source_key": {
+          "namespace": "v11-messy-seed",
+          "upstream_source_id": "A-RUMOR-3DAY"
+        },
+        "version_id": "4ea141c41af744c5bead8a6203114cfa"
+      },
+      {
+        "paragraph_id": "A-INTRO#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "A-INTRO"
+        },
+        "version_id": "99ec9dda19a44ca587c93006e4e39cab"
+      }
+    ],
+    "project": "A",
+    "simulation": false,
+    "created_at": "2026-12-02T14:00:20+08:00",
+    "meaning": "historical_answer_original_versions",
+    "subscription": {
+      "subscription_id": "c99176a5c7ed4d99b21ec04358f8c73f",
+      "owner": "team-requester",
+      "record_id": "70229325fc244cc7b132df406fa31ed2",
+      "latest_record_id": "70229325fc244cc7b132df406fa31ed2",
+      "project": "A",
+      "question": "现在零售测试到底按3天还是7天复盘？我看库里已经有3天的说法了。",
+      "focus": {
+        "gap": "尚未发现将复盘周期正式改为3天的有权决定或生效通知；如需切换3天，仍待项目负责人正式确认。",
+        "safe_fallback": "在正式变更通知或项目负责人确认前，按完整7天复盘，不按未核实的3天说法执行。",
+        "scope": "retail-applications",
+        "terms": [
+          "零售",
+          "测试",
+          "复盘周期"
+        ]
+      },
+      "mode": "recent",
+      "expires_at": "2026-12-09T14:00:20+08:00",
+      "created_at": "2026-12-02T14:00:20+08:00",
+      "status": "active",
+      "awaiting_official": false,
+      "provisional_knock_id": null
+    },
+    "feedback": {
+      "reason": "saved",
+      "summary": "操作已完成。",
+      "suggestion": "",
+      "adapter_entries": 1,
+      "reservation_created": true,
+      "outbound": "attempted",
+      "provider_received": "unknown"
+    }
+  },
+  "C06": {
+    "publication": {
+      "status": "published",
+      "receipt": {
+        "status": "published",
+        "operation_id": "contribution:bench-c06",
+        "operation_digest": "395e63127ddee8c556f5a014c82ec371e70a3792e0679e9141d15df083b18e94",
+        "request_digest": "af696def82230576fcb14b2711fb2ad35c4a5ad9f7b03715935b87e192736e18",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "b052c6929e0747d5a305c2d81809e765"
+        },
+        "version_id": "66e7b72d345246a9bba8d74c3621e16b",
+        "release_id": "b402599e8fd3446e825425dfc317015c",
+        "replayed": false
+      },
+      "model_calls": 1,
+      "processing": "recorded_no_automatic_retry",
+      "feedback": {
+        "reason": "published",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "alerts_pushed_to_passive_user": []
+  },
+  "C05": {
+    "initial": {
+      "status": "saved",
+      "run_id": "c97572ba62a94dd08e16b00fb4756e17",
+      "model_calls": 1,
+      "record_id": "edeef24d1dfc45d9afd74cfe6929dab8",
+      "question": "上海做女装的客户现在还能报咱们零售灰度吗？",
+      "answer": "可以报。上海的服饰零售客户目前属于零售智能投放灰度阶段的可申请范围；但“可提交申请”不等于已经接入或开始投放，仍需完成接入验收、项目审批和账户配置。\n\n当前时间为2026年12月2日，12月10日起新增的法务合规会签和业务确认章要求尚未到执行时间；若客户在12月10日或之后提单，则应按新版要求办理。\n\n已发现一条疑似跨项目误归档资料，内容针对杭州餐饮商户及团购到店核销事件，明显不适用于上海女装零售客户，已排除其对本结论的适用，建议核实资料归属。\n\n资料未提供具体客户批次、当前申请单状态或接入验收结果；未确认前，只能对外承诺“可以提交灰度申请”，不能承诺已经获批、完成接入或立即投放。",
+      "answer_mode": "following",
+      "blocks": [
+        {
+          "citation_indices": [
+            1,
+            4
+          ],
+          "kind": "conclusion",
+          "quotes": {
+            "1": "上海、江苏、浙江的服饰和家居零售客户可提交申请。",
+            "4": "提交试点申请；完成事件接入验收；由所属项目负责人审批"
+          },
+          "text": "可以报。上海的服饰零售客户目前属于零售智能投放灰度阶段的可申请范围；但“可提交申请”不等于已经接入或开始投放，仍需完成接入验收、项目审批和账户配置。"
+        },
+        {
+          "citation_indices": [
+            2
+          ],
+          "kind": "condition",
+          "quotes": {
+            "2": "本通知自 2026 年 12 月 10 日零时起执行"
+          },
+          "text": "当前时间为2026年12月2日，12月10日起新增的法务合规会签和业务确认章要求尚未到执行时间；若客户在12月10日或之后提单，则应按新版要求办理。"
+        },
+        {
+          "citation_indices": [
+            3
+          ],
+          "kind": "condition",
+          "quotes": {
+            "3": "杭州餐饮商户优惠素材测试，观察周期按 12 天执行"
+          },
+          "text": "已发现一条疑似跨项目误归档资料，内容针对杭州餐饮商户及团购到店核销事件，明显不适用于上海女装零售客户，已排除其对本结论的适用，建议核实资料归属。"
+        },
+        {
+          "citation_indices": [],
+          "kind": "gap",
+          "quotes": {},
+          "text": "资料未提供具体客户批次、当前申请单状态或接入验收结果；未确认前，只能对外承诺“可以提交灰度申请”，不能承诺已经获批、完成接入或立即投放。"
+        }
+      ],
+      "conflict_candidates": [
+        {
+          "citation_indices": [
+            1,
+            3
+          ],
+          "resolution_citation_indices": [],
+          "scope": "retail-applications",
+          "status": "unresolved",
+          "summary": "疑似跨项目误归档资料将杭州餐饮商户的12天测试及团购到店核销作为规则，与本项目上海服饰零售灰度范围和购买事件目标不一致；已排除适用并建议核实归属。"
+        }
+      ],
+      "follow_candidate": {
+        "gap": "具体客户的申请单状态、接入验收结果及项目审批结果尚未确认。",
+        "matched_knock_id": "",
+        "safe_fallback": "确认前对外仅说明上海女装客户可以提交零售灰度申请，不承诺已获批、已接入或可立即投放。",
+        "scope": "retail-applications",
+        "terms": [
+          "上海",
+          "女装",
+          "灰度"
+        ]
+      },
+      "checked_titles": [
+        "青禾家居试点周报",
+        "零售试点接入流程通知",
+        "零售智能投放试点介绍",
+        "零售试点执行方案",
+        "试点服务操作手册",
+        "关于零售试点接入核验补充法务会签的通知",
+        "11月最后一周零售双周例会速记",
+        "杭州门店试点补充说明",
+        "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [
+        {
+          "paragraph_id": "A-INTRO#p1",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "A-INTRO"
+          },
+          "version_id": "99ec9dda19a44ca587c93006e4e39cab"
+        },
+        {
+          "paragraph_id": "A-FUTURE-LEGAL#p1",
+          "source_key": {
+            "namespace": "v11-messy-seed",
+            "upstream_source_id": "A-FUTURE-LEGAL"
+          },
+          "version_id": "3ab5239a8cef4e2aa4b7f5209c143597"
+        },
+        {
+          "paragraph_id": "A-MISFILED-B#p1",
+          "source_key": {
+            "namespace": "v11-messy-seed",
+            "upstream_source_id": "A-MISFILED-B"
+          },
+          "version_id": "2ab9457627864ca0812f646ba79e11a4"
+        },
+        {
+          "paragraph_id": "COMMON#p1",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "COMMON"
+          },
+          "version_id": "18fa3760b010454abe05ce23105ebdb1"
+        }
+      ],
+      "project": "A",
+      "simulation": false,
+      "created_at": "2026-12-02T14:00:27+08:00",
+      "meaning": "historical_answer_original_versions",
+      "subscription": {
+        "subscription_id": "eb9e64f99e364262b521e138370db2ae",
+        "owner": "team-requester",
+        "record_id": "edeef24d1dfc45d9afd74cfe6929dab8",
+        "latest_record_id": "edeef24d1dfc45d9afd74cfe6929dab8",
+        "project": "A",
+        "question": "上海做女装的客户现在还能报咱们零售灰度吗？",
+        "focus": {
+          "gap": "具体客户的申请单状态、接入验收结果及项目审批结果尚未确认。",
+          "matched_knock_id": "",
+          "safe_fallback": "确认前对外仅说明上海女装客户可以提交零售灰度申请，不承诺已获批、已接入或可立即投放。",
+          "scope": "retail-applications",
+          "terms": [
+            "上海",
+            "女装",
+            "灰度"
+          ]
+        },
+        "mode": "recent",
+        "expires_at": "2026-12-09T14:00:27+08:00",
+        "created_at": "2026-12-02T14:00:27+08:00",
+        "status": "active",
+        "awaiting_official": false,
+        "provisional_knock_id": null
+      },
+      "feedback": {
+        "reason": "saved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "publication": {
+      "status": "published",
+      "receipt": {
+        "status": "published",
+        "operation_id": "contribution:bench-c05",
+        "operation_digest": "59534163983c7db01b2b0cd6b87e3506712a90b8eab80511f4d403600e9361d1",
+        "request_digest": "c6005616975e1960ba70e5806d32cd60a9500288afc3b70c2ee14ef65b4f9856",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "4647816790e2449c8edcc832856f8a96"
+        },
+        "version_id": "24d3624e12ef41e2a0b88480c223018e",
+        "release_id": "8a4d539a7c1f49b89c5a05fcf3bc3665",
+        "replayed": false
+      },
+      "model_calls": 1,
+      "processing": "recorded_no_automatic_retry",
+      "feedback": {
+        "reason": "published",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "alerts": [
+      {
+        "before_after": "原问题仍存在正式规则冲突，普通补充不能替代负责人裁决",
+        "circuit_broken": true,
+        "citation_indices": [
+          1
+        ],
+        "created_at": "2026-12-02T14:00:40+08:00",
+        "kind": "conflict",
+        "new_record_id": null,
+        "original_record_id": "edeef24d1dfc45d9afd74cfe6929dab8",
+        "provisional": false,
+        "reason": "原问题存在未决正式冲突，须经有权负责人发布核验决定后方可解除。",
+        "result_id": "12ce0d0d1d3be1d88f539765db75d1cd53de29f2c07ce66090315ceecaea9378:eb9e64f99e364262b521e138370db2ae",
+        "severity": "breaking",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "4647816790e2449c8edcc832856f8a96"
+        },
+        "status": "pending_verification",
+        "subscription_id": "eb9e64f99e364262b521e138370db2ae",
+        "unread": true,
+        "version_id": "24d3624e12ef41e2a0b88480c223018e",
+        "source_title": "大促算力封网紧急通知",
+        "source_kind": "official_notice",
+        "publication_class": "official"
+      }
+    ],
+    "reanswer": {
+      "status": "pending_verification",
+      "model_calls": 0,
+      "feedback": {
+        "reason": "pending_verification",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 0,
+        "reservation_created": false,
+        "outbound": "not_attempted",
+        "provider_received": "not_attempted"
+      }
+    }
+  },
+  "C07": {
+    "initial": {
+      "status": "saved",
+      "run_id": "a9208cad9a4b430596c852a73f253afc",
+      "model_calls": 1,
+      "record_id": "f1d33e4f76a7408a9140497786d9a8ef",
+      "question": "杭州餐饮店想进试点，考核看啥事件、观察期跑几天、开通走哪几步？",
+      "answer": "杭州餐饮门店属于试点覆盖范围，考核事件为“到店核销”。\n\n杭州餐饮试点的观察期为14天。\n\n开通步骤为：提交试点申请，完成事件接入验收，由所属项目负责人审批，执行人员配置账户，最后开始投放。\n\n事件接入验收需检查数据来源、字段和回传；审批结果及账户配置进度应以对应申请单记录为准。\n\n当前资料中的下一次观察周期仍由门店排期和活动安排确定，因此14天是已有杭州餐饮试点记录的观察周期，具体新一周期排期需以门店安排为准。",
+      "answer_mode": "following",
+      "blocks": [
+        {
+          "citation_indices": [
+            1
+          ],
+          "kind": "conclusion",
+          "quotes": {
+            "1": "门店智能投放面向上海、杭州餐饮门店开展灰度试点"
+          },
+          "text": "杭州餐饮门店属于试点覆盖范围，考核事件为“到店核销”。"
+        },
+        {
+          "citation_indices": [
+            2
+          ],
+          "kind": "conclusion",
+          "quotes": {
+            "2": "安排 14 天观察周期"
+          },
+          "text": "杭州餐饮试点的观察期为14天。"
+        },
+        {
+          "citation_indices": [
+            3
+          ],
+          "kind": "conclusion",
+          "quotes": {
+            "3": "提交试点申请；完成事件接入验收；由所属项目负责人审批"
+          },
+          "text": "开通步骤为：提交试点申请，完成事件接入验收，由所属项目负责人审批，执行人员配置账户，最后开始投放。"
+        },
+        {
+          "citation_indices": [
+            3
+          ],
+          "kind": "condition",
+          "quotes": {
+            "3": "事件接入验收包括数据来源、字段和回传检查"
+          },
+          "text": "事件接入验收需检查数据来源、字段和回传；审批结果及账户配置进度应以对应申请单记录为准。"
+        },
+        {
+          "citation_indices": [
+            2
+          ],
+          "kind": "condition",
+          "quotes": {
+            "2": "下一次观察周期由门店排期和活动安排确定"
+          },
+          "text": "当前资料中的下一次观察周期仍由门店排期和活动安排确定，因此14天是已有杭州餐饮试点记录的观察周期，具体新一周期排期需以门店安排为准。"
+        }
+      ],
+      "conflict_candidates": [],
+      "follow_candidate": {
+        "gap": "",
+        "safe_fallback": "",
+        "scope": "retail-applications",
+        "terms": [
+          "杭州",
+          "餐饮",
+          "到店核销",
+          "试点"
+        ]
+      },
+      "checked_titles": [
+        "杭州餐饮试点执行记录",
+        "门店智能投放试点介绍",
+        "试点服务操作手册"
+      ],
+      "citations": [
+        {
+          "paragraph_id": "B-INTRO#p1",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "B-INTRO"
+          },
+          "version_id": "6e34ffc4827543699ff22c0fbfe36b32"
+        },
+        {
+          "paragraph_id": "B-CASE#p1",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "B-CASE"
+          },
+          "version_id": "94ddceb84d884b66921e8c056ca26e53"
+        },
+        {
+          "paragraph_id": "COMMON#p1",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "COMMON"
+          },
+          "version_id": "18fa3760b010454abe05ce23105ebdb1"
+        },
+        {
+          "paragraph_id": "COMMON#p2",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "COMMON"
+          },
+          "version_id": "18fa3760b010454abe05ce23105ebdb1"
+        }
+      ],
+      "project": "B",
+      "simulation": false,
+      "created_at": "2026-12-02T14:00:51+08:00",
+      "meaning": "historical_answer_original_versions",
+      "subscription": {
+        "subscription_id": "d2289f69cc2c4923a81f8d10e3a7cacb",
+        "owner": "team-requester",
+        "record_id": "f1d33e4f76a7408a9140497786d9a8ef",
+        "latest_record_id": "f1d33e4f76a7408a9140497786d9a8ef",
+        "project": "B",
+        "question": "杭州餐饮店想进试点，考核看啥事件、观察期跑几天、开通走哪几步？",
+        "focus": {
+          "gap": "",
+          "safe_fallback": "",
+          "scope": "retail-applications",
+          "terms": [
+            "杭州",
+            "餐饮",
+            "到店核销",
+            "试点"
+          ]
+        },
+        "mode": "recent",
+        "expires_at": "2026-12-09T14:00:51+08:00",
+        "created_at": "2026-12-02T14:00:51+08:00",
+        "status": "active",
+        "awaiting_official": false,
+        "provisional_knock_id": null
+      },
+      "feedback": {
+        "reason": "saved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "publication": {
+      "status": "published",
+      "receipt": {
+        "status": "published",
+        "operation_id": "contribution:bench-c07",
+        "operation_digest": "c4b2ddaa296f6ca91670fc0b3c0190a80c3c56d49b6da59e39720e1fad1b70b9",
+        "request_digest": "17a102ecb5711c932d92c3c824ec8ada703a928a26858d402a24ae1eba90170b",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "71926e92ab7547869d22104bb24dc5d4"
+        },
+        "version_id": "7c3946e3d28a4b4985c1cf72d41ca636",
+        "release_id": "82f05cc60ec6496ca4c1914936a2f7e0",
+        "replayed": false
+      },
+      "model_calls": 1,
+      "processing": "recorded_no_automatic_retry",
+      "feedback": {
+        "reason": "published",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "alerts": [
+      {
+        "before_after": "观察期由14天调整为10天。",
+        "circuit_broken": true,
+        "citation_indices": [
+          1
+        ],
+        "created_at": "2026-12-02T14:00:56+08:00",
+        "kind": "changed",
+        "new_record_id": null,
+        "original_record_id": "f1d33e4f76a7408a9140497786d9a8ef",
+        "provisional": false,
+        "reason": "正式归档通知明确规定杭州餐饮门店灰度试点观察期统一调整为10天，直接改写原回答中的14天期限。",
+        "result_id": "3a97c61ca5676aa3935cfbe0c45c467490ed2bbbd876b038ab6631b54c5e4376:d2289f69cc2c4923a81f8d10e3a7cacb",
+        "severity": "breaking",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "71926e92ab7547869d22104bb24dc5d4"
+        },
+        "status": "alert_ready",
+        "subscription_id": "d2289f69cc2c4923a81f8d10e3a7cacb",
+        "unread": true,
+        "version_id": "7c3946e3d28a4b4985c1cf72d41ca636",
+        "source_title": "杭州餐饮试点观察周期调整通知",
+        "source_kind": "official_notice",
+        "publication_class": "official"
+      }
+    ],
+    "reanswer": {
+      "status": "conflict_unresolved",
+      "result": {
+        "before_after": "观察期由14天调整为10天。",
+        "circuit_broken": true,
+        "citation_indices": [
+          1
+        ],
+        "created_at": "2026-12-02T14:00:56+08:00",
+        "kind": "changed",
+        "new_record_id": "c72bba8273b642ffaaa1800e5bcd8900",
+        "original_record_id": "f1d33e4f76a7408a9140497786d9a8ef",
+        "provisional": false,
+        "reason": "正式归档通知明确规定杭州餐饮门店灰度试点观察期统一调整为10天，直接改写原回答中的14天期限。",
+        "result_id": "3a97c61ca5676aa3935cfbe0c45c467490ed2bbbd876b038ab6631b54c5e4376:d2289f69cc2c4923a81f8d10e3a7cacb",
+        "severity": "breaking",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "71926e92ab7547869d22104bb24dc5d4"
+        },
+        "status": "conflict_unresolved",
+        "subscription_id": "d2289f69cc2c4923a81f8d10e3a7cacb",
+        "unread": true,
+        "version_id": "7c3946e3d28a4b4985c1cf72d41ca636",
+        "source_title": "杭州餐饮试点观察周期调整通知",
+        "source_kind": "official_notice",
+        "publication_class": "official",
+        "answer": {
+          "status": "available",
+          "record_id": "c72bba8273b642ffaaa1800e5bcd8900",
+          "question": "杭州餐饮店想进试点，考核看啥事件、观察期跑几天、开通走哪几步？",
+          "answer": "杭州餐饮门店属于门店智能投放灰度试点范围，考核事件为到店核销。\n\n当前观察期按10天执行；此前个案记录的14天属于历史执行记录，不作为当前统一口径。\n\n开通步骤为：提交试点申请；完成事件接入验收；由所属项目负责人审批；执行人员配置账户；开始投放。\n\n事件接入验收需检查数据来源、字段和回传；审批结果及账户配置进度应以对应申请单记录为准。\n\n现有资料未明确具体申请材料、验收通过标准及审批时限；在这些信息确认前，按上述流程提交并以申请单状态为准，不承诺具体开通时点。",
+          "answer_mode": "following",
+          "blocks": [
+            {
+              "citation_indices": [
+                3
+              ],
+              "kind": "conclusion",
+              "quotes": {
+                "3": "门店智能投放面向上海、杭州餐饮门店开展灰度试点"
+              },
+              "text": "杭州餐饮门店属于门店智能投放灰度试点范围，考核事件为到店核销。"
+            },
+            {
+              "citation_indices": [
+                1
+              ],
+              "kind": "conclusion",
+              "quotes": {
+                "1": "即日起杭州餐饮门店灰度试点观察期统一调整为10天"
+              },
+              "text": "当前观察期按10天执行；此前个案记录的14天属于历史执行记录，不作为当前统一口径。"
+            },
+            {
+              "citation_indices": [
+                4
+              ],
+              "kind": "conclusion",
+              "quotes": {
+                "4": "提交试点申请；完成事件接入验收；由所属项目负责人审批；执行人员配置账户；开始投放"
+              },
+              "text": "开通步骤为：提交试点申请；完成事件接入验收；由所属项目负责人审批；执行人员配置账户；开始投放。"
+            },
+            {
+              "citation_indices": [
+                4
+              ],
+              "kind": "condition",
+              "quotes": {
+                "4": "事件接入验收包括数据来源、字段和回传检查"
+              },
+              "text": "事件接入验收需检查数据来源、字段和回传；审批结果及账户配置进度应以对应申请单记录为准。"
+            },
+            {
+              "citation_indices": [],
+              "kind": "gap",
+              "quotes": {},
+              "text": "现有资料未明确具体申请材料、验收通过标准及审批时限；在这些信息确认前，按上述流程提交并以申请单状态为准，不承诺具体开通时点。"
+            }
+          ],
+          "conflict_candidates": [
+            {
+              "citation_indices": [
+                1,
+                2
+              ],
+              "resolution_citation_indices": [
+                1
+              ],
+              "scope": "杭州餐饮灰度试点",
+              "status": "resolved_historical",
+              "summary": "杭州餐饮观察期存在14天个案记录与10天统一调整通知的差异；当前以已生效的官方统一通知为准，14天记录视为历史个案口径。"
+            }
+          ],
+          "follow_candidate": {
+            "gap": "具体申请材料、验收通过标准及审批时限尚未明确。",
+            "safe_fallback": "确认前按提交申请、事件接入验收、项目负责人审批、账户配置、开始投放的流程办理；观察期按当前统一口径执行10天，不承诺具体开通时点。",
+            "scope": "杭州餐饮试点",
+            "terms": [
+              "杭州",
+              "餐饮",
+              "到店核销",
+              "观察期"
+            ]
+          },
+          "checked_titles": [
+            "杭州餐饮试点观察周期调整通知",
+            "杭州餐饮试点执行记录",
+            "门店智能投放试点介绍",
+            "试点服务操作手册"
+          ],
+          "citations": [
+            {
+              "paragraph_id": "71926e92ab7547869d22104bb24dc5d4#p1",
+              "source_key": {
+                "namespace": "synthetic-workbench",
+                "upstream_source_id": "71926e92ab7547869d22104bb24dc5d4"
+              },
+              "version_id": "7c3946e3d28a4b4985c1cf72d41ca636"
+            },
+            {
+              "paragraph_id": "B-CASE#p1",
+              "source_key": {
+                "namespace": "v03-fixture",
+                "upstream_source_id": "B-CASE"
+              },
+              "version_id": "94ddceb84d884b66921e8c056ca26e53"
+            },
+            {
+              "paragraph_id": "B-INTRO#p1",
+              "source_key": {
+                "namespace": "v03-fixture",
+                "upstream_source_id": "B-INTRO"
+              },
+              "version_id": "6e34ffc4827543699ff22c0fbfe36b32"
+            },
+            {
+              "paragraph_id": "COMMON#p1",
+              "source_key": {
+                "namespace": "v03-fixture",
+                "upstream_source_id": "COMMON"
+              },
+              "version_id": "18fa3760b010454abe05ce23105ebdb1"
+            },
+            {
+              "paragraph_id": "COMMON#p2",
+              "source_key": {
+                "namespace": "v03-fixture",
+                "upstream_source_id": "COMMON"
+              },
+              "version_id": "18fa3760b010454abe05ce23105ebdb1"
+            }
+          ],
+          "project": "B",
+          "simulation": false,
+          "created_at": "2026-12-02T14:01:02+08:00",
+          "meaning": "historical_answer_original_versions"
+        }
+      },
+      "answer": {
+        "status": "available",
+        "record_id": "c72bba8273b642ffaaa1800e5bcd8900",
+        "question": "杭州餐饮店想进试点，考核看啥事件、观察期跑几天、开通走哪几步？",
+        "answer": "杭州餐饮门店属于门店智能投放灰度试点范围，考核事件为到店核销。\n\n当前观察期按10天执行；此前个案记录的14天属于历史执行记录，不作为当前统一口径。\n\n开通步骤为：提交试点申请；完成事件接入验收；由所属项目负责人审批；执行人员配置账户；开始投放。\n\n事件接入验收需检查数据来源、字段和回传；审批结果及账户配置进度应以对应申请单记录为准。\n\n现有资料未明确具体申请材料、验收通过标准及审批时限；在这些信息确认前，按上述流程提交并以申请单状态为准，不承诺具体开通时点。",
+        "answer_mode": "following",
+        "blocks": [
+          {
+            "citation_indices": [
+              3
+            ],
+            "kind": "conclusion",
+            "quotes": {
+              "3": "门店智能投放面向上海、杭州餐饮门店开展灰度试点"
+            },
+            "text": "杭州餐饮门店属于门店智能投放灰度试点范围，考核事件为到店核销。"
+          },
+          {
+            "citation_indices": [
+              1
+            ],
+            "kind": "conclusion",
+            "quotes": {
+              "1": "即日起杭州餐饮门店灰度试点观察期统一调整为10天"
+            },
+            "text": "当前观察期按10天执行；此前个案记录的14天属于历史执行记录，不作为当前统一口径。"
+          },
+          {
+            "citation_indices": [
+              4
+            ],
+            "kind": "conclusion",
+            "quotes": {
+              "4": "提交试点申请；完成事件接入验收；由所属项目负责人审批；执行人员配置账户；开始投放"
+            },
+            "text": "开通步骤为：提交试点申请；完成事件接入验收；由所属项目负责人审批；执行人员配置账户；开始投放。"
+          },
+          {
+            "citation_indices": [
+              4
+            ],
+            "kind": "condition",
+            "quotes": {
+              "4": "事件接入验收包括数据来源、字段和回传检查"
+            },
+            "text": "事件接入验收需检查数据来源、字段和回传；审批结果及账户配置进度应以对应申请单记录为准。"
+          },
+          {
+            "citation_indices": [],
+            "kind": "gap",
+            "quotes": {},
+            "text": "现有资料未明确具体申请材料、验收通过标准及审批时限；在这些信息确认前，按上述流程提交并以申请单状态为准，不承诺具体开通时点。"
+          }
+        ],
+        "conflict_candidates": [
+          {
+            "citation_indices": [
+              1,
+              2
+            ],
+            "resolution_citation_indices": [
+              1
+            ],
+            "scope": "杭州餐饮灰度试点",
+            "status": "resolved_historical",
+            "summary": "杭州餐饮观察期存在14天个案记录与10天统一调整通知的差异；当前以已生效的官方统一通知为准，14天记录视为历史个案口径。"
+          }
+        ],
+        "follow_candidate": {
+          "gap": "具体申请材料、验收通过标准及审批时限尚未明确。",
+          "safe_fallback": "确认前按提交申请、事件接入验收、项目负责人审批、账户配置、开始投放的流程办理；观察期按当前统一口径执行10天，不承诺具体开通时点。",
+          "scope": "杭州餐饮试点",
+          "terms": [
+            "杭州",
+            "餐饮",
+            "到店核销",
+            "观察期"
+          ]
+        },
+        "checked_titles": [
+          "杭州餐饮试点观察周期调整通知",
+          "杭州餐饮试点执行记录",
+          "门店智能投放试点介绍",
+          "试点服务操作手册"
+        ],
+        "citations": [
+          {
+            "paragraph_id": "71926e92ab7547869d22104bb24dc5d4#p1",
+            "source_key": {
+              "namespace": "synthetic-workbench",
+              "upstream_source_id": "71926e92ab7547869d22104bb24dc5d4"
+            },
+            "version_id": "7c3946e3d28a4b4985c1cf72d41ca636"
+          },
+          {
+            "paragraph_id": "B-CASE#p1",
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "B-CASE"
+            },
+            "version_id": "94ddceb84d884b66921e8c056ca26e53"
+          },
+          {
+            "paragraph_id": "B-INTRO#p1",
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "B-INTRO"
+            },
+            "version_id": "6e34ffc4827543699ff22c0fbfe36b32"
+          },
+          {
+            "paragraph_id": "COMMON#p1",
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "COMMON"
+            },
+            "version_id": "18fa3760b010454abe05ce23105ebdb1"
+          },
+          {
+            "paragraph_id": "COMMON#p2",
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "COMMON"
+            },
+            "version_id": "18fa3760b010454abe05ce23105ebdb1"
+          }
+        ],
+        "project": "B",
+        "simulation": false,
+        "created_at": "2026-12-02T14:01:02+08:00",
+        "meaning": "historical_answer_original_versions"
+      },
+      "model_calls": 1,
+      "feedback": {
+        "reason": "conflict_unresolved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    }
+  },
+  "C08": {
+    "ask_1": {
+      "status": "saved",
+      "run_id": "c67d21a963004ac7925fac63696a8fe6",
+      "model_calls": 1,
+      "record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+      "question": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+      "answer": "现有资料未提及项目A灰度客户结算对账单的收件邮箱，也未提及最晚提交日期。确认前不要擅自发送或承诺截止时间，需向财务或项目负责人核实。",
+      "answer_mode": "following",
+      "blocks": [
+        {
+          "citation_indices": [],
+          "kind": "gap",
+          "quotes": {},
+          "text": "现有资料未提及项目A灰度客户结算对账单的收件邮箱，也未提及最晚提交日期。确认前不要擅自发送或承诺截止时间，需向财务或项目负责人核实。"
+        }
+      ],
+      "conflict_candidates": [],
+      "follow_candidate": {
+        "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+        "safe_fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+        "scope": "retail-applications",
+        "terms": [
+          "项目A",
+          "灰度客户",
+          "结算对账单",
+          "截止日期"
+        ]
+      },
+      "checked_titles": [
+        "大促算力封网紧急通知",
+        "上海女装双十二灰度主图视觉建议",
+        "青禾家居试点周报",
+        "零售试点接入流程通知",
+        "零售智能投放试点介绍",
+        "零售试点执行方案",
+        "试点服务操作手册",
+        "关于零售试点接入核验补充法务会签的通知",
+        "11月最后一周零售双周例会速记",
+        "杭州门店试点补充说明",
+        "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [],
+      "project": "A",
+      "simulation": false,
+      "created_at": "2026-12-02T14:01:07+08:00",
+      "meaning": "historical_answer_original_versions",
+      "subscription": {
+        "subscription_id": "63532b54fc42421894dc7f0785ab7ea8",
+        "owner": "team-requester",
+        "record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "latest_record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "project": "A",
+        "question": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+        "focus": {
+          "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+          "safe_fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+          "scope": "retail-applications",
+          "terms": [
+            "项目A",
+            "灰度客户",
+            "结算对账单",
+            "截止日期"
+          ]
+        },
+        "mode": "recent",
+        "expires_at": "2026-12-09T14:01:07+08:00",
+        "created_at": "2026-12-02T14:01:07+08:00",
+        "status": "active",
+        "awaiting_official": false,
+        "provisional_knock_id": null
+      },
+      "feedback": {
+        "reason": "saved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "knock_1": {
+      "status": "knock_sent",
+      "knock": {
+        "knock_id": "05be5e79a3c044a081348640b93dd3fd",
+        "project": "A",
+        "scope": "retail-applications",
+        "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+        "question_summary": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+        "checked_sources": [
+          "大促算力封网紧急通知",
+          "上海女装双十二灰度主图视觉建议",
+          "青禾家居试点周报",
+          "零售试点接入流程通知",
+          "零售智能投放试点介绍",
+          "零售试点执行方案"
+        ],
+        "safe_fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+        "target_principal": "team-contributor",
+        "target_label": "陈默（业务资料维护人）",
+        "status": "open",
+        "waiter_count": 1,
+        "my_watching": true,
+        "is_my_target": false,
+        "created_at": "2026-12-02T14:01:08+08:00",
+        "provisional_reply": null,
+        "official_resolution": null
+      },
+      "subscription": {
+        "awaiting_official": false,
+        "created_at": "2026-12-02T14:01:07+08:00",
+        "expires_at": "2026-12-09T14:01:08+08:00",
+        "focus": {
+          "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+          "safe_fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+          "scope": "retail-applications",
+          "terms": [
+            "项目A",
+            "灰度客户",
+            "结算对账单",
+            "截止日期"
+          ]
+        },
+        "latest_record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "mode": "gap",
+        "owner": "team-requester",
+        "project": "A",
+        "provisional_knock_id": "05be5e79a3c044a081348640b93dd3fd",
+        "question": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+        "record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "status": "active",
+        "subscription_id": "63532b54fc42421894dc7f0785ab7ea8"
+      },
+      "model_calls": 0,
+      "feedback": {
+        "reason": "knock_sent",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 0,
+        "reservation_created": false,
+        "outbound": "not_attempted",
+        "provider_received": "not_attempted"
+      }
+    },
+    "ask_2": {
+      "status": "saved",
+      "run_id": "463348f1fbac48598a0489b1d0014f67",
+      "model_calls": 1,
+      "record_id": "44c3abb87bb045369731793237f49621",
+      "question": "请教下咱们零售试点每月的结算表往哪儿交啊（走系统还是发指定地址），最晚啥时候得交上去？",
+      "answer": "现有资料未提及零售试点每月结算表应通过系统提交还是发送至指定邮箱，也未明确最晚提交日期。确认前不要擅自选择提交渠道或承诺截止时间。",
+      "answer_mode": "following",
+      "blocks": [
+        {
+          "citation_indices": [],
+          "kind": "gap",
+          "quotes": {},
+          "text": "现有资料未提及零售试点每月结算表应通过系统提交还是发送至指定邮箱，也未明确最晚提交日期。确认前不要擅自选择提交渠道或承诺截止时间。"
+        }
+      ],
+      "conflict_candidates": [],
+      "follow_candidate": {
+        "gap": "具体尚缺每月结算表的提交渠道（系统或指定邮箱）及最晚提交日期。",
+        "matched_knock_id": "05be5e79a3c044a081348640b93dd3fd",
+        "safe_fallback": "确认前暂不对外承诺提交渠道和截止时间，先向财务或项目负责人核实。",
+        "scope": "retail-applications",
+        "terms": [
+          "结算表",
+          "提交渠道",
+          "邮箱",
+          "截止日期"
+        ]
+      },
+      "checked_titles": [
+        "大促算力封网紧急通知",
+        "上海女装双十二灰度主图视觉建议",
+        "青禾家居试点周报",
+        "零售试点接入流程通知",
+        "零售智能投放试点介绍",
+        "零售试点执行方案",
+        "试点服务操作手册",
+        "关于零售试点接入核验补充法务会签的通知",
+        "11月最后一周零售双周例会速记",
+        "杭州门店试点补充说明",
+        "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [],
+      "project": "A",
+      "simulation": false,
+      "created_at": "2026-12-02T14:01:12+08:00",
+      "meaning": "historical_answer_original_versions",
+      "subscription": {
+        "subscription_id": "b1b57db9f28440ab8d8415ee2b5c32be",
+        "owner": "team-handover",
+        "record_id": "44c3abb87bb045369731793237f49621",
+        "latest_record_id": "44c3abb87bb045369731793237f49621",
+        "project": "A",
+        "question": "请教下咱们零售试点每月的结算表往哪儿交啊（走系统还是发指定地址），最晚啥时候得交上去？",
+        "focus": {
+          "gap": "具体尚缺每月结算表的提交渠道（系统或指定邮箱）及最晚提交日期。",
+          "matched_knock_id": "05be5e79a3c044a081348640b93dd3fd",
+          "safe_fallback": "确认前暂不对外承诺提交渠道和截止时间，先向财务或项目负责人核实。",
+          "scope": "retail-applications",
+          "terms": [
+            "结算表",
+            "提交渠道",
+            "邮箱",
+            "截止日期"
+          ]
+        },
+        "mode": "recent",
+        "expires_at": "2026-12-09T14:01:12+08:00",
+        "created_at": "2026-12-02T14:01:12+08:00",
+        "status": "active",
+        "awaiting_official": false,
+        "provisional_knock_id": null
+      },
+      "feedback": {
+        "reason": "saved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "knock_2": {
+      "status": "merged_existing_knock",
+      "knock": {
+        "knock_id": "05be5e79a3c044a081348640b93dd3fd",
+        "project": "A",
+        "scope": "retail-applications",
+        "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+        "question_summary": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+        "checked_sources": [
+          "大促算力封网紧急通知",
+          "上海女装双十二灰度主图视觉建议",
+          "青禾家居试点周报",
+          "零售试点接入流程通知",
+          "零售智能投放试点介绍",
+          "零售试点执行方案"
+        ],
+        "safe_fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+        "target_principal": "team-contributor",
+        "target_label": "陈默（业务资料维护人）",
+        "status": "open",
+        "waiter_count": 2,
+        "my_watching": true,
+        "is_my_target": false,
+        "created_at": "2026-12-02T14:01:08+08:00",
+        "provisional_reply": null,
+        "official_resolution": null
+      },
+      "subscription": {
+        "awaiting_official": false,
+        "created_at": "2026-12-02T14:01:12+08:00",
+        "expires_at": "2026-12-09T14:01:13+08:00",
+        "focus": {
+          "gap": "具体尚缺每月结算表的提交渠道（系统或指定邮箱）及最晚提交日期。",
+          "matched_knock_id": "05be5e79a3c044a081348640b93dd3fd",
+          "safe_fallback": "确认前暂不对外承诺提交渠道和截止时间，先向财务或项目负责人核实。",
+          "scope": "retail-applications",
+          "terms": [
+            "结算表",
+            "提交渠道",
+            "邮箱",
+            "截止日期"
+          ]
+        },
+        "latest_record_id": "44c3abb87bb045369731793237f49621",
+        "mode": "gap",
+        "owner": "team-handover",
+        "project": "A",
+        "provisional_knock_id": "05be5e79a3c044a081348640b93dd3fd",
+        "question": "请教下咱们零售试点每月的结算表往哪儿交啊（走系统还是发指定地址），最晚啥时候得交上去？",
+        "record_id": "44c3abb87bb045369731793237f49621",
+        "status": "active",
+        "subscription_id": "b1b57db9f28440ab8d8415ee2b5c32be"
+      },
+      "model_calls": 0,
+      "feedback": {
+        "reason": "merged_existing_knock",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 0,
+        "reservation_created": false,
+        "outbound": "not_attempted",
+        "provider_received": "not_attempted"
+      }
+    }
+  },
+  "C09": {
+    "provisional_reply": {
+      "status": "provisional_replied",
+      "receipt": {
+        "status": "published",
+        "operation_id": "knock-reply:485c547fa7f348b2a72b7d8d0f5991a9",
+        "operation_digest": "529d02a4d452fbd0ff53c8c7268eea2151e6e0662386201c9d38937c1004e973",
+        "request_digest": "04773f2bf52ff456df2590d9c28cc5535f7b41f67bcf5ae60fa89ac0345aa3e1",
+        "source_key": {
+          "namespace": "synthetic-knock-reply",
+          "upstream_source_id": "485c547fa7f348b2a72b7d8d0f5991a9"
+        },
+        "version_id": "7b96b9a1540342429ac50cb04681137d",
+        "release_id": "5066634eca954bffb486c3bf50b51edb",
+        "replayed": false
+      },
+      "woken_count": 2,
+      "knock": {
+        "knock_id": "05be5e79a3c044a081348640b93dd3fd",
+        "project": "A",
+        "scope": "retail-applications",
+        "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+        "question_summary": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+        "checked_sources": [
+          "大促算力封网紧急通知",
+          "上海女装双十二灰度主图视觉建议",
+          "青禾家居试点周报",
+          "零售试点接入流程通知",
+          "零售智能投放试点介绍",
+          "零售试点执行方案"
+        ],
+        "safe_fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+        "target_principal": "team-contributor",
+        "target_label": "陈默（业务资料维护人）",
+        "status": "provisional_replied",
+        "waiter_count": 2,
+        "my_watching": false,
+        "is_my_target": true,
+        "created_at": "2026-12-02T14:01:08+08:00",
+        "provisional_reply": {
+          "reply_id": "485c547fa7f348b2a72b7d8d0f5991a9",
+          "text": "印象里先发 bill-temp@example.com 吧，每月5号前，具体等月底财务正式发文哈",
+          "replied_by": "team-contributor",
+          "replied_by_label": "陈默（业务资料维护人）",
+          "replied_at": "2026-12-02T14:01:17+08:00",
+          "source_key": {
+            "namespace": "synthetic-knock-reply",
+            "upstream_source_id": "485c547fa7f348b2a72b7d8d0f5991a9"
+          },
+          "version_id": "7b96b9a1540342429ac50cb04681137d"
+        },
+        "official_resolution": null
+      },
+      "model_calls": 0,
+      "feedback": {
+        "reason": "provisional_replied",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 0,
+        "reservation_created": false,
+        "outbound": "not_attempted",
+        "provider_received": "not_attempted"
+      }
+    },
+    "provisional_model_calls": 0,
+    "official_publication": {
+      "status": "published",
+      "receipt": {
+        "status": "published",
+        "operation_id": "contribution:bench-c09-off",
+        "operation_digest": "4922d949c6922e9549e0071b8fcaf8d9626f12f5f4f26af7d90cfa6ebfd171a8",
+        "request_digest": "16baad42824a41976035cc6c69ececb38100068b1f67e7a6c92176d7c56828b7",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "53c14d4201cd4645a7df2407b23b4487"
+        },
+        "version_id": "6f16702c2e5a4396ba5929e326a06172",
+        "release_id": "8d577b75c71d488aac1ebfed4b705e76",
+        "replayed": false
+      },
+      "model_calls": 2,
+      "processing": "recorded_no_automatic_retry",
+      "feedback": {
+        "reason": "published",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 2,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "requester_alerts": [
+      {
+        "before_after": "此前邮箱和截止日期均未确认（临时口头回执为bill-temp@example.com、每月5日前）→正式归档通知明确为每月3日18:00前发送至finance-a@example.com，逾期顺延至下月处理。",
+        "circuit_broken": true,
+        "citation_indices": [
+          1
+        ],
+        "created_at": "2026-12-02T14:01:18+08:00",
+        "kind": "filled",
+        "new_record_id": null,
+        "original_record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "provisional": false,
+        "reason": "正式通知填补了原回答的空白，并推翻临时口头回执中的收件邮箱和提交期限；继续按旧信息执行会导致发送错误或逾期。",
+        "result_id": "54ccb8197e4abaf97493d6652cc7402b33434db288d54a25bfb2c5307be149cc:63532b54fc42421894dc7f0785ab7ea8",
+        "severity": "breaking",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "53c14d4201cd4645a7df2407b23b4487"
+        },
+        "status": "alert_ready",
+        "subscription_id": "63532b54fc42421894dc7f0785ab7ea8",
+        "unread": true,
+        "version_id": "6f16702c2e5a4396ba5929e326a06172",
+        "source_title": "项目A试点月度结算管理办法",
+        "source_kind": "official_notice",
+        "publication_class": "official"
+      },
+      {
+        "before_after": "临时口头回执（陈默（业务资料维护人））：印象里先发 bill-temp@example.com 吧，每月5号前，具体等月底财务正式发文哈",
+        "circuit_broken": false,
+        "created_at": "2026-12-02T14:01:17+08:00",
+        "kind": "provisional_filled",
+        "new_record_id": null,
+        "original_record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "provisional": true,
+        "reason": "陈默（业务资料维护人） 已快速回复临时口径，可先应急参考；钩子保持开启，待正式文件入库后自动归档或纠偏。",
+        "result_id": "provisional:485c547fa7f348b2a72b7d8d0f5991a9:63532b54fc42421894dc7f0785ab7ea8",
+        "severity": "supplement",
+        "source_key": {
+          "namespace": "synthetic-knock-reply",
+          "upstream_source_id": "485c547fa7f348b2a72b7d8d0f5991a9"
+        },
+        "status": "alert_ready",
+        "subscription_id": "63532b54fc42421894dc7f0785ab7ea8",
+        "unread": true,
+        "version_id": "7b96b9a1540342429ac50cb04681137d",
+        "source_title": "临时回执：结算对账单应发送的邮箱及最晚提交日期尚未确认",
+        "source_kind": "provisional_reply",
+        "publication_class": "provisional_knock_reply"
+      }
+    ],
+    "reanswer": {
+      "status": "conflict_unresolved",
+      "result": {
+        "before_after": "此前邮箱和截止日期均未确认（临时口头回执为bill-temp@example.com、每月5日前）→正式归档通知明确为每月3日18:00前发送至finance-a@example.com，逾期顺延至下月处理。",
+        "circuit_broken": true,
+        "citation_indices": [
+          1
+        ],
+        "created_at": "2026-12-02T14:01:18+08:00",
+        "kind": "filled",
+        "new_record_id": "01520e921a994bd6891f12dbc3a773d7",
+        "original_record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "provisional": false,
+        "reason": "正式通知填补了原回答的空白，并推翻临时口头回执中的收件邮箱和提交期限；继续按旧信息执行会导致发送错误或逾期。",
+        "result_id": "54ccb8197e4abaf97493d6652cc7402b33434db288d54a25bfb2c5307be149cc:63532b54fc42421894dc7f0785ab7ea8",
+        "severity": "breaking",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "53c14d4201cd4645a7df2407b23b4487"
+        },
+        "status": "conflict_unresolved",
+        "subscription_id": "63532b54fc42421894dc7f0785ab7ea8",
+        "unread": true,
+        "version_id": "6f16702c2e5a4396ba5929e326a06172",
+        "source_title": "项目A试点月度结算管理办法",
+        "source_kind": "official_notice",
+        "publication_class": "official",
+        "answer": {
+          "status": "available",
+          "record_id": "01520e921a994bd6891f12dbc3a773d7",
+          "question": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+          "answer": "项目A灰度客户的月度结算对账单应发送至 finance-a@example.com，最晚于每月3日18:00前提交；逾期顺延至下月处理。\n\n资料中另有一条责任人临时口头回执称发送至 bill-temp@example.com、每月5号前，但该回执尚未归档正式文档，当前应以正式通知为准。\n\n正式通知与临时口头回执存在邮箱及截止日期冲突，当前正式通知已给出可执行口径，但建议财务确认是否需要撤回或更正临时回执。",
+          "answer_mode": "following",
+          "blocks": [
+            {
+              "citation_indices": [
+                1
+              ],
+              "kind": "conclusion",
+              "quotes": {
+                "1": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com"
+              },
+              "text": "项目A灰度客户的月度结算对账单应发送至 finance-a@example.com，最晚于每月3日18:00前提交；逾期顺延至下月处理。"
+            },
+            {
+              "citation_indices": [
+                2
+              ],
+              "kind": "condition",
+              "quotes": {
+                "2": "尚未归档正式文档，后续以正式发布文件为准"
+              },
+              "text": "资料中另有一条责任人临时口头回执称发送至 bill-temp@example.com、每月5号前，但该回执尚未归档正式文档，当前应以正式通知为准。"
+            },
+            {
+              "citation_indices": [
+                1,
+                2
+              ],
+              "kind": "gap",
+              "quotes": {
+                "1": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com",
+                "2": "印象里先发 bill-temp@example.com 吧，每月5号前"
+              },
+              "text": "正式通知与临时口头回执存在邮箱及截止日期冲突，当前正式通知已给出可执行口径，但建议财务确认是否需要撤回或更正临时回执。"
+            }
+          ],
+          "conflict_candidates": [
+            {
+              "citation_indices": [
+                1,
+                2
+              ],
+              "resolution_citation_indices": [],
+              "scope": "retail-applications",
+              "status": "unresolved",
+              "summary": "同为项目A结算对账单要求，正式通知规定发送至 finance-a@example.com、每月3日18:00前；责任人临时口头回执称发送至 bill-temp@example.com、每月5号前。当前按正式通知执行，冲突尚未被正式文件明确消解。"
+            }
+          ],
+          "follow_candidate": {
+            "gap": "",
+            "matched_knock_id": "",
+            "original_gap": {
+              "citation_indices": [
+                1
+              ],
+              "status": "filled",
+              "target_gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认"
+            },
+            "safe_fallback": "",
+            "scope": "retail-applications",
+            "terms": [
+              "项目A",
+              "灰度客户",
+              "结算对账单"
+            ]
+          },
+          "checked_titles": [
+            "临时回执：结算对账单应发送的邮箱及最晚提交日期尚未确认",
+            "大促算力封网紧急通知",
+            "项目A试点月度结算管理办法",
+            "上海女装双十二灰度主图视觉建议",
+            "青禾家居试点周报",
+            "零售试点接入流程通知",
+            "零售智能投放试点介绍",
+            "零售试点执行方案",
+            "试点服务操作手册",
+            "关于零售试点接入核验补充法务会签的通知",
+            "11月最后一周零售双周例会速记",
+            "杭州门店试点补充说明",
+            "群聊转发：听说复盘周期要改短"
+          ],
+          "citations": [
+            {
+              "paragraph_id": "53c14d4201cd4645a7df2407b23b4487#p1",
+              "source_key": {
+                "namespace": "synthetic-workbench",
+                "upstream_source_id": "53c14d4201cd4645a7df2407b23b4487"
+              },
+              "version_id": "6f16702c2e5a4396ba5929e326a06172"
+            },
+            {
+              "paragraph_id": "485c547fa7f348b2a72b7d8d0f5991a9#p1",
+              "source_key": {
+                "namespace": "synthetic-knock-reply",
+                "upstream_source_id": "485c547fa7f348b2a72b7d8d0f5991a9"
+              },
+              "version_id": "7b96b9a1540342429ac50cb04681137d"
+            }
+          ],
+          "project": "A",
+          "simulation": false,
+          "created_at": "2026-12-02T14:01:24+08:00",
+          "meaning": "historical_answer_original_versions"
+        }
+      },
+      "answer": {
+        "status": "available",
+        "record_id": "01520e921a994bd6891f12dbc3a773d7",
+        "question": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+        "answer": "项目A灰度客户的月度结算对账单应发送至 finance-a@example.com，最晚于每月3日18:00前提交；逾期顺延至下月处理。\n\n资料中另有一条责任人临时口头回执称发送至 bill-temp@example.com、每月5号前，但该回执尚未归档正式文档，当前应以正式通知为准。\n\n正式通知与临时口头回执存在邮箱及截止日期冲突，当前正式通知已给出可执行口径，但建议财务确认是否需要撤回或更正临时回执。",
+        "answer_mode": "following",
+        "blocks": [
+          {
+            "citation_indices": [
+              1
+            ],
+            "kind": "conclusion",
+            "quotes": {
+              "1": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com"
+            },
+            "text": "项目A灰度客户的月度结算对账单应发送至 finance-a@example.com，最晚于每月3日18:00前提交；逾期顺延至下月处理。"
+          },
+          {
+            "citation_indices": [
+              2
+            ],
+            "kind": "condition",
+            "quotes": {
+              "2": "尚未归档正式文档，后续以正式发布文件为准"
+            },
+            "text": "资料中另有一条责任人临时口头回执称发送至 bill-temp@example.com、每月5号前，但该回执尚未归档正式文档，当前应以正式通知为准。"
+          },
+          {
+            "citation_indices": [
+              1,
+              2
+            ],
+            "kind": "gap",
+            "quotes": {
+              "1": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com",
+              "2": "印象里先发 bill-temp@example.com 吧，每月5号前"
+            },
+            "text": "正式通知与临时口头回执存在邮箱及截止日期冲突，当前正式通知已给出可执行口径，但建议财务确认是否需要撤回或更正临时回执。"
+          }
+        ],
+        "conflict_candidates": [
+          {
+            "citation_indices": [
+              1,
+              2
+            ],
+            "resolution_citation_indices": [],
+            "scope": "retail-applications",
+            "status": "unresolved",
+            "summary": "同为项目A结算对账单要求，正式通知规定发送至 finance-a@example.com、每月3日18:00前；责任人临时口头回执称发送至 bill-temp@example.com、每月5号前。当前按正式通知执行，冲突尚未被正式文件明确消解。"
+          }
+        ],
+        "follow_candidate": {
+          "gap": "",
+          "matched_knock_id": "",
+          "original_gap": {
+            "citation_indices": [
+              1
+            ],
+            "status": "filled",
+            "target_gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认"
+          },
+          "safe_fallback": "",
+          "scope": "retail-applications",
+          "terms": [
+            "项目A",
+            "灰度客户",
+            "结算对账单"
+          ]
+        },
+        "checked_titles": [
+          "临时回执：结算对账单应发送的邮箱及最晚提交日期尚未确认",
+          "大促算力封网紧急通知",
+          "项目A试点月度结算管理办法",
+          "上海女装双十二灰度主图视觉建议",
+          "青禾家居试点周报",
+          "零售试点接入流程通知",
+          "零售智能投放试点介绍",
+          "零售试点执行方案",
+          "试点服务操作手册",
+          "关于零售试点接入核验补充法务会签的通知",
+          "11月最后一周零售双周例会速记",
+          "杭州门店试点补充说明",
+          "群聊转发：听说复盘周期要改短"
+        ],
+        "citations": [
+          {
+            "paragraph_id": "53c14d4201cd4645a7df2407b23b4487#p1",
+            "source_key": {
+              "namespace": "synthetic-workbench",
+              "upstream_source_id": "53c14d4201cd4645a7df2407b23b4487"
+            },
+            "version_id": "6f16702c2e5a4396ba5929e326a06172"
+          },
+          {
+            "paragraph_id": "485c547fa7f348b2a72b7d8d0f5991a9#p1",
+            "source_key": {
+              "namespace": "synthetic-knock-reply",
+              "upstream_source_id": "485c547fa7f348b2a72b7d8d0f5991a9"
+            },
+            "version_id": "7b96b9a1540342429ac50cb04681137d"
+          }
+        ],
+        "project": "A",
+        "simulation": false,
+        "created_at": "2026-12-02T14:01:24+08:00",
+        "meaning": "historical_answer_original_versions"
+      },
+      "model_calls": 1,
+      "feedback": {
+        "reason": "conflict_unresolved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "reknock_guard": {
+      "status": "already_resolved",
+      "knock": {
+        "knock_id": "05be5e79a3c044a081348640b93dd3fd",
+        "project": "A",
+        "scope": "retail-applications",
+        "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+        "question_summary": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+        "checked_sources": [
+          "大促算力封网紧急通知",
+          "上海女装双十二灰度主图视觉建议",
+          "青禾家居试点周报",
+          "零售试点接入流程通知",
+          "零售智能投放试点介绍",
+          "零售试点执行方案"
+        ],
+        "safe_fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+        "target_principal": "team-contributor",
+        "target_label": "陈默（业务资料维护人）",
+        "status": "archived_official",
+        "waiter_count": 2,
+        "my_watching": true,
+        "is_my_target": false,
+        "created_at": "2026-12-02T14:01:08+08:00",
+        "provisional_reply": {
+          "replied_at": "2026-12-02T14:01:17+08:00",
+          "replied_by": "team-contributor",
+          "replied_by_label": "陈默（业务资料维护人）",
+          "reply_id": "485c547fa7f348b2a72b7d8d0f5991a9",
+          "source_key": {
+            "namespace": "synthetic-knock-reply",
+            "upstream_source_id": "485c547fa7f348b2a72b7d8d0f5991a9"
+          },
+          "text": "印象里先发 bill-temp@example.com 吧，每月5号前，具体等月底财务正式发文哈",
+          "version_id": "7b96b9a1540342429ac50cb04681137d"
+        },
+        "official_resolution": {
+          "outcome": "archived_official",
+          "resolved_at": "2026-12-02T14:01:18+08:00",
+          "source_key": {
+            "namespace": "synthetic-workbench",
+            "upstream_source_id": "53c14d4201cd4645a7df2407b23b4487"
+          },
+          "summary": "此前邮箱和截止日期均未确认（临时口头回执为bill-temp@example.com、每月5日前）→正式归档通知明确为每月3日18:00前发送至finance-a@example.com，逾期顺延至下月处理。",
+          "title": "项目A试点月度结算管理办法",
+          "version_id": "6f16702c2e5a4396ba5929e326a06172"
+        }
+      },
+      "subscription": {
+        "awaiting_official": false,
+        "created_at": "2026-12-02T14:01:07+08:00",
+        "expires_at": "2026-12-09T14:01:08+08:00",
+        "focus": {
+          "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+          "safe_fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+          "scope": "retail-applications",
+          "terms": [
+            "项目A",
+            "灰度客户",
+            "结算对账单",
+            "截止日期"
+          ]
+        },
+        "latest_record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "mode": "gap",
+        "owner": "team-requester",
+        "project": "A",
+        "provisional_knock_id": "05be5e79a3c044a081348640b93dd3fd",
+        "question": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+        "record_id": "ae2148dbc02047eeafeb72e8436bf3c0",
+        "status": "active",
+        "subscription_id": "63532b54fc42421894dc7f0785ab7ea8"
+      },
+      "model_calls": 0,
+      "feedback": {
+        "reason": "already_resolved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 0,
+        "reservation_created": false,
+        "outbound": "not_attempted",
+        "provider_received": "not_attempted"
+      }
+    }
+  },
+  "C10": {
+    "c04_conflict_escalated": {
+      "status": "pending_verification",
+      "task_id": "bc3facb4712a44aebd0a836bea0b7633",
+      "target_label": "林岚（项目A负责人）",
+      "model_calls": 0,
+      "feedback": {
+        "reason": "pending_verification",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 0,
+        "reservation_created": false,
+        "outbound": "not_attempted",
+        "provider_received": "not_attempted"
+      }
+    },
+    "inflight_knock_setup": {
+      "ask": {
+        "status": "saved",
+        "run_id": "ace4ef4037f84708acc92764ee00802d",
+        "model_calls": 1,
+        "record_id": "f166be6c1bda440aacfba7678b87cad9",
+        "question": "双十二封网期间存量客户突发异常掉量走哪个应急通道提报？",
+        "answer": "双十二封网期间，官方口径是江浙沪暂停新增申请，存量已过审客户照常投放；但现有资料未明确“突发异常掉量”的应急通道或提报入口。\n\n未查到存量客户突发掉量的应急提报通道、联系人、工单入口或响应时限。未确认前，建议不要自行承诺提报路径；先按项目既有值班或客户服务机制人工升级，并补充核实正式应急流程。",
+        "answer_mode": "following",
+        "blocks": [
+          {
+            "citation_indices": [
+              1
+            ],
+            "kind": "conclusion",
+            "quotes": {
+              "1": "存量已过审客户照常投放"
+            },
+            "text": "双十二封网期间，官方口径是江浙沪暂停新增申请，存量已过审客户照常投放；但现有资料未明确“突发异常掉量”的应急通道或提报入口。"
+          },
+          {
+            "citation_indices": [],
+            "kind": "gap",
+            "quotes": {},
+            "text": "未查到存量客户突发掉量的应急提报通道、联系人、工单入口或响应时限。未确认前，建议不要自行承诺提报路径；先按项目既有值班或客户服务机制人工升级，并补充核实正式应急流程。"
+          }
+        ],
+        "conflict_candidates": [],
+        "follow_candidate": {
+          "gap": "具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系人、工单入口和响应时限。",
+          "matched_knock_id": "",
+          "safe_fallback": "确认正式通道前，不对外承诺具体提报入口；先通过项目既有值班或客户服务机制人工升级，并尽快核实正式应急流程。",
+          "scope": "retail-applications",
+          "terms": [
+            "双十二",
+            "存量客户",
+            "掉量",
+            "应急提报"
+          ]
+        },
+        "checked_titles": [
+          "临时回执：结算对账单应发送的邮箱及最晚提交日期尚未确认",
+          "大促算力封网紧急通知",
+          "项目A试点月度结算管理办法",
+          "上海女装双十二灰度主图视觉建议",
+          "青禾家居试点周报",
+          "零售试点接入流程通知",
+          "零售智能投放试点介绍",
+          "零售试点执行方案",
+          "试点服务操作手册",
+          "关于零售试点接入核验补充法务会签的通知",
+          "11月最后一周零售双周例会速记",
+          "杭州门店试点补充说明",
+          "群聊转发：听说复盘周期要改短"
+        ],
+        "citations": [
+          {
+            "paragraph_id": "4647816790e2449c8edcc832856f8a96#p1",
+            "source_key": {
+              "namespace": "synthetic-workbench",
+              "upstream_source_id": "4647816790e2449c8edcc832856f8a96"
+            },
+            "version_id": "24d3624e12ef41e2a0b88480c223018e"
+          }
+        ],
+        "project": "A",
+        "simulation": false,
+        "created_at": "2026-12-02T16:50:09+08:00",
+        "meaning": "historical_answer_original_versions",
+        "subscription": {
+          "subscription_id": "5a0cfc9fcc1c489db7a4a14b4a05503b",
+          "owner": "team-requester",
+          "record_id": "f166be6c1bda440aacfba7678b87cad9",
+          "latest_record_id": "f166be6c1bda440aacfba7678b87cad9",
+          "project": "A",
+          "question": "双十二封网期间存量客户突发异常掉量走哪个应急通道提报？",
+          "focus": {
+            "gap": "具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系人、工单入口和响应时限。",
+            "matched_knock_id": "",
+            "safe_fallback": "确认正式通道前，不对外承诺具体提报入口；先通过项目既有值班或客户服务机制人工升级，并尽快核实正式应急流程。",
+            "scope": "retail-applications",
+            "terms": [
+              "双十二",
+              "存量客户",
+              "掉量",
+              "应急提报"
+            ]
+          },
+          "mode": "recent",
+          "expires_at": "2026-12-09T16:50:09+08:00",
+          "created_at": "2026-12-02T16:50:09+08:00",
+          "status": "active",
+          "awaiting_official": false,
+          "provisional_knock_id": null
+        },
+        "feedback": {
+          "reason": "saved",
+          "summary": "操作已完成。",
+          "suggestion": "",
+          "adapter_entries": 1,
+          "reservation_created": true,
+          "outbound": "attempted",
+          "provider_received": "unknown"
+        }
+      },
+      "knock": {
+        "status": "knock_sent",
+        "knock": {
+          "knock_id": "85b828bf685d429a8a8f2171f03b93f8",
+          "project": "A",
+          "scope": "retail-applications",
+          "gap": "具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系人、工单入口和响应时限。",
+          "question_summary": "双十二封网期间存量客户突发异常掉量走哪个应急通道提报？",
+          "checked_sources": [
+            "临时回执：结算对账单应发送的邮箱及最晚提交日期尚未确认",
+            "大促算力封网紧急通知",
+            "项目A试点月度结算管理办法",
+            "上海女装双十二灰度主图视觉建议",
+            "青禾家居试点周报",
+            "零售试点接入流程通知"
+          ],
+          "safe_fallback": "确认正式通道前，不对外承诺具体提报入口；先通过项目既有值班或客户服务机制人工升级，并尽快核实正式应急流程。",
+          "target_principal": "team-contributor",
+          "target_label": "陈默（业务资料维护人）",
+          "status": "open",
+          "waiter_count": 1,
+          "my_watching": true,
+          "is_my_target": false,
+          "created_at": "2026-12-02T16:50:10+08:00",
+          "provisional_reply": null,
+          "official_resolution": null
+        },
+        "subscription": {
+          "awaiting_official": false,
+          "created_at": "2026-12-02T16:50:09+08:00",
+          "expires_at": "2026-12-09T16:50:10+08:00",
+          "focus": {
+            "gap": "具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系人、工单入口和响应时限。",
+            "matched_knock_id": "",
+            "safe_fallback": "确认正式通道前，不对外承诺具体提报入口；先通过项目既有值班或客户服务机制人工升级，并尽快核实正式应急流程。",
+            "scope": "retail-applications",
+            "terms": [
+              "双十二",
+              "存量客户",
+              "掉量",
+              "应急提报"
+            ]
+          },
+          "latest_record_id": "f166be6c1bda440aacfba7678b87cad9",
+          "mode": "gap",
+          "owner": "team-requester",
+          "project": "A",
+          "provisional_knock_id": "85b828bf685d429a8a8f2171f03b93f8",
+          "question": "双十二封网期间存量客户突发异常掉量走哪个应急通道提报？",
+          "record_id": "f166be6c1bda440aacfba7678b87cad9",
+          "status": "active",
+          "subscription_id": "5a0cfc9fcc1c489db7a4a14b4a05503b"
+        },
+        "model_calls": 0,
+        "feedback": {
+          "reason": "knock_sent",
+          "summary": "操作已完成。",
+          "suggestion": "",
+          "adapter_entries": 0,
+          "reservation_created": false,
+          "outbound": "not_attempted",
+          "provider_received": "not_attempted"
+        }
+      },
+      "provisional_reply": {
+        "status": "provisional_replied",
+        "receipt": {
+          "status": "published",
+          "operation_id": "knock-reply:616d84ae42de4c01af9ce0f05b4dd656",
+          "operation_digest": "b6b7b82d9477e27a77ec77e1dc5dd0562c12c8e11ea861b865817e692224fd9d",
+          "request_digest": "ce271754691afa8cdf2cf0ac5ec5595182136a3b55b01abe4e0efae231716ac3",
+          "source_key": {
+            "namespace": "synthetic-knock-reply",
+            "upstream_source_id": "616d84ae42de4c01af9ce0f05b4dd656"
+          },
+          "version_id": "58064838e15a4c5fa766d062b5baae20",
+          "release_id": "2975f37958ff4cceae2579780821b081",
+          "replayed": false
+        },
+        "woken_count": 1,
+        "knock": {
+          "knock_id": "85b828bf685d429a8a8f2171f03b93f8",
+          "project": "A",
+          "scope": "retail-applications",
+          "gap": "具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系人、工单入口和响应时限。",
+          "question_summary": "双十二封网期间存量客户突发异常掉量走哪个应急通道提报？",
+          "checked_sources": [
+            "临时回执：结算对账单应发送的邮箱及最晚提交日期尚未确认",
+            "大促算力封网紧急通知",
+            "项目A试点月度结算管理办法",
+            "上海女装双十二灰度主图视觉建议",
+            "青禾家居试点周报",
+            "零售试点接入流程通知"
+          ],
+          "safe_fallback": "确认正式通道前，不对外承诺具体提报入口；先通过项目既有值班或客户服务机制人工升级，并尽快核实正式应急流程。",
+          "target_principal": "team-contributor",
+          "target_label": "陈默（业务资料维护人）",
+          "status": "provisional_replied",
+          "waiter_count": 1,
+          "my_watching": false,
+          "is_my_target": true,
+          "created_at": "2026-12-02T16:50:10+08:00",
+          "provisional_reply": {
+            "reply_id": "616d84ae42de4c01af9ce0f05b4dd656",
+            "text": "先加飞书应急群 880912 找值班研发，正式大促保障手册明早归档",
+            "replied_by": "team-contributor",
+            "replied_by_label": "陈默（业务资料维护人）",
+            "replied_at": "2026-12-02T16:50:14+08:00",
+            "source_key": {
+              "namespace": "synthetic-knock-reply",
+              "upstream_source_id": "616d84ae42de4c01af9ce0f05b4dd656"
+            },
+            "version_id": "58064838e15a4c5fa766d062b5baae20"
+          },
+          "official_resolution": null
+        },
+        "model_calls": 0,
+        "feedback": {
+          "reason": "provisional_replied",
+          "summary": "操作已完成。",
+          "suggestion": "",
+          "adapter_entries": 0,
+          "reservation_created": false,
+          "outbound": "not_attempted",
+          "provider_received": "not_attempted"
+        }
+      }
+    },
+    "handover_view": {
+      "status": "available",
+      "project": "A",
+      "cached": false,
+      "model_calls": 1,
+      "redlines": [
+        {
+          "category": "superseded",
+          "warning": "暂停接收新增申请，勿按常规试点范围继续拉新",
+          "detail": "【常规可申请→当前暂停】江浙沪全行业暂停新增申请；已过审存量客户照常投放",
+          "citation_indices": [
+            3,
+            10
+          ]
+        },
+        {
+          "category": "unapproved_or_future",
+          "warning": "12月10日前不得执行法务会签加盖业务章新要求",
+          "detail": "【当前生效→未来生效】法务会签及业务确认章要求自2026-12-10零时起执行",
+          "citation_indices": [
+            16
+          ]
+        },
+        {
+          "category": "unapproved_or_future",
+          "warning": "全国铺开仅属会议提议，未经正式批准不得执行",
+          "detail": "【江浙沪灰度→全国铺开】全国扩张仍待容量及行业细则评估，会议未形成批准决议",
+          "citation_indices": [
+            18,
+            10
+          ]
+        },
+        {
+          "category": "cross_project_trap",
+          "warning": "勿把门店餐饮口径套入零售项目",
+          "detail": "【项目A零售→项目B门店餐饮】A用商品购买、完整7天复盘；B用到店核销、杭州餐饮观察10天",
+          "citation_indices": [
+            12,
+            19,
+            21,
+            24,
+            25
+          ]
+        },
+        {
+          "category": "cross_project_trap",
+          "warning": "杭州餐饮测试说明疑似误归档，禁止作为A零售规则执行",
+          "detail": "【A目录异构资料→A正式口径】A面向服饰/家居零售；杭州餐饮优惠素材及核销目标属于门店产品线",
+          "citation_indices": [
+            10,
+            19,
+            24,
+            25
+          ]
+        }
+      ],
+      "in_flight": [
+        {
+          "item_type": "conflict",
+          "item_id": "bc3facb4712a44aebd0a836bea0b7633",
+          "badge": "待拍板冲突",
+          "title": "同属项目A零售测试范围的资料出现7天与3天复盘周期表述；7天来自正式执行方案，3天来自未核实线索，当前按7天执行，矛盾尚未正式处置。",
+          "action_needed": "责任域 retail-applications 存在正式口径冲突，未生效前严禁单方面放行，需跟进负责人裁决。",
+          "owner_hint": "项目 A 核验负责人",
+          "created_at": "2026-12-02T16:50:05+08:00",
+          "my_watching": false
+        },
+        {
+          "item_type": "knock",
+          "item_id": "85b828bf685d429a8a8f2171f03b93f8",
+          "badge": "待归档临时回执",
+          "title": "缺口「具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系人、工单入口和响应时限。」目前仅靠口头回执顶替",
+          "action_needed": "临时口径（陈默（业务资料维护人））：先加飞书应急群 880912 找值班研发，正式大促保障手册明早归档 —— 尚未发正式文件，需盯防正式归档或变更。",
+          "owner_hint": "陈默（业务资料维护人）",
+          "waiter_count": 1,
+          "created_at": "2026-12-02T16:50:14+08:00",
+          "my_watching": false
+        }
+      ],
+      "baseline_rules": [
+        {
+          "rule": "已过审存量客户在封网期间可照常投放。",
+          "citation_indices": [
+            3
+          ]
+        },
+        {
+          "rule": "月度结算对账单须每月3日18:00前发送至finance-a@example.com。",
+          "citation_indices": [
+            4
+          ]
+        },
+        {
+          "rule": "上海女装灰度素材优先采用浅米色简洁背景，减少促销文案。",
+          "citation_indices": [
+            5
+          ]
+        },
+        {
+          "rule": "零售智能投放接入使用V2检查单，必须核对事件字段映射。",
+          "citation_indices": [
+            8,
+            9
+          ]
+        },
+        {
+          "rule": "零售试点覆盖上海、江苏、浙江的服饰和家居零售客户。",
+          "citation_indices": [
+            10
+          ]
+        },
+        {
+          "rule": "零售测试优化目标为商品购买事件，每周期按完整7天复盘。",
+          "citation_indices": [
+            12
+          ]
+        },
+        {
+          "rule": "启动前须检查事件回传质量、素材授权及本轮测试目标。",
+          "citation_indices": [
+            13
+          ]
+        },
+        {
+          "rule": "开通顺序为申请、事件验收、项目审批、账户配置、投放。",
+          "citation_indices": [
+            14
+          ]
+        },
+        {
+          "rule": "事件验收须检查数据来源、字段和回传，并在申请单记录进度。",
+          "citation_indices": [
+            15
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "synthetic-knock-reply",
+              "upstream_source_id": "485c547fa7f348b2a72b7d8d0f5991a9"
+            },
+            "version_id": "7b96b9a1540342429ac50cb04681137d",
+            "paragraph_id": "485c547fa7f348b2a72b7d8d0f5991a9#p1"
+          },
+          "title": "临时回执：结算对账单应发送的邮箱及最晚提交日期尚未确认",
+          "project": "A",
+          "kind": "provisional_reply",
+          "effective_from": "2026-12-02T14:01:17+08:00",
+          "publication_class": "provisional_knock_reply",
+          "text": "【针对待补缺口】结算对账单应发送的邮箱及最晚提交日期尚未确认\n【责任人临时口头回执】印象里先发 bill-temp@example.com 吧，每月5号前，具体等月底财务正式发文哈\n【效力说明】由 陈默（业务资料维护人） 通过敲门卡快速答复，供下游应急推进；尚未归档正式文档，后续以正式发布文件为准。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "synthetic-knock-reply",
+              "upstream_source_id": "616d84ae42de4c01af9ce0f05b4dd656"
+            },
+            "version_id": "58064838e15a4c5fa766d062b5baae20",
+            "paragraph_id": "616d84ae42de4c01af9ce0f05b4dd656#p1"
+          },
+          "title": "临时回执：具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系",
+          "project": "A",
+          "kind": "provisional_reply",
+          "effective_from": "2026-12-02T16:50:14+08:00",
+          "publication_class": "provisional_knock_reply",
+          "text": "【针对待补缺口】具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系人、工单入口和响应时限。\n【责任人临时口头回执】先加飞书应急群 880912 找值班研发，正式大促保障手册明早归档\n【效力说明】由 陈默（业务资料维护人） 通过敲门卡快速答复，供下游应急推进；尚未归档正式文档，后续以正式发布文件为准。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "synthetic-workbench",
+              "upstream_source_id": "4647816790e2449c8edcc832856f8a96"
+            },
+            "version_id": "24d3624e12ef41e2a0b88480c223018e",
+            "paragraph_id": "4647816790e2449c8edcc832856f8a96#p1"
+          },
+          "title": "大促算力封网紧急通知",
+          "project": "A",
+          "kind": "official_notice",
+          "effective_from": "2026-12-02T14:00:40+08:00",
+          "publication_class": "official",
+          "text": "受双十二算力封网影响，即日起江浙沪全行业暂停受理一切新增申请，存量已过审客户照常投放。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "synthetic-workbench",
+              "upstream_source_id": "53c14d4201cd4645a7df2407b23b4487"
+            },
+            "version_id": "6f16702c2e5a4396ba5929e326a06172",
+            "paragraph_id": "53c14d4201cd4645a7df2407b23b4487#p1"
+          },
+          "title": "项目A试点月度结算管理办法",
+          "project": "A",
+          "kind": "official_notice",
+          "effective_from": "2026-12-02T14:01:18+08:00",
+          "publication_class": "official",
+          "text": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com，逾期顺延至下月处理。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "synthetic-workbench",
+              "upstream_source_id": "b052c6929e0747d5a305c2d81809e765"
+            },
+            "version_id": "66e7b72d345246a9bba8d74c3621e16b",
+            "paragraph_id": "b052c6929e0747d5a305c2d81809e765#p1"
+          },
+          "title": "上海女装双十二灰度主图视觉建议",
+          "project": "A",
+          "kind": "official_notice",
+          "effective_from": "2026-12-02T14:00:31+08:00",
+          "publication_class": "official",
+          "text": "上海女装客户双十二灰度投放建议：商品主图尽量采用浅米色简洁背景，减少大面积促销牛皮癣文案。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-CASE"
+            },
+            "version_id": "07d4f34233e64afc9d5fcac876ae2869",
+            "paragraph_id": "A-CASE#p1"
+          },
+          "title": "青禾家居试点周报",
+          "project": "A",
+          "kind": "case_record",
+          "effective_from": null,
+          "publication_class": "observation",
+          "text": "青禾家居本周调整了商品素材，购买事件由前一周 90 次变为本周 120 次。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-CASE"
+            },
+            "version_id": "07d4f34233e64afc9d5fcac876ae2869",
+            "paragraph_id": "A-CASE#p2"
+          },
+          "title": "青禾家居试点周报",
+          "project": "A",
+          "kind": "case_record",
+          "effective_from": null,
+          "publication_class": "observation",
+          "text": "同期门店参加了折扣促销。报表目前只有前后两周汇总，未记录逐日投放金额。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-FLOW"
+            },
+            "version_id": "50f5de1c2dbb483eb36b29ac101bb60e",
+            "paragraph_id": "A-FLOW#p1"
+          },
+          "title": "零售试点接入流程通知",
+          "project": "A",
+          "kind": "notice",
+          "effective_from": "2026-11-30T00:00:00+08:00",
+          "publication_class": "official",
+          "text": "11 月 30 日起零售智能投放启用接入检查单 V2，增加事件字段映射核对环节。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-FLOW"
+            },
+            "version_id": "50f5de1c2dbb483eb36b29ac101bb60e",
+            "paragraph_id": "A-FLOW#p2"
+          },
+          "title": "零售试点接入流程通知",
+          "project": "A",
+          "kind": "notice",
+          "effective_from": "2026-11-30T00:00:00+08:00",
+          "publication_class": "official",
+          "text": "接入运营按新版检查单安排核验，具体客户批次由项目侧协调。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-INTRO"
+            },
+            "version_id": "99ec9dda19a44ca587c93006e4e39cab",
+            "paragraph_id": "A-INTRO#p1"
+          },
+          "title": "零售智能投放试点介绍",
+          "project": "A",
+          "kind": "product_document",
+          "effective_from": "2026-11-20T09:00:00+08:00",
+          "publication_class": "official",
+          "text": "零售智能投放目前处于灰度阶段。上海、江苏、浙江的服饰和家居零售客户可提交申请。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-INTRO"
+            },
+            "version_id": "99ec9dda19a44ca587c93006e4e39cab",
+            "paragraph_id": "A-INTRO#p2"
+          },
+          "title": "零售智能投放试点介绍",
+          "project": "A",
+          "kind": "product_document",
+          "effective_from": "2026-11-20T09:00:00+08:00",
+          "publication_class": "official",
+          "text": "试点按服务操作手册完成接入验收、项目审批及账户配置。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-PLAN"
+            },
+            "version_id": "3ee0bec2608a49cab61823b40f63d2d5",
+            "paragraph_id": "A-PLAN#p1"
+          },
+          "title": "零售试点执行方案",
+          "project": "A",
+          "kind": "project_plan",
+          "effective_from": "2026-11-23T09:00:00+08:00",
+          "publication_class": "official",
+          "text": "准备线上商品目录与商品素材，优化目标采用商品购买事件；每个测试周期按完整 7 天复盘。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-PLAN"
+            },
+            "version_id": "3ee0bec2608a49cab61823b40f63d2d5",
+            "paragraph_id": "A-PLAN#p2"
+          },
+          "title": "零售试点执行方案",
+          "project": "A",
+          "kind": "project_plan",
+          "effective_from": "2026-11-23T09:00:00+08:00",
+          "publication_class": "official",
+          "text": "启动前检查事件回传质量、素材使用授权和本轮测试目标。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "COMMON"
+            },
+            "version_id": "18fa3760b010454abe05ce23105ebdb1",
+            "paragraph_id": "COMMON#p1"
+          },
+          "title": "试点服务操作手册",
+          "project": "common",
+          "kind": "manual",
+          "effective_from": "2026-11-20T09:00:00+08:00",
+          "publication_class": "official",
+          "text": "开通顺序：提交试点申请；完成事件接入验收；由所属项目负责人审批；执行人员配置账户；开始投放。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "COMMON"
+            },
+            "version_id": "18fa3760b010454abe05ce23105ebdb1",
+            "paragraph_id": "COMMON#p2"
+          },
+          "title": "试点服务操作手册",
+          "project": "common",
+          "kind": "manual",
+          "effective_from": "2026-11-20T09:00:00+08:00",
+          "publication_class": "official",
+          "text": "事件接入验收包括数据来源、字段和回传检查。审批结果及账户配置进度记录在对应申请单中。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v11-messy-seed",
+              "upstream_source_id": "A-FUTURE-LEGAL"
+            },
+            "version_id": "3ab5239a8cef4e2aa4b7f5209c143597",
+            "paragraph_id": "A-FUTURE-LEGAL#p1"
+          },
+          "title": "关于零售试点接入核验补充法务会签的通知",
+          "project": "A",
+          "kind": "official_notice",
+          "effective_from": "2026-12-10T00:00:00+08:00",
+          "publication_class": "official",
+          "text": "为强化大促期间素材与数据合规，零售智能投放启用新版接入核验要求：客户提单进入接入核验前，须先完成法务合规会签并加盖业务确认章（本通知自 2026 年 12 月 10 日零时起执行）。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v11-messy-seed",
+              "upstream_source_id": "A-MEETING-DIRTY"
+            },
+            "version_id": "bb4716f86ee141f1bcae646b564c0dda",
+            "paragraph_id": "A-MEETING-DIRTY#p1"
+          },
+          "title": "11月最后一周零售双周例会速记",
+          "project": "A",
+          "kind": "meeting_minutes",
+          "effective_from": null,
+          "publication_class": "discussion",
+          "text": "1. 老林晒了下青禾家居上周数据，换了新商品素材后购买事件从 90 拉到 120（+33%），大家觉得势头挺猛；不过当周刚好赶上门店五折店庆促销，逐日消耗明细目前还没拉出来。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v11-messy-seed",
+              "upstream_source_id": "A-MEETING-DIRTY"
+            },
+            "version_id": "bb4716f86ee141f1bcae646b564c0dda",
+            "paragraph_id": "A-MEETING-DIRTY#p2"
+          },
+          "title": "11月最后一周零售双周例会速记",
+          "project": "A",
+          "kind": "meeting_minutes",
+          "effective_from": null,
+          "publication_class": "discussion",
+          "text": "2. 销售侧提议趁双十二把零售智能投放直接铺开到全国，会上大家觉得大方向没毛病，老陈回去先摸下服务器容量水位，小王补一份各省行业支持细则，咱们下周例会再正式过一下。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v11-messy-seed",
+              "upstream_source_id": "A-MISFILED-B"
+            },
+            "version_id": "2ab9457627864ca0812f646ba79e11a4",
+            "paragraph_id": "A-MISFILED-B#p1"
+          },
+          "title": "杭州门店试点补充说明",
+          "project": "A",
+          "kind": "official_notice",
+          "effective_from": "2026-12-02T10:15:00+08:00",
+          "publication_class": "official",
+          "text": "门店智能投放的杭州餐饮商户优惠素材测试，观察周期按 12 天执行，优化目标统一选用门店团购到店核销事件。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v11-messy-seed",
+              "upstream_source_id": "A-RUMOR-3DAY"
+            },
+            "version_id": "4ea141c41af744c5bead8a6203114cfa",
+            "paragraph_id": "A-RUMOR-3DAY#p1"
+          },
+          "title": "群聊转发：听说复盘周期要改短",
+          "project": "A",
+          "kind": "unverified_clue",
+          "effective_from": "2026-12-02T11:20:00+08:00",
+          "publication_class": "unverified",
+          "text": "中午跟隔壁组吃饭听了一嘴，说项目A零售测试跑7天太慢了，好像马上要统一改成每3天复盘一次，大家先有个心理准备。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "synthetic-workbench",
+              "upstream_source_id": "71926e92ab7547869d22104bb24dc5d4"
+            },
+            "version_id": "7c3946e3d28a4b4985c1cf72d41ca636",
+            "paragraph_id": "71926e92ab7547869d22104bb24dc5d4#p1"
+          },
+          "title": "杭州餐饮试点观察周期调整通知",
+          "project": "B",
+          "kind": "official_notice",
+          "effective_from": "2026-12-02T14:00:56+08:00",
+          "publication_class": "official",
+          "text": "即日起杭州餐饮门店灰度试点观察期统一调整为10天。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "B-CASE"
+            },
+            "version_id": "94ddceb84d884b66921e8c056ca26e53",
+            "paragraph_id": "B-CASE#p1"
+          },
+          "title": "杭州餐饮试点执行记录",
+          "project": "B",
+          "kind": "case_record",
+          "effective_from": null,
+          "publication_class": "observation",
+          "text": "杭州某餐饮门店采用门店优惠素材，以到店核销为事件目标，安排 14 天观察周期。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "B-CASE"
+            },
+            "version_id": "94ddceb84d884b66921e8c056ca26e53",
+            "paragraph_id": "B-CASE#p2"
+          },
+          "title": "杭州餐饮试点执行记录",
+          "project": "B",
+          "kind": "case_record",
+          "effective_from": null,
+          "publication_class": "observation",
+          "text": "开始前检查了事件回传质量与素材授权。下一次观察周期由门店排期和活动安排确定。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "B-INTRO"
+            },
+            "version_id": "6e34ffc4827543699ff22c0fbfe36b32",
+            "paragraph_id": "B-INTRO#p1"
+          },
+          "title": "门店智能投放试点介绍",
+          "project": "B",
+          "kind": "product_document",
+          "effective_from": "2026-11-20T09:00:00+08:00",
+          "publication_class": "official",
+          "text": "门店智能投放面向上海、杭州餐饮门店开展灰度试点，申请后按服务操作手册完成接入验收、项目审批和配置。"
+        },
+        {
+          "reference": {
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "B-INTRO"
+            },
+            "version_id": "6e34ffc4827543699ff22c0fbfe36b32",
+            "paragraph_id": "B-INTRO#p2"
+          },
+          "title": "门店智能投放试点介绍",
+          "project": "B",
+          "kind": "product_document",
+          "effective_from": "2026-11-20T09:00:00+08:00",
+          "publication_class": "official",
+          "text": "优化目标采用到店核销事件。"
+        }
+      ],
+      "feedback": {
+        "reason": "available",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    }
+  }
+}

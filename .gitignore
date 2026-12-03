@@ -11,3 +11,6 @@ tmp/
 .coordination/state.json
 .coordination/pause
 .coordination/runner.lock
+node_modules/
+demo/out/*.webm
+demo/out/frame*.jpg

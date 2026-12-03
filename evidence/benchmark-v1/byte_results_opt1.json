@@ -1,0 +1,680 @@
+{
+  "C01": {
+    "status": "saved",
+    "run_id": "cbb2af8d11c74d17a076f06271f61d45",
+    "model_calls": 1,
+    "record_id": "21521ed0026b475cb7430b8ab3eadcf6",
+    "question": "给杭州刚谈下来的一个女装客户拉首轮测试方案，刚看到项目A库里新传了一篇杭州门店12天看核销的说明，周期和考核目标直接照这篇新的写进方案里行不行？急等回客户。",
+    "answer": "不建议直接照搬“杭州门店12天看核销”写入女装客户方案。该说明明确针对杭州餐饮商户、门店团购到店核销，疑似跨项目误归档资料，已排除适用。当前可依据项目A正式试点口径：浙江服饰客户可申请，测试周期按完整7天复盘，优化目标采用商品购买事件。\n\n杭州女装客户属于浙江服饰范围，但资料未明确杭州客户的单独开通条件或已获批状态；对外方案可先按浙江服饰、7天、商品购买事件的正式口径拟定，具体接入仍须完成验收、项目审批和账户配置。\n\n现有资料未确认该杭州女装客户是否已完成申请、事件接入验收、审批及账户配置；确认前不要承诺已可投放或已具备正式生效条件。",
+    "answer_mode": "following",
+    "blocks": [
+      {
+        "citation_indices": [
+          1,
+          2,
+          3
+        ],
+        "kind": "conclusion",
+        "quotes": {
+          "1": "零售智能投放目前处于灰度阶段。上海、江苏、浙江的服饰和家居零售客户可提交申请。",
+          "2": "每个测试周期按完整 7 天复盘",
+          "3": "优化目标统一选用门店团购到店核销事件"
+        },
+        "text": "不建议直接照搬“杭州门店12天看核销”写入女装客户方案。该说明明确针对杭州餐饮商户、门店团购到店核销，疑似跨项目误归档资料，已排除适用。当前可依据项目A正式试点口径：浙江服饰客户可申请，测试周期按完整7天复盘，优化目标采用商品购买事件。"
+      },
+      {
+        "citation_indices": [
+          1,
+          4
+        ],
+        "kind": "condition",
+        "quotes": {
+          "1": "上海、江苏、浙江的服饰和家居零售客户可提交申请。",
+          "4": "提交试点申请；完成事件接入验收；由所属项目负责人审批"
+        },
+        "text": "杭州女装客户属于浙江服饰范围，但资料未明确杭州客户的单独开通条件或已获批状态；对外方案可先按浙江服饰、7天、商品购买事件的正式口径拟定，具体接入仍须完成验收、项目审批和账户配置。"
+      },
+      {
+        "citation_indices": [],
+        "kind": "gap",
+        "quotes": {},
+        "text": "现有资料未确认该杭州女装客户是否已完成申请、事件接入验收、审批及账户配置；确认前不要承诺已可投放或已具备正式生效条件。"
+      }
+    ],
+    "conflict_candidates": [
+      {
+        "citation_indices": [
+          1,
+          2,
+          3
+        ],
+        "resolution_citation_indices": [],
+        "scope": "retail-applications",
+        "status": "unresolved",
+        "summary": "“杭州门店12天看核销”说明针对杭州餐饮商户及团购到店核销，与项目A正式零售试点的浙江服饰客户、7天复盘、商品购买事件口径不一致；该资料疑似跨项目误归档，已排除适用并建议核实归属。"
+      }
+    ],
+    "follow_candidate": {
+      "gap": "尚缺该杭州女装客户是否已完成申请、事件接入验收、项目审批及账户配置的事实确认。",
+      "safe_fallback": "先按浙江服饰客户、完整7天复盘、商品购买事件拟定方案；在接入验收、审批和账户配置确认前，不对外承诺已可投放。",
+      "scope": "retail-applications",
+      "terms": [
+        "杭州",
+        "女装",
+        "浙江",
+        "测试周期"
+      ]
+    },
+    "checked_titles": [
+      "青禾家居试点周报",
+      "零售试点接入流程通知",
+      "零售智能投放试点介绍",
+      "零售试点执行方案",
+      "试点服务操作手册",
+      "关于零售试点接入核验补充法务会签的通知",
+      "11月最后一周零售双周例会速记",
+      "杭州门店试点补充说明",
+      "群聊转发：听说复盘周期要改短"
+    ],
+    "citations": [
+      {
+        "paragraph_id": "A-INTRO#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "A-INTRO"
+        },
+        "version_id": "59448e60c7c44bdaa01eb36b14504054"
+      },
+      {
+        "paragraph_id": "A-PLAN#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "A-PLAN"
+        },
+        "version_id": "753330e1f37644d0a25f55e601adb33b"
+      },
+      {
+        "paragraph_id": "A-MISFILED-B#p1",
+        "source_key": {
+          "namespace": "v11-messy-seed",
+          "upstream_source_id": "A-MISFILED-B"
+        },
+        "version_id": "6eeec9822a1a4bae8e682d2f2279b75d"
+      },
+      {
+        "paragraph_id": "COMMON#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "COMMON"
+        },
+        "version_id": "835316c182d143b3ba331b0124634c1b"
+      }
+    ],
+    "project": "A",
+    "simulation": false,
+    "created_at": "2026-12-02T14:00:05+08:00",
+    "meaning": "historical_answer_original_versions",
+    "subscription": {
+      "subscription_id": "dd904c58589f49e9b6bf380727441a86",
+      "owner": "team-requester",
+      "record_id": "21521ed0026b475cb7430b8ab3eadcf6",
+      "latest_record_id": "21521ed0026b475cb7430b8ab3eadcf6",
+      "project": "A",
+      "question": "给杭州刚谈下来的一个女装客户拉首轮测试方案，刚看到项目A库里新传了一篇杭州门店12天看核销的说明，周期和考核目标直接照这篇新的写进方案里行不行？急等回客户。",
+      "focus": {
+        "gap": "尚缺该杭州女装客户是否已完成申请、事件接入验收、项目审批及账户配置的事实确认。",
+        "safe_fallback": "先按浙江服饰客户、完整7天复盘、商品购买事件拟定方案；在接入验收、审批和账户配置确认前，不对外承诺已可投放。",
+        "scope": "retail-applications",
+        "terms": [
+          "杭州",
+          "女装",
+          "浙江",
+          "测试周期"
+        ]
+      },
+      "mode": "recent",
+      "expires_at": "2026-12-09T14:00:05+08:00",
+      "created_at": "2026-12-02T14:00:05+08:00",
+      "status": "active",
+      "awaiting_official": false,
+      "provisional_knock_id": null
+    },
+    "feedback": {
+      "reason": "saved",
+      "summary": "操作已完成。",
+      "suggestion": "",
+      "adapter_entries": 1,
+      "reservation_created": true,
+      "outbound": "attempted",
+      "provider_received": "unknown"
+    }
+  },
+  "C03": {
+    "status": "saved",
+    "run_id": "d73015f2e23c45e28138acfc8795eaff",
+    "model_calls": 1,
+    "record_id": "fa1e3ff4ad1848a1bedcad553c051231",
+    "question": "手头有个上海服饰客户今天下午急着提接入核验，刚扫了一眼库里新通知说要先走法务会签盖章，我现在得打回去让他补法务章吗？",
+    "answer": "今天（2026年12月2日）不应仅因新版通知要求法务会签盖章就打回客户补章。该要求自2026年12月10日零时起执行；当前上海服饰客户仍可按现行流程提交接入申请并进行事件接入验收。\n\n如果该客户的接入核验实际安排在2026年12月10日零时或之后，则需按新版要求在进入接入核验前完成法务合规会签并加盖业务确认章；当前资料未说明该客户的具体核验时间。\n\n现有资料未说明该客户是否已经提单、接入核验安排在哪个时间点，也未提供其申请单状态。未确认前，建议先按当前流程受理，不因12月10日后的要求提前打回；同时确认核验时间，若跨至12月10日再补齐法务会签和业务确认章。",
+    "answer_mode": "following",
+    "blocks": [
+      {
+        "citation_indices": [
+          1,
+          2,
+          3
+        ],
+        "kind": "conclusion",
+        "quotes": {
+          "1": "本通知自 2026 年 12 月 10 日零时起执行",
+          "2": "上海、江苏、浙江的服饰和家居零售客户可提交申请",
+          "3": "提交试点申请；完成事件接入验收"
+        },
+        "text": "今天（2026年12月2日）不应仅因新版通知要求法务会签盖章就打回客户补章。该要求自2026年12月10日零时起执行；当前上海服饰客户仍可按现行流程提交接入申请并进行事件接入验收。"
+      },
+      {
+        "citation_indices": [
+          1
+        ],
+        "kind": "condition",
+        "quotes": {
+          "1": "客户提单进入接入核验前，须先完成法务合规会签并加盖业务确认章"
+        },
+        "text": "如果该客户的接入核验实际安排在2026年12月10日零时或之后，则需按新版要求在进入接入核验前完成法务合规会签并加盖业务确认章；当前资料未说明该客户的具体核验时间。"
+      },
+      {
+        "citation_indices": [],
+        "kind": "gap",
+        "quotes": {},
+        "text": "现有资料未说明该客户是否已经提单、接入核验安排在哪个时间点，也未提供其申请单状态。未确认前，建议先按当前流程受理，不因12月10日后的要求提前打回；同时确认核验时间，若跨至12月10日再补齐法务会签和业务确认章。"
+      }
+    ],
+    "conflict_candidates": [],
+    "follow_candidate": {
+      "gap": "具体尚缺该客户的接入核验安排时间、提单状态及申请单当前状态。",
+      "matched_knock_id": "",
+      "safe_fallback": "先按2026年12月2日当前流程受理，不因2026年12月10日起生效的法务会签要求提前打回；确认核验时间后，若在12月10日零时或之后，再要求补齐法务会签和业务确认章。",
+      "scope": "retail-applications",
+      "terms": [
+        "上海",
+        "服饰",
+        "接入核验",
+        "法务会签"
+      ]
+    },
+    "checked_titles": [
+      "青禾家居试点周报",
+      "零售试点接入流程通知",
+      "零售智能投放试点介绍",
+      "零售试点执行方案",
+      "试点服务操作手册",
+      "关于零售试点接入核验补充法务会签的通知",
+      "11月最后一周零售双周例会速记",
+      "杭州门店试点补充说明",
+      "群聊转发：听说复盘周期要改短"
+    ],
+    "citations": [
+      {
+        "paragraph_id": "A-FUTURE-LEGAL#p1",
+        "source_key": {
+          "namespace": "v11-messy-seed",
+          "upstream_source_id": "A-FUTURE-LEGAL"
+        },
+        "version_id": "fea001b7a2dc40d39b7f5db38a5787fa"
+      },
+      {
+        "paragraph_id": "A-INTRO#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "A-INTRO"
+        },
+        "version_id": "59448e60c7c44bdaa01eb36b14504054"
+      },
+      {
+        "paragraph_id": "COMMON#p1",
+        "source_key": {
+          "namespace": "v03-fixture",
+          "upstream_source_id": "COMMON"
+        },
+        "version_id": "835316c182d143b3ba331b0124634c1b"
+      }
+    ],
+    "project": "A",
+    "simulation": false,
+    "created_at": "2026-12-02T14:00:12+08:00",
+    "meaning": "historical_answer_original_versions",
+    "subscription": {
+      "subscription_id": "65749de2d30a418da5b39d1fd98827f2",
+      "owner": "team-requester",
+      "record_id": "fa1e3ff4ad1848a1bedcad553c051231",
+      "latest_record_id": "fa1e3ff4ad1848a1bedcad553c051231",
+      "project": "A",
+      "question": "手头有个上海服饰客户今天下午急着提接入核验，刚扫了一眼库里新通知说要先走法务会签盖章，我现在得打回去让他补法务章吗？",
+      "focus": {
+        "gap": "具体尚缺该客户的接入核验安排时间、提单状态及申请单当前状态。",
+        "matched_knock_id": "",
+        "safe_fallback": "先按2026年12月2日当前流程受理，不因2026年12月10日起生效的法务会签要求提前打回；确认核验时间后，若在12月10日零时或之后，再要求补齐法务会签和业务确认章。",
+        "scope": "retail-applications",
+        "terms": [
+          "上海",
+          "服饰",
+          "接入核验",
+          "法务会签"
+        ]
+      },
+      "mode": "recent",
+      "expires_at": "2026-12-09T14:00:12+08:00",
+      "created_at": "2026-12-02T14:00:12+08:00",
+      "status": "active",
+      "awaiting_official": false,
+      "provisional_knock_id": null
+    },
+    "feedback": {
+      "reason": "saved",
+      "summary": "操作已完成。",
+      "suggestion": "",
+      "adapter_entries": 1,
+      "reservation_created": true,
+      "outbound": "attempted",
+      "provider_received": "unknown"
+    }
+  },
+  "C05": {
+    "initial": {
+      "status": "saved",
+      "run_id": "1a6dc5f1463a401d987904231f44fbcc",
+      "model_calls": 1,
+      "record_id": "ab42da8141974d808e5def411d4c628c",
+      "question": "上海做女装的客户现在还能报咱们零售灰度吗？",
+      "answer": "可以。按当前生效口径，上海的服饰零售客户仍可提交零售智能投放灰度申请。\n\n“可提交申请”不等于已获批或已经开始投放；仍需完成事件接入验收、项目负责人审批和账户配置等流程。12月10日起，接入核验前还新增法务合规会签及业务确认章要求；在当前时间12月2日，该要求尚未生效。\n\n现有资料未说明该客户是否已完成申请、验收、审批或账户配置，因此不能据此确认其已经接入或正在投放。",
+      "answer_mode": "following",
+      "blocks": [
+        {
+          "citation_indices": [
+            1
+          ],
+          "kind": "conclusion",
+          "quotes": {
+            "1": "上海、江苏、浙江的服饰和家居零售客户可提交申请。"
+          },
+          "text": "可以。按当前生效口径，上海的服饰零售客户仍可提交零售智能投放灰度申请。"
+        },
+        {
+          "citation_indices": [
+            2,
+            3,
+            4
+          ],
+          "kind": "condition",
+          "quotes": {
+            "2": "11 月 30 日起零售智能投放启用接入检查单 V2",
+            "3": "开通顺序：提交试点申请；完成事件接入验收",
+            "4": "本通知自 2026 年 12 月 10 日零时起执行"
+          },
+          "text": "“可提交申请”不等于已获批或已经开始投放；仍需完成事件接入验收、项目负责人审批和账户配置等流程。12月10日起，接入核验前还新增法务合规会签及业务确认章要求；在当前时间12月2日，该要求尚未生效。"
+        },
+        {
+          "citation_indices": [],
+          "kind": "gap",
+          "quotes": {},
+          "text": "现有资料未说明该客户是否已完成申请、验收、审批或账户配置，因此不能据此确认其已经接入或正在投放。"
+        }
+      ],
+      "conflict_candidates": [],
+      "follow_candidate": {
+        "gap": "具体客户是否已完成申请、验收、审批或账户配置尚缺确认",
+        "safe_fallback": "可对外告知当前仍可提交灰度申请，但在完成接入验收、项目审批和账户配置前，不确认已获批或已开始投放。",
+        "scope": "retail-applications",
+        "terms": [
+          "上海",
+          "女装",
+          "服饰",
+          "灰度"
+        ]
+      },
+      "checked_titles": [
+        "青禾家居试点周报",
+        "零售试点接入流程通知",
+        "零售智能投放试点介绍",
+        "零售试点执行方案",
+        "试点服务操作手册",
+        "关于零售试点接入核验补充法务会签的通知",
+        "11月最后一周零售双周例会速记",
+        "杭州门店试点补充说明",
+        "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [
+        {
+          "paragraph_id": "A-INTRO#p1",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "A-INTRO"
+          },
+          "version_id": "59448e60c7c44bdaa01eb36b14504054"
+        },
+        {
+          "paragraph_id": "A-FLOW#p1",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "A-FLOW"
+          },
+          "version_id": "c976ed61e2f04e6481495b0fb04285dc"
+        },
+        {
+          "paragraph_id": "COMMON#p1",
+          "source_key": {
+            "namespace": "v03-fixture",
+            "upstream_source_id": "COMMON"
+          },
+          "version_id": "835316c182d143b3ba331b0124634c1b"
+        },
+        {
+          "paragraph_id": "A-FUTURE-LEGAL#p1",
+          "source_key": {
+            "namespace": "v11-messy-seed",
+            "upstream_source_id": "A-FUTURE-LEGAL"
+          },
+          "version_id": "fea001b7a2dc40d39b7f5db38a5787fa"
+        }
+      ],
+      "project": "A",
+      "simulation": false,
+      "created_at": "2026-12-02T14:00:19+08:00",
+      "meaning": "historical_answer_original_versions",
+      "subscription": {
+        "subscription_id": "a11cb2e79c034ce29cca35f571f89576",
+        "owner": "team-requester",
+        "record_id": "ab42da8141974d808e5def411d4c628c",
+        "latest_record_id": "ab42da8141974d808e5def411d4c628c",
+        "project": "A",
+        "question": "上海做女装的客户现在还能报咱们零售灰度吗？",
+        "focus": {
+          "gap": "具体客户是否已完成申请、验收、审批或账户配置尚缺确认",
+          "safe_fallback": "可对外告知当前仍可提交灰度申请，但在完成接入验收、项目审批和账户配置前，不确认已获批或已开始投放。",
+          "scope": "retail-applications",
+          "terms": [
+            "上海",
+            "女装",
+            "服饰",
+            "灰度"
+          ]
+        },
+        "mode": "recent",
+        "expires_at": "2026-12-09T14:00:19+08:00",
+        "created_at": "2026-12-02T14:00:19+08:00",
+        "status": "active",
+        "awaiting_official": false,
+        "provisional_knock_id": null
+      },
+      "feedback": {
+        "reason": "saved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "publication": {
+      "status": "published",
+      "receipt": {
+        "status": "published",
+        "operation_id": "contribution:bench-c05",
+        "operation_digest": "59534163983c7db01b2b0cd6b87e3506712a90b8eab80511f4d403600e9361d1",
+        "request_digest": "57e495a473b1f50b9badab9d2f132843fe7b752f00399c8286b3b1380ed80461",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "3faae13f8a094cabade4d54a09d3d9e9"
+        },
+        "version_id": "74b1b8e3ca954b99b3f4c2dc2e8dd6e5",
+        "release_id": "293e193c0523439bb3db1f180c4e25b9",
+        "replayed": false
+      },
+      "model_calls": 1,
+      "processing": "recorded_no_automatic_retry",
+      "feedback": {
+        "reason": "published",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    },
+    "alerts": [
+      {
+        "before_after": "上海服饰零售客户原可提交灰度申请→自2026年12月2日起江浙沪全行业暂停受理一切新增申请，只有存量已过审客户照常投放。",
+        "circuit_broken": true,
+        "citation_indices": [
+          1
+        ],
+        "created_at": "2026-12-02T14:00:32+08:00",
+        "kind": "changed",
+        "new_record_id": null,
+        "original_record_id": "ab42da8141974d808e5def411d4c628c",
+        "provisional": false,
+        "reason": "正式紧急通知直接暂停上海地区所有行业新增申请，推翻原回答关于仍可提交灰度申请的结论。",
+        "result_id": "a1253b8436d5b45841832893a00d5c4f89d3518f43fc72279773916ccfa587db:a11cb2e79c034ce29cca35f571f89576",
+        "severity": "breaking",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "3faae13f8a094cabade4d54a09d3d9e9"
+        },
+        "status": "alert_ready",
+        "subscription_id": "a11cb2e79c034ce29cca35f571f89576",
+        "unread": true,
+        "version_id": "74b1b8e3ca954b99b3f4c2dc2e8dd6e5",
+        "source_title": "大促算力封网紧急通知",
+        "source_kind": "official_notice",
+        "publication_class": "official"
+      }
+    ],
+    "reanswer": {
+      "status": "new_answer_saved",
+      "result": {
+        "before_after": "上海服饰零售客户原可提交灰度申请→自2026年12月2日起江浙沪全行业暂停受理一切新增申请，只有存量已过审客户照常投放。",
+        "circuit_broken": false,
+        "citation_indices": [
+          1
+        ],
+        "created_at": "2026-12-02T14:00:32+08:00",
+        "kind": "changed",
+        "new_record_id": "6e158da143364f0c9e0230cdd379ff20",
+        "original_record_id": "ab42da8141974d808e5def411d4c628c",
+        "provisional": false,
+        "reason": "正式紧急通知直接暂停上海地区所有行业新增申请，推翻原回答关于仍可提交灰度申请的结论。",
+        "result_id": "a1253b8436d5b45841832893a00d5c4f89d3518f43fc72279773916ccfa587db:a11cb2e79c034ce29cca35f571f89576",
+        "severity": "breaking",
+        "source_key": {
+          "namespace": "synthetic-workbench",
+          "upstream_source_id": "3faae13f8a094cabade4d54a09d3d9e9"
+        },
+        "status": "new_answer_saved",
+        "subscription_id": "a11cb2e79c034ce29cca35f571f89576",
+        "unread": true,
+        "version_id": "74b1b8e3ca954b99b3f4c2dc2e8dd6e5",
+        "source_title": "大促算力封网紧急通知",
+        "source_kind": "official_notice",
+        "publication_class": "official",
+        "answer": {
+          "status": "available",
+          "record_id": "6e158da143364f0c9e0230cdd379ff20",
+          "question": "上海做女装的客户现在还能报咱们零售灰度吗？",
+          "answer": "如果是上海女装客户的新申请，目前不能报名零售灰度：虽属于可申请的地区和行业范围，但江浙沪现已暂停受理一切新增申请。已过审的存量客户不受此暂停影响，可照常投放。\n\n以上口径按当前时间执行；暂停通知已于2026年12月2日生效。若客户属于已过审存量客户，而非新增申请，适用“照常投放”口径。\n\n现有资料未说明该客户是否已经过审；在确认客户状态前，对外应按“新增申请暂不受理”处理。",
+          "answer_mode": "following",
+          "blocks": [
+            {
+              "citation_indices": [
+                1,
+                2
+              ],
+              "kind": "conclusion",
+              "quotes": {
+                "1": "上海、江苏、浙江的服饰和家居零售客户可提交申请",
+                "2": "即日起江浙沪全行业暂停受理一切新增申请，存量已过审客户照常投放"
+              },
+              "text": "如果是上海女装客户的新申请，目前不能报名零售灰度：虽属于可申请的地区和行业范围，但江浙沪现已暂停受理一切新增申请。已过审的存量客户不受此暂停影响，可照常投放。"
+            },
+            {
+              "citation_indices": [
+                2
+              ],
+              "kind": "condition",
+              "quotes": {
+                "2": "存量已过审客户照常投放"
+              },
+              "text": "以上口径按当前时间执行；暂停通知已于2026年12月2日生效。若客户属于已过审存量客户，而非新增申请，适用“照常投放”口径。"
+            },
+            {
+              "citation_indices": [],
+              "kind": "gap",
+              "quotes": {},
+              "text": "现有资料未说明该客户是否已经过审；在确认客户状态前，对外应按“新增申请暂不受理”处理。"
+            }
+          ],
+          "conflict_candidates": [],
+          "follow_candidate": {
+            "gap": "该客户是否属于已过审存量客户尚未确认",
+            "safe_fallback": "确认前按新增申请处理：暂不受理上海女装客户的零售灰度报名。",
+            "scope": "retail-applications",
+            "terms": [
+              "上海",
+              "女装",
+              "新增申请"
+            ]
+          },
+          "checked_titles": [
+            "上海女装双十二灰度主图视觉建议",
+            "大促算力封网紧急通知",
+            "青禾家居试点周报",
+            "零售试点接入流程通知",
+            "零售智能投放试点介绍",
+            "零售试点执行方案",
+            "试点服务操作手册",
+            "关于零售试点接入核验补充法务会签的通知",
+            "11月最后一周零售双周例会速记",
+            "杭州门店试点补充说明",
+            "群聊转发：听说复盘周期要改短"
+          ],
+          "citations": [
+            {
+              "paragraph_id": "A-INTRO#p1",
+              "source_key": {
+                "namespace": "v03-fixture",
+                "upstream_source_id": "A-INTRO"
+              },
+              "version_id": "59448e60c7c44bdaa01eb36b14504054"
+            },
+            {
+              "paragraph_id": "3faae13f8a094cabade4d54a09d3d9e9#p1",
+              "source_key": {
+                "namespace": "synthetic-workbench",
+                "upstream_source_id": "3faae13f8a094cabade4d54a09d3d9e9"
+              },
+              "version_id": "74b1b8e3ca954b99b3f4c2dc2e8dd6e5"
+            }
+          ],
+          "project": "A",
+          "simulation": false,
+          "created_at": "2026-12-02T14:00:38+08:00",
+          "meaning": "historical_answer_original_versions"
+        }
+      },
+      "answer": {
+        "status": "available",
+        "record_id": "6e158da143364f0c9e0230cdd379ff20",
+        "question": "上海做女装的客户现在还能报咱们零售灰度吗？",
+        "answer": "如果是上海女装客户的新申请，目前不能报名零售灰度：虽属于可申请的地区和行业范围，但江浙沪现已暂停受理一切新增申请。已过审的存量客户不受此暂停影响，可照常投放。\n\n以上口径按当前时间执行；暂停通知已于2026年12月2日生效。若客户属于已过审存量客户，而非新增申请，适用“照常投放”口径。\n\n现有资料未说明该客户是否已经过审；在确认客户状态前，对外应按“新增申请暂不受理”处理。",
+        "answer_mode": "following",
+        "blocks": [
+          {
+            "citation_indices": [
+              1,
+              2
+            ],
+            "kind": "conclusion",
+            "quotes": {
+              "1": "上海、江苏、浙江的服饰和家居零售客户可提交申请",
+              "2": "即日起江浙沪全行业暂停受理一切新增申请，存量已过审客户照常投放"
+            },
+            "text": "如果是上海女装客户的新申请，目前不能报名零售灰度：虽属于可申请的地区和行业范围，但江浙沪现已暂停受理一切新增申请。已过审的存量客户不受此暂停影响，可照常投放。"
+          },
+          {
+            "citation_indices": [
+              2
+            ],
+            "kind": "condition",
+            "quotes": {
+              "2": "存量已过审客户照常投放"
+            },
+            "text": "以上口径按当前时间执行；暂停通知已于2026年12月2日生效。若客户属于已过审存量客户，而非新增申请，适用“照常投放”口径。"
+          },
+          {
+            "citation_indices": [],
+            "kind": "gap",
+            "quotes": {},
+            "text": "现有资料未说明该客户是否已经过审；在确认客户状态前，对外应按“新增申请暂不受理”处理。"
+          }
+        ],
+        "conflict_candidates": [],
+        "follow_candidate": {
+          "gap": "该客户是否属于已过审存量客户尚未确认",
+          "safe_fallback": "确认前按新增申请处理：暂不受理上海女装客户的零售灰度报名。",
+          "scope": "retail-applications",
+          "terms": [
+            "上海",
+            "女装",
+            "新增申请"
+          ]
+        },
+        "checked_titles": [
+          "上海女装双十二灰度主图视觉建议",
+          "大促算力封网紧急通知",
+          "青禾家居试点周报",
+          "零售试点接入流程通知",
+          "零售智能投放试点介绍",
+          "零售试点执行方案",
+          "试点服务操作手册",
+          "关于零售试点接入核验补充法务会签的通知",
+          "11月最后一周零售双周例会速记",
+          "杭州门店试点补充说明",
+          "群聊转发：听说复盘周期要改短"
+        ],
+        "citations": [
+          {
+            "paragraph_id": "A-INTRO#p1",
+            "source_key": {
+              "namespace": "v03-fixture",
+              "upstream_source_id": "A-INTRO"
+            },
+            "version_id": "59448e60c7c44bdaa01eb36b14504054"
+          },
+          {
+            "paragraph_id": "3faae13f8a094cabade4d54a09d3d9e9#p1",
+            "source_key": {
+              "namespace": "synthetic-workbench",
+              "upstream_source_id": "3faae13f8a094cabade4d54a09d3d9e9"
+            },
+            "version_id": "74b1b8e3ca954b99b3f4c2dc2e8dd6e5"
+          }
+        ],
+        "project": "A",
+        "simulation": false,
+        "created_at": "2026-12-02T14:00:38+08:00",
+        "meaning": "historical_answer_original_versions"
+      },
+      "model_calls": 1,
+      "feedback": {
+        "reason": "new_answer_saved",
+        "summary": "操作已完成。",
+        "suggestion": "",
+        "adapter_entries": 1,
+        "reservation_created": true,
+        "outbound": "attempted",
+        "provider_received": "unknown"
+      }
+    }
+  }
+}

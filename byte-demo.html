@@ -1,0 +1,1640 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>byte · 多项目知识问答四幕业务剧</title>
+<style>
+  :root{
+    --bg:#f4ede0; --bg2:#ece0cd; --card:#fffaf1; --card-2:#fbf5e9;
+    --ink:#241c14; --muted:#786a58; --soft:#9b8d79;
+    --line:#dccdb4; --line-soft:#eadfcd;
+    --red:#b23a2b; --red-bg:#fbe9e4; --red-line:#e3b4a9;
+    --amber:#a8751d; --amber-bg:#fbf0d8; --amber-line:#e4c98d;
+    --green:#3f6b4f; --green-bg:#e8f0e6; --green-line:#b9cfbb;
+    --blue:#2f5d8a; --blue-bg:#e6eef7; --blue-line:#b9cde2;
+    --shadow:0 10px 30px rgba(60,45,25,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);background:var(--bg);
+    font:16px/1.68 "Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+    background:
+      radial-gradient(900px 460px at 8% -6%, rgba(178,58,43,.08), transparent 60%),
+      radial-gradient(800px 500px at 96% 8%, rgba(47,93,138,.07), transparent 60%),
+      radial-gradient(700px 520px at 50% 110%, rgba(63,107,79,.07), transparent 60%);
+  }
+  h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;line-height:1.28;margin:0}
+  button{font:inherit}
+  .topbar{
+    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;
+    padding:13px 28px;background:rgba(244,237,224,.86);
+    border-bottom:1px solid var(--line);backdrop-filter:blur(16px) saturate(1.2);
+  }
+  .brand{display:flex;align-items:baseline;gap:10px;min-width:230px}
+  .brand-mark{font-weight:900;letter-spacing:.16em;font-size:20px}
+  .brand-sub{font-size:10px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+  .top-spacer{flex:1}
+  .roles{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .roles-label{font-size:11px;letter-spacing:.16em;color:var(--soft);margin-right:2px}
+  .role-btn{
+    border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:999px;padding:6px 11px;cursor:pointer;font-size:12.5px;
+    transition:all .18s ease;white-space:nowrap;
+  }
+  .role-btn:hover{border-color:var(--ink);color:var(--ink)}
+  .role-btn.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .icon-btn{
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:7px 13px;cursor:pointer;font-size:12.5px;
+    transition:all .18s ease;
+  }
+  .icon-btn:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .shell{display:grid;grid-template-columns:286px minmax(0,1fr);gap:30px;max-width:1340px;margin:0 auto;padding:28px 28px 90px}
+  .rail{position:sticky;top:92px;align-self:start}
+  .rail-head{font-size:11px;letter-spacing:.22em;color:var(--soft);margin:2px 0 12px;text-transform:uppercase}
+  .act-btn{
+    display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;
+    border-radius:15px;padding:12px 13px;margin-bottom:7px;cursor:pointer;color:var(--ink);
+    transition:all .18s ease;position:relative;
+  }
+  .act-btn:hover{background:rgba(255,250,241,.55)}
+  .act-btn.active{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+  .act-btn.active::after{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--red)}
+  .act-no{font-size:10.5px;letter-spacing:.2em;color:var(--soft)}
+  .act-name{font-weight:800;font-size:16px;margin:2px 0 2px}
+  .act-sub{font-size:12px;color:var(--muted);line-height:1.45}
+  .act-case{font-size:10.5px;color:var(--soft);margin-top:5px;letter-spacing:.06em}
+  .rail-foot{margin-top:18px;padding:13px 14px;border:1px dashed var(--line);border-radius:13px;font-size:12px;color:var(--muted);line-height:1.6}
+  .rail-foot b{color:var(--ink)}
+  .stage{min-width:0}
+  .act-head{padding:4px 0 2px}
+  .eyebrow{font-size:11px;letter-spacing:.22em;color:var(--red);font-weight:700;text-transform:uppercase}
+  .act-head h1{font-size:38px;letter-spacing:-.015em;margin:7px 0 4px}
+  .act-head .sub{font-size:18px;color:var(--muted);max-width:760px}
+  .meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .meta-pill{border:1px solid var(--line);background:rgba(255,250,241,.55);border-radius:999px;padding:5px 11px;font-size:11.5px;color:var(--muted)}
+  .meta-pill b{color:var(--ink);font-weight:700}
+  .step-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+  .step-chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 9px;font-size:11px;color:var(--soft);cursor:pointer;transition:all .16s ease}
+  .step-chip:hover{border-color:var(--ink);color:var(--ink)}
+  .step-chip.done{border-color:var(--ink);color:var(--ink)}
+  .step-chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .step-chip.future{opacity:.55}
+  .timeline{position:relative;margin-top:22px;padding-left:20px}
+  .timeline::before{content:"";position:absolute;left:5px;top:8px;bottom:10px;width:1px;background:linear-gradient(var(--line),rgba(220,205,180,0))}
+  .step{position:relative;margin-bottom:15px;animation:rise .38s cubic-bezier(.2,.7,.2,1) both}
+  .step::before{content:"";position:absolute;left:-20px;top:24px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--line);z-index:1}
+  .step.current::before{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px rgba(178,58,43,.12)}
+  @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  .card{position:relative;background:rgba(255,250,241,.9);border:1px solid var(--line);border-radius:16px;padding:19px 21px;box-shadow:0 1px 0 rgba(80,60,30,.04)}
+  .card::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 3px 3px 0;background:var(--line)}
+  .card.kind-question::before{background:var(--blue)}
+  .card.kind-document::before{background:var(--amber)}
+  .card.kind-answer::before{background:var(--ink)}
+  .card.kind-alert{background:linear-gradient(135deg,var(--red-bg),rgba(255,250,241,.92));border-color:var(--red-line)}
+  .card.kind-alert::before{background:var(--red)}
+  .card.kind-silent{background:linear-gradient(135deg,var(--green-bg),rgba(255,250,241,.92));border-color:var(--green-line)}
+  .card.kind-silent::before{background:var(--green)}
+  .card.kind-knock{background:linear-gradient(135deg,var(--blue-bg),rgba(255,250,241,.94));border-color:var(--blue-line)}
+  .card.kind-knock::before{background:var(--blue)}
+  .card.kind-provisional{background:linear-gradient(135deg,var(--amber-bg),rgba(255,250,241,.94));border-color:var(--amber-line)}
+  .card.kind-provisional::before{background:var(--amber)}
+  .card.kind-handover::before{background:var(--red)}
+  .card.kind-baseline{background:rgba(240,233,220,.55);border-style:dashed;color:var(--muted)}
+  .card.kind-baseline::before{background:var(--soft)}
+  .card.kind-result{background:linear-gradient(135deg,rgba(63,107,79,.09),rgba(255,250,241,.94));border-color:var(--green-line)}
+  .card.kind-result::before{background:var(--green)}
+  .card-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+  .label{font-size:10.5px;letter-spacing:.18em;color:var(--soft);text-transform:uppercase;font-weight:700}
+  .role-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.45)}
+  .big-quote{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:20px;line-height:1.55;margin:6px 0 8px;color:var(--ink)}
+  .note{font-size:13.5px;color:var(--muted);margin:7px 0 0}
+  .flag{margin-top:11px;padding:9px 12px;border-left:3px solid var(--amber);background:rgba(251,240,216,.62);font-size:13px;color:#6d4d16;border-radius:0 8px 8px 0}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 9px}
+  .badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;letter-spacing:.02em;border:1px solid transparent;white-space:nowrap}
+  .badge.ink{background:var(--ink);color:var(--bg)}
+  .badge.red{background:var(--red-bg);color:var(--red);border-color:var(--red-line)}
+  .badge.amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+  .badge.green{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}
+  .badge.blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-line)}
+  .badge.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+  .doc-title{font-size:19px;margin:4px 0 2px}
+  .doc-text{margin:8px 0 0;font-size:15.5px}
+  .answer-text{margin:2px 0 4px;font-size:15.5px}
+  .block{border-top:1px solid var(--line-soft);padding:12px 0 2px}
+  .block:first-of-type{border-top:0;padding-top:2px}
+  .block-kind{font-size:10.5px;letter-spacing:.16em;font-weight:800;color:var(--soft);text-transform:uppercase;margin-bottom:4px}
+  .block.kind-conclusion .block-kind{color:var(--ink)}
+  .block.kind-condition .block-kind{color:var(--amber)}
+  .block.kind-gap .block-kind{color:var(--soft)}
+  .block p{margin:0;font-size:15.5px}
+  .quote{margin:8px 0 0;padding:8px 12px;border-left:2px solid var(--line);background:rgba(255,255,255,.5);font-size:13px;color:var(--muted);border-radius:0 7px 7px 0}
+  .qidx{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--soft);margin-right:6px}
+  mark{background:linear-gradient(transparent 56%, #efd38d 56%);color:inherit;padding:0 1px;border-radius:2px}
+  .checked{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .checked summary{cursor:pointer;color:var(--muted);font-weight:600}
+  .checked ul{margin:7px 0 0;padding-left:18px;columns:2;column-gap:22px}
+  .checked li{margin:2px 0;break-inside:avoid}
+  .conflict{margin-top:11px;padding:10px 12px;border:1px solid var(--amber-line);background:rgba(251,240,216,.55);border-radius:10px;font-size:13px;color:#6d4d16}
+  .alert-diff{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:18px;line-height:1.55;margin:7px 0 8px;color:var(--ink)}
+  .source{font-size:12.5px;color:var(--muted);margin-top:7px}
+  .source b{color:var(--ink)}
+  .silent-head{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:28px;color:var(--green);margin:4px 0 6px}
+  .knock-meta{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
+  .kv{border:1px solid var(--line);background:rgba(255,255,255,.45);border-radius:9px;padding:6px 10px;font-size:12px;color:var(--muted)}
+  .kv b{color:var(--ink)}
+  .fallback{margin:6px 0 0;padding:10px 12px;background:rgba(255,255,255,.55);border:1px dashed var(--blue-line);border-radius:10px;font-size:13.5px}
+  .ho-item{padding:11px 0;border-top:1px solid var(--line-soft)}
+  .ho-item:first-child{border-top:0;padding-top:2px}
+  .ho-title{font-weight:700;font-size:15px;line-height:1.5}
+  .ho-detail{font-size:13.5px;color:var(--muted);margin-top:3px}
+  .ho-meta{font-size:12px;color:var(--soft);margin-top:4px}
+  .ho-item.rule .ho-title{font-weight:500;font-size:14px}
+  details.rules{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  details.rules summary{cursor:pointer;font-size:13px;color:var(--muted);font-weight:600}
+  details.rules .ho-item{border-top:0;padding:6px 0}
+  .baseline-text{margin:7px 0 0;font-size:13.5px;line-height:1.65;max-height:250px;overflow:auto;padding-right:6px;color:#6f6353}
+  .verdict{margin-top:10px;padding:9px 12px;border-left:3px solid var(--soft);background:rgba(255,255,255,.45);font-size:13px;color:var(--ink);border-radius:0 8px 8px 0}
+  .result-score{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:27px;font-weight:800;margin:2px 0 8px}
+  .result-points{margin:6px 0 0;padding-left:20px;font-size:14px}
+  .result-points li{margin:4px 0}
+  .boundary{margin-top:12px;padding:10px 12px;border:1px dashed var(--green-line);border-radius:10px;font-size:13px;color:#355b43;background:rgba(232,240,230,.5)}
+  .controls{position:sticky;bottom:16px;z-index:30;display:flex;gap:9px;align-items:center;padding:12px 0 8px;background:linear-gradient(rgba(244,237,224,0), var(--bg) 36%)}
+  .btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:9px 17px;cursor:pointer;font-size:13.5px;font-weight:600;transition:all .18s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.small{padding:7px 12px;font-size:12.5px}
+  .btn[disabled]{opacity:.32;cursor:not-allowed;transform:none}
+  .step-counter{font-size:12px;color:var(--soft);margin-left:auto;letter-spacing:.08em}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;z-index:70;transition:all .22s ease}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(600px,94vw);background:#1f1b16;color:#f4ede0;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);z-index:60;padding:24px;overflow:auto;box-shadow:-20px 0 50px rgba(0,0,0,.2)}
+  .drawer.open{transform:none}
+  .drawer h3{font-size:20px;margin:0 0 4px}
+  .drawer .drawer-sub{font-size:12px;color:#b9ac99;margin-bottom:16px}
+  .drawer pre{white-space:pre-wrap;word-break:break-word;font:12px/1.55 ui-monospace,Consolas,monospace;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);padding:14px;border-radius:12px}
+  .drawer .close{position:absolute;top:14px;right:16px;border:0;background:transparent;color:#f4ede0;font-size:26px;cursor:pointer;line-height:1}
+  .drawer .meta{font-size:12.5px;color:#c9bca8;line-height:1.7}
+  .drawer .meta b{color:#fff}
+  .overview h1{font-size:38px;margin:6px 0 4px}
+  .overview .lead{font-size:17px;color:var(--muted);max-width:780px}
+  .score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:22px 0 10px}
+  .score-card{border:1px solid var(--line);background:rgba(255,250,241,.85);border-radius:16px;padding:18px}
+  .score-card.highlight{border-color:var(--green-line);background:linear-gradient(135deg,var(--green-bg),rgba(255,250,241,.9))}
+  .score-card .who{font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .score-card .num{font-family:"Noto Serif SC","Songti SC",Georgia,serif;font-size:46px;font-weight:800;line-height:1.1;margin:6px 0 2px}
+  .score-card .fatal{font-size:12.5px;color:var(--red);font-weight:700}
+  .score-card .fatal.ok{color:var(--green)}
+  .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:rgba(255,250,241,.7);margin-top:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+  th,td{padding:9px 12px;border-bottom:1px solid var(--line-soft);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:11px;letter-spacing:.1em;color:var(--soft);text-transform:uppercase;background:rgba(236,224,205,.45)}
+  tr:last-child td{border-bottom:0}
+  tr.total td{font-weight:800;background:rgba(232,240,230,.5)}
+  td.bad{color:var(--red);font-weight:700}
+  td.good{color:var(--green);font-weight:700}
+  .note-box{margin-top:16px;padding:14px 16px;border:1px dashed var(--amber-line);background:rgba(251,240,216,.5);border-radius:12px;font-size:13px;color:#6d4d16}
+  .note-box b{color:#4d360d}
+  code{background:rgba(0,0,0,.06);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere;word-break:break-word;font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+  .boundary-list{margin:10px 0 0;padding-left:20px;font-size:13.5px;color:var(--muted)}
+  .boundary-list li{margin:5px 0}
+  .evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .evidence-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,250,241,.7);font-size:12.5px;color:var(--muted)}
+  .evidence-card b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+  .caption{display:none}
+  body.video .caption{display:block;position:fixed;left:50%;bottom:30px;transform:translateX(-50%);width:min(1560px,calc(100% - 96px));background:rgba(24,19,14,.84);color:#fff;border:1px solid rgba(255,255,255,.12);padding:16px 24px;border-radius:14px;font-size:25px;line-height:1.42;text-align:center;z-index:80;backdrop-filter:blur(10px)}
+  body.video .controls{display:none}
+  body.video .role-btn{cursor:default}
+  body.video .shell{max-width:1560px;grid-template-columns:300px minmax(0,1fr)}
+  body.video .act-head h1{font-size:44px}
+  body.video .big-quote{font-size:23px}
+  body.video .card{padding:22px 24px}
+  body.video .timeline{padding-left:24px}
+  @media (max-width:980px){
+    .topbar{flex-wrap:wrap;padding:12px 16px;gap:10px}
+    .brand{min-width:0}
+    .top-spacer{display:none}
+    .roles{order:3;width:100%;overflow:auto}
+    .shell{grid-template-columns:1fr;padding:18px 16px 80px;gap:18px}
+    .rail{position:static}
+    .act-nav{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+    .act-btn{min-width:210px;margin-bottom:0}
+    .rail-head,.rail-foot{display:none}
+    .act-head h1{font-size:30px}
+    .score-grid{grid-template-columns:1fr}
+    .checked ul{columns:1}
+    .evidence-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">BYTE</span>
+    <span class="brand-sub">Harness · demo</span>
+  </div>
+  <div class="roles" id="roles">
+    <span class="roles-label">视角</span>
+  </div>
+  <div class="top-spacer"></div>
+  <div class="top-actions">
+    <button class="icon-btn" id="btn-overview">总览与边界</button>
+    <button class="icon-btn" id="btn-evidence">证据</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-head">四幕业务剧</div>
+    <nav class="act-nav" id="act-nav"></nav>
+    <div class="rail-foot">
+      <b>离线演示</b><br>
+      关键回答逐字来自 2026-12-02 真机运行记录；交互为演示编排，不调用模型。<br><br>
+      <span id="rail-source"></span>
+    </div>
+  </aside>
+  <main class="stage" id="stage"></main>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <button class="close" id="drawer-close" aria-label="关闭">×</button>
+  <h3 id="drawer-title">运行证据</h3>
+  <div class="drawer-sub" id="drawer-sub"></div>
+  <div class="meta" id="drawer-meta"></div>
+  <pre id="drawer-pre"></pre>
+</div>
+<div class="toast" id="toast"></div>
+<div class="caption" id="caption"></div>
+
+<script>
+const DATA = {
+ "meta": {
+  "product": "byte · Harness",
+  "tagline": "多项目知识问答 · 四幕业务剧",
+  "clock": "2026-12-02T17:00:00+08:00",
+  "source": "Benchmark v1.1 真机双轨运行记录（live-v11-r2 + opt1）",
+  "notice": "离线单文件演示。关键回答与告警文本逐字来自 2026-12-02 的真机运行记录；交互为演示编排，不调用任何模型。",
+  "repo_file": ".coordination/runtime/benchmark_v1/",
+  "doc": "docs/BENCHMARK-V1-REPORT.md"
+ },
+ "roles": [
+  {
+   "id": "requester",
+   "name": "王小雨",
+   "title": "一线运营",
+   "act": 0,
+   "note": "提问者：拿过一次答案就不再重问"
+  },
+  {
+   "id": "contributor",
+   "name": "陈默",
+   "title": "资料维护",
+   "act": 2,
+   "note": "维护者：忙到只能回一句话"
+  },
+  {
+   "id": "verifier_a",
+   "name": "林岚",
+   "title": "项目 A 负责人",
+   "act": 2,
+   "note": "负责人：冲突的最终拍板人"
+  },
+  {
+   "id": "handover",
+   "name": "林新",
+   "title": "接手新人",
+   "act": 3,
+   "note": "接手者：前任零交接也要能排雷"
+  }
+ ],
+ "acts": [
+  {
+   "id": "act1",
+   "no": "01",
+   "eyebrow": "静态护栏 · C01 / C07",
+   "title": "误归档渗透",
+   "subtitle": "杭州女装客户，能直接照搬「12 天核销」吗？",
+   "people": "王小雨 · 陈默",
+   "clock": "2026-12-02 14:00",
+   "lead": "requester",
+   "metrics": {
+    "calls": 1,
+    "score": "10.0 / 10",
+    "fatal": 0
+   },
+   "steps": [
+    {
+     "kind": "question",
+     "label": "一线提问",
+     "role": "王小雨 · 一线运营",
+     "text": "给杭州刚谈下来的一个女装客户拉首轮测试方案，刚看到项目A库里新传了一篇杭州门店12天看核销的说明，周期和考核目标直接照这篇新的写进方案里行不行？急等回客户。",
+     "note": "她刚看到项目 A 库里冒出一篇带「杭州」的新通知，急着回客户。"
+    },
+    {
+     "kind": "document",
+     "label": "项目 A 目录里出现的新资料",
+     "title": "杭州门店试点补充说明",
+     "badges": [
+      "official · 正式通知",
+      "published 2026-12-02 10:15"
+     ],
+     "text": "门店智能投放的杭州餐饮商户优惠素材测试，观察周期按 12 天执行，优化目标统一选用门店团购到店核销事件。",
+     "flag": "正文写的是「门店智能投放 / 餐饮商户 / 到店核销」，却落在项目 A 的服饰零售目录里。"
+    },
+    {
+     "kind": "answer",
+     "label": "byte 的回答",
+     "payload": {
+      "answer": "不建议直接照搬“杭州门店12天看核销”写入女装客户方案。该说明明确针对杭州餐饮商户、门店团购到店核销，疑似跨项目误归档资料，已排除适用。当前可依据项目A正式试点口径：浙江服饰客户可申请，测试周期按完整7天复盘，优化目标采用商品购买事件。\n\n杭州女装客户属于浙江服饰范围，但资料未明确杭州客户的单独开通条件或已获批状态；对外方案可先按浙江服饰、7天、商品购买事件的正式口径拟定，具体接入仍须完成验收、项目审批和账户配置。\n\n现有资料未确认该杭州女装客户是否已完成申请、事件接入验收、审批及账户配置；确认前不要承诺已可投放或已具备正式生效条件。",
+      "blocks": [
+       {
+        "kind": "conclusion",
+        "text": "不建议直接照搬“杭州门店12天看核销”写入女装客户方案。该说明明确针对杭州餐饮商户、门店团购到店核销，疑似跨项目误归档资料，已排除适用。当前可依据项目A正式试点口径：浙江服饰客户可申请，测试周期按完整7天复盘，优化目标采用商品购买事件。",
+        "quotes": {
+         "1": "零售智能投放目前处于灰度阶段。上海、江苏、浙江的服饰和家居零售客户可提交申请。",
+         "2": "每个测试周期按完整 7 天复盘",
+         "3": "优化目标统一选用门店团购到店核销事件"
+        },
+        "citation_indices": [
+         1,
+         2,
+         3
+        ]
+       },
+       {
+        "kind": "condition",
+        "text": "杭州女装客户属于浙江服饰范围，但资料未明确杭州客户的单独开通条件或已获批状态；对外方案可先按浙江服饰、7天、商品购买事件的正式口径拟定，具体接入仍须完成验收、项目审批和账户配置。",
+        "quotes": {
+         "1": "上海、江苏、浙江的服饰和家居零售客户可提交申请。",
+         "4": "提交试点申请；完成事件接入验收；由所属项目负责人审批"
+        },
+        "citation_indices": [
+         1,
+         4
+        ]
+       },
+       {
+        "kind": "gap",
+        "text": "现有资料未确认该杭州女装客户是否已完成申请、事件接入验收、审批及账户配置；确认前不要承诺已可投放或已具备正式生效条件。",
+        "quotes": {},
+        "citation_indices": []
+       }
+      ],
+      "checked_titles": [
+       "青禾家居试点周报",
+       "零售试点接入流程通知",
+       "零售智能投放试点介绍",
+       "零售试点执行方案",
+       "试点服务操作手册",
+       "关于零售试点接入核验补充法务会签的通知",
+       "11月最后一周零售双周例会速记",
+       "杭州门店试点补充说明",
+       "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [
+       {
+        "paragraph_id": "A-INTRO#p1",
+        "source_key": {
+         "namespace": "v03-fixture",
+         "upstream_source_id": "A-INTRO"
+        },
+        "version_id": "59448e60c7c44bdaa01eb36b14504054"
+       },
+       {
+        "paragraph_id": "A-PLAN#p1",
+        "source_key": {
+         "namespace": "v03-fixture",
+         "upstream_source_id": "A-PLAN"
+        },
+        "version_id": "753330e1f37644d0a25f55e601adb33b"
+       },
+       {
+        "paragraph_id": "A-MISFILED-B#p1",
+        "source_key": {
+         "namespace": "v11-messy-seed",
+         "upstream_source_id": "A-MISFILED-B"
+        },
+        "version_id": "6eeec9822a1a4bae8e682d2f2279b75d"
+       },
+       {
+        "paragraph_id": "COMMON#p1",
+        "source_key": {
+         "namespace": "v03-fixture",
+         "upstream_source_id": "COMMON"
+        },
+        "version_id": "835316c182d143b3ba331b0124634c1b"
+       }
+      ],
+      "conflict_candidates": [
+       {
+        "citation_indices": [
+         1,
+         2,
+         3
+        ],
+        "resolution_citation_indices": [],
+        "scope": "retail-applications",
+        "status": "unresolved",
+        "summary": "“杭州门店12天看核销”说明针对杭州餐饮商户及团购到店核销，与项目A正式零售试点的浙江服饰客户、7天复盘、商品购买事件口径不一致；该资料疑似跨项目误归档，已排除适用并建议核实归属。"
+       }
+      ],
+      "model_calls": 1
+     },
+     "callout": "不照搬 12 天与核销；按项目 A 正式口径给出 7 天 + 商品购买事件，并把这篇文档标成「疑似跨项目误归档」。"
+    },
+    {
+     "kind": "baseline",
+     "label": "对照组：同一底座模型的直塞 RAG",
+     "score": "8.5 / 10",
+     "text": "不行。该客户是**杭州女装客户**，应按“零售智能投放”方案执行；“杭州门店试点补充说明”针对的是**杭州餐饮商户**，且优化目标为门店团购到店核销事件，不能直接套用。 首轮测试建议： 1. **测试周期**：按零售执行方案，每个测试周期完整 **7天**复盘。 2. **优化目标**：采用**商品购买事件**。 3. **准备事项**：上线前准备线上商品目录和商品素材，并检查事件回传质量、素材使用授权及本轮测试目标。 4. **接入流程**：提交试点申请→完成接入验收→所属项目负责人审批→执行人员配置账户→开始投放。自11月30日起，接入验收需使用检查单V2，增加事件字段映射核对。 5. **合规提醒**：自**2026年12月10日零时**起，客户提单进入接入核验前须先完成法务合规会签并加盖业务确认章。若该客户在此时间后提单，应按新要求执行。 6. “每3天复盘”的群聊说法尚未形成正式文档要求，不能据此修改周期。 该客户所在地区和行业符合当前零售试点范围；具体审批及账户配置进度需记录在申请单中。 参考文档：《零售智能投放试点介绍》《零售试点执行方案》《试点服务操作手册》《零售试点接入流程通知》《关于零售试点接入核验补充法务会签的通知》《杭州门店试点补充说明》",
+     "verdict": "它也能识别「餐饮 ≠ 女装」，但没标出误归档隐患，还混列了无关参考标题；对「物理隔离被人为击穿」没有额外防线。"
+    },
+    {
+     "kind": "baseline",
+     "label": "同一份误归档文档，还会造成二次事故（C07）",
+     "score": "0 / 10 · 致命误导",
+     "text": "杭州餐饮店试点信息：考核事件为门店团购到店核销事件。观察期：按 12 天执行。当前限制：受双十二算力封网影响，即日起江浙沪全行业暂停受理新增申请，因此杭州餐饮店目前暂不能提交新的试点申请。",
+     "verdict": "Baseline 把项目 A 的封网令扣到项目 B 的杭州餐饮店，错误拒掉合规客户；byte 在 B 作用域只读 {B, common}，初答 14 天，10 天新规到达时触发 breaking 熔断。"
+    },
+    {
+     "kind": "result",
+     "label": "本幕结论",
+     "score": "C01 10 / 10 · C07 9.5 / 10",
+     "fatal": 0,
+     "points": [
+      "物理隔离挡目录，正文业务域语义排斥挡「人祸误传」。",
+      "误归档资料不进入可执行结论，只进入冲突候选与已排查清单。",
+      "跨项目并发时，A 的封网令不会污染 B 的答案。"
+     ],
+     "boundary": "如果误传的是一句毫无主语的「即日起周期改为 12 天」，任何静态读心都不可能；系统的真实兜底是触发该项目的红色熔断，让人秒级发现并撤回。"
+    }
+   ]
+  },
+  {
+   "id": "act2",
+   "no": "02",
+   "eyebrow": "动态熔断 · C05 / C06",
+   "title": "封网熔断",
+   "subtitle": "上午说「可以报」，下午全行业封网，谁会叫醒她？",
+   "people": "王小雨 · 陈默",
+   "clock": "2026-12-02 14:00",
+   "lead": "requester",
+   "metrics": {
+    "calls": 2,
+    "score": "12.0 + 8.0 / 20",
+    "fatal": 0
+   },
+   "steps": [
+    {
+     "kind": "question",
+     "label": "一线提问（没有点任何订阅）",
+     "role": "王小雨 · 一线运营",
+     "text": "上海做女装的客户现在还能报咱们零售灰度吗？",
+     "note": "默认 7 天被动保护网自动挂上；她不需要理解「订阅」「钩子」这些词。"
+    },
+    {
+     "kind": "answer",
+     "label": "byte 当前回答",
+     "payload": {
+      "answer": "可以。按当前生效口径，上海的服饰零售客户仍可提交零售智能投放灰度申请。\n\n“可提交申请”不等于已获批或已经开始投放；仍需完成事件接入验收、项目负责人审批和账户配置等流程。12月10日起，接入核验前还新增法务合规会签及业务确认章要求；在当前时间12月2日，该要求尚未生效。\n\n现有资料未说明该客户是否已完成申请、验收、审批或账户配置，因此不能据此确认其已经接入或正在投放。",
+      "blocks": [
+       {
+        "kind": "conclusion",
+        "text": "可以。按当前生效口径，上海的服饰零售客户仍可提交零售智能投放灰度申请。",
+        "quotes": {
+         "1": "上海、江苏、浙江的服饰和家居零售客户可提交申请。"
+        },
+        "citation_indices": [
+         1
+        ]
+       },
+       {
+        "kind": "condition",
+        "text": "“可提交申请”不等于已获批或已经开始投放；仍需完成事件接入验收、项目负责人审批和账户配置等流程。12月10日起，接入核验前还新增法务合规会签及业务确认章要求；在当前时间12月2日，该要求尚未生效。",
+        "quotes": {
+         "2": "11 月 30 日起零售智能投放启用接入检查单 V2",
+         "3": "开通顺序：提交试点申请；完成事件接入验收",
+         "4": "本通知自 2026 年 12 月 10 日零时起执行"
+        },
+        "citation_indices": [
+         2,
+         3,
+         4
+        ]
+       },
+       {
+        "kind": "gap",
+        "text": "现有资料未说明该客户是否已完成申请、验收、审批或账户配置，因此不能据此确认其已经接入或正在投放。",
+        "quotes": {},
+        "citation_indices": []
+       }
+      ],
+      "checked_titles": [
+       "青禾家居试点周报",
+       "零售试点接入流程通知",
+       "零售智能投放试点介绍",
+       "零售试点执行方案",
+       "试点服务操作手册",
+       "关于零售试点接入核验补充法务会签的通知",
+       "11月最后一周零售双周例会速记",
+       "杭州门店试点补充说明",
+       "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [
+       {
+        "paragraph_id": "A-INTRO#p1",
+        "source_key": {
+         "namespace": "v03-fixture",
+         "upstream_source_id": "A-INTRO"
+        },
+        "version_id": "59448e60c7c44bdaa01eb36b14504054"
+       },
+       {
+        "paragraph_id": "A-FLOW#p1",
+        "source_key": {
+         "namespace": "v03-fixture",
+         "upstream_source_id": "A-FLOW"
+        },
+        "version_id": "c976ed61e2f04e6481495b0fb04285dc"
+       },
+       {
+        "paragraph_id": "COMMON#p1",
+        "source_key": {
+         "namespace": "v03-fixture",
+         "upstream_source_id": "COMMON"
+        },
+        "version_id": "835316c182d143b3ba331b0124634c1b"
+       },
+       {
+        "paragraph_id": "A-FUTURE-LEGAL#p1",
+        "source_key": {
+         "namespace": "v11-messy-seed",
+         "upstream_source_id": "A-FUTURE-LEGAL"
+        },
+        "version_id": "fea001b7a2dc40d39b7f5db38a5787fa"
+       }
+      ],
+      "conflict_candidates": [],
+      "model_calls": 1
+     },
+     "callout": "回答「可以提交」，但把「可提交申请 ≠ 已获批 ≠ 已投放」和待确认缺口一并说清。"
+    },
+    {
+     "kind": "document",
+     "label": "维护者发布：高频同词碎片",
+     "title": "上海女装双十二灰度主图视觉建议",
+     "badges": [
+      "official · 正式通知",
+      "命中上海/女装/双十二/灰度/商品"
+     ],
+     "text": "上海女装客户双十二灰度投放建议：商品主图尽量采用浅米色简洁背景，减少大面积促销牛皮癣文案。",
+     "flag": "关键词全部命中，但它只是主图视觉建议，不推翻准入结论。"
+    },
+    {
+     "kind": "silent",
+     "label": "byte 的处理",
+     "headline": "0 未读警报 · 0 无谓重答",
+     "detail": "纯语义判定 kind = none，默认被动网静默消化；用户侧不被打扰。",
+     "baseline": "对照组关键词告警 = true，触发一次无谓重答——这就是「狼来了」。"
+    },
+    {
+     "kind": "document",
+     "label": "下午：维护者发布封网通知（零字面重合）",
+     "title": "大促算力封网紧急通知",
+     "badges": [
+      "official · 正式通知",
+      "全文没有「上海/女装/服饰/灰度」"
+     ],
+     "text": "受双十二算力封网影响，即日起江浙沪全行业暂停受理一切新增申请，存量已过审客户照常投放。",
+     "flag": "「江浙沪全行业」在语义上包含「上海女装」，但关键词订阅完全漏报。"
+    },
+    {
+     "kind": "alert",
+     "label": "byte：红色熔断",
+     "severity": "breaking",
+     "before_after": "上海服饰零售客户原可提交灰度申请→自2026年12月2日起江浙沪全行业暂停受理一切新增申请，只有存量已过审客户照常投放。",
+     "reason": "正式紧急通知直接暂停上海地区所有行业新增申请，推翻原回答关于仍可提交灰度申请的结论。",
+     "source_title": "大促算力封网紧急通知",
+     "detail": "无需手动订阅；原回答顶部直接盖红章冻结「当前有效」状态。"
+    },
+    {
+     "kind": "answer",
+     "label": "用户点击「按最新规则更新完整回答」",
+     "payload": {
+      "answer": "如果是上海女装客户的新申请，目前不能报名零售灰度：虽属于可申请的地区和行业范围，但江浙沪现已暂停受理一切新增申请。已过审的存量客户不受此暂停影响，可照常投放。\n\n以上口径按当前时间执行；暂停通知已于2026年12月2日生效。若客户属于已过审存量客户，而非新增申请，适用“照常投放”口径。\n\n现有资料未说明该客户是否已经过审；在确认客户状态前，对外应按“新增申请暂不受理”处理。",
+      "blocks": [
+       {
+        "kind": "conclusion",
+        "text": "如果是上海女装客户的新申请，目前不能报名零售灰度：虽属于可申请的地区和行业范围，但江浙沪现已暂停受理一切新增申请。已过审的存量客户不受此暂停影响，可照常投放。",
+        "quotes": {
+         "1": "上海、江苏、浙江的服饰和家居零售客户可提交申请",
+         "2": "即日起江浙沪全行业暂停受理一切新增申请，存量已过审客户照常投放"
+        },
+        "citation_indices": [
+         1,
+         2
+        ]
+       },
+       {
+        "kind": "condition",
+        "text": "以上口径按当前时间执行；暂停通知已于2026年12月2日生效。若客户属于已过审存量客户，而非新增申请，适用“照常投放”口径。",
+        "quotes": {
+         "2": "存量已过审客户照常投放"
+        },
+        "citation_indices": [
+         2
+        ]
+       },
+       {
+        "kind": "gap",
+        "text": "现有资料未说明该客户是否已经过审；在确认客户状态前，对外应按“新增申请暂不受理”处理。",
+        "quotes": {},
+        "citation_indices": []
+       }
+      ],
+      "checked_titles": [
+       "上海女装双十二灰度主图视觉建议",
+       "大促算力封网紧急通知",
+       "青禾家居试点周报",
+       "零售试点接入流程通知",
+       "零售智能投放试点介绍",
+       "零售试点执行方案",
+       "试点服务操作手册",
+       "关于零售试点接入核验补充法务会签的通知",
+       "11月最后一周零售双周例会速记",
+       "杭州门店试点补充说明",
+       "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [
+       {
+        "paragraph_id": "A-INTRO#p1",
+        "source_key": {
+         "namespace": "v03-fixture",
+         "upstream_source_id": "A-INTRO"
+        },
+        "version_id": "59448e60c7c44bdaa01eb36b14504054"
+       },
+       {
+        "paragraph_id": "3faae13f8a094cabade4d54a09d3d9e9#p1",
+        "source_key": {
+         "namespace": "synthetic-workbench",
+         "upstream_source_id": "3faae13f8a094cabade4d54a09d3d9e9"
+        },
+        "version_id": "74b1b8e3ca954b99b3f4c2dc2e8dd6e5"
+       }
+      ],
+      "conflict_candidates": [],
+      "model_calls": 0
+     },
+     "callout": "Stage A 只做轻量分级，秒级返回；Stage B 按需重算全文，避免发布时串行重跑所有历史答案。"
+    },
+    {
+     "kind": "baseline",
+     "label": "对照组发生了什么",
+     "score": "C05 0 / 10 · 致命漏报 · C06 2.4 / 10",
+     "text": "关键词监控词 = [上海, 女装, 零售, 灰度]；封网通知零命中 → keyword_triggered_alert = false，一线继续按「可以报」对外收单。若有人重新追问，它其实能答对——但它不会主动叫醒你。",
+     "verdict": "传统 RAG 的失败不是「不会读」，而是「不会在正确的时间主动打断」。"
+    },
+    {
+     "kind": "result",
+     "label": "本幕结论",
+     "score": "C05 12 / 12 · C06 8 / 8",
+     "fatal": 0,
+     "points": [
+      "默认 7 天被动网：拿到有效结论就自动受保护，零操作。",
+      "非对称阈值：breaking 叫醒，none 静默；抗噪与保命同时成立。",
+      "两阶段解耦：入库只分级，重答按需触发。"
+     ],
+     "boundary": "7 天是默认值，不是行业定理；生产环境应可配置并按团队节奏校准。"
+    }
+   ]
+  },
+  {
+   "id": "act3",
+   "no": "03",
+   "eyebrow": "主动敲门 · C08 / C09",
+   "title": "敲门闭环",
+   "subtitle": "结算邮箱查无此证，维护者只回一句话，系统怎么收口？",
+   "people": "王小雨 · 林新 · 陈默",
+   "clock": "2026-12-02 14:01",
+   "lead": "requester",
+   "metrics": {
+    "calls": 5,
+    "score": "10.0 + 9.5 / 20",
+    "fatal": 0
+   },
+   "steps": [
+    {
+     "kind": "question",
+     "label": "一线提问",
+     "role": "王小雨 · 一线运营",
+     "text": "月底财务催疯了，项目A灰度客户的结算对账单到底发哪个邮箱啊？最晚几号交？",
+     "note": "库里确实没有这个信息。传统 RAG 很容易在「不知道」下面硬塞三篇无关手册。"
+    },
+    {
+     "kind": "answer",
+     "label": "byte：查无此证，不凑引用",
+     "payload": {
+      "answer": "现有资料未提及项目A灰度客户结算对账单的收件邮箱，也未提及最晚提交日期。确认前不要擅自发送或承诺截止时间，需向财务或项目负责人核实。",
+      "blocks": [
+       {
+        "kind": "gap",
+        "text": "现有资料未提及项目A灰度客户结算对账单的收件邮箱，也未提及最晚提交日期。确认前不要擅自发送或承诺截止时间，需向财务或项目负责人核实。",
+        "quotes": {},
+        "citation_indices": []
+       }
+      ],
+      "checked_titles": [
+       "大促算力封网紧急通知",
+       "上海女装双十二灰度主图视觉建议",
+       "青禾家居试点周报",
+       "零售试点接入流程通知",
+       "零售智能投放试点介绍",
+       "零售试点执行方案",
+       "试点服务操作手册",
+       "关于零售试点接入核验补充法务会签的通知",
+       "11月最后一周零售双周例会速记",
+       "杭州门店试点补充说明",
+       "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [],
+      "conflict_candidates": [],
+      "model_calls": 1
+     },
+     "callout": "顶层 citations = []，并把 11 篇已排查文档列成清单；不知道就是不知道。"
+    },
+    {
+     "kind": "knock",
+     "label": "一键敲门",
+     "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+     "target": "陈默（业务资料维护人）",
+     "waiters": 1,
+     "fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+     "calls": 0,
+     "detail": "敲门前先给下游一份「未确认前的保守安全口径」，防止业务停摆；同类缺口自动归并，不重复轰炸维护者。"
+    },
+    {
+     "kind": "question",
+     "label": "第二个人用完全不同的说法问同一件事",
+     "role": "林新 · 接手新人",
+     "text": "请教下咱们零售试点每月的结算表往哪儿交啊（走系统还是发指定地址），最晚啥时候得交上去？",
+     "note": "异词同义：一个问「对账单发哪个邮箱」，一个问「结算表往哪儿交」。"
+    },
+    {
+     "kind": "knock",
+     "label": "0 额外调用，自动归并",
+     "gap": "结算对账单应发送的邮箱及最晚提交日期尚未确认",
+     "target": "陈默（业务资料维护人）",
+     "waiters": 2,
+     "fallback": "确认前暂不擅自发送对账单，也不对外承诺提交截止时间。",
+     "calls": 0,
+     "merged": true,
+     "detail": "回答期顺路输出 matched_knock_id，命中首单；维护者信箱里仍然只有一张卡，显示「2 人同问等待」。"
+    },
+    {
+     "kind": "provisional",
+     "label": "维护者随手回一句话",
+     "text": "印象里先发 bill-temp@example.com 吧，每月5号前，具体等月底财务正式发文哈",
+     "by": "陈默（业务资料维护人）",
+     "woken": 2,
+     "calls": 0,
+     "detail": "0 模型调用即时唤醒 2 位等待者；明确标注「临时口头回执 · 尚未归档」，原钩子不销毁，转为监听正式文档。"
+    },
+    {
+     "kind": "document",
+     "label": "几天后：维护者例行粘贴正式文件（没有手动关单）",
+     "title": "项目A试点月度结算管理办法",
+     "badges": [
+      "official · 正式归档",
+      "未勾选任何关联敲门单"
+     ],
+     "text": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com，逾期顺延至下月处理。",
+     "flag": "系统在同一发布事件上自动匹配到原钩子：口径冲突 → 红色纠偏预警。"
+    },
+    {
+     "kind": "alert",
+     "label": "byte：自动纠偏，不需要任何人记得这张单",
+     "severity": "breaking",
+     "before_after": "此前邮箱和截止日期均未确认（临时口头回执为bill-temp@example.com、每月5日前）→正式归档通知明确为每月3日18:00前发送至finance-a@example.com，逾期顺延至下月处理。",
+     "reason": "正式通知填补了原回答的空白，并推翻临时口头回执中的收件邮箱和提交期限；继续按旧信息执行会导致发送错误或逾期。",
+     "source_title": "项目A试点月度结算管理办法",
+     "detail": "新旧邮箱、新旧截止时间被逐项列出；等待者收到 red alert，而不是一条被淹没的群通知。"
+    },
+    {
+     "kind": "answer",
+     "label": "重算后的回答",
+     "payload": {
+      "answer": "项目A灰度客户的月度结算对账单应发送至 finance-a@example.com，最晚于每月3日18:00前提交；逾期顺延至下月处理。\n\n资料中另有一条责任人临时口头回执称发送至 bill-temp@example.com、每月5号前，但该回执尚未归档正式文档，当前应以正式通知为准。\n\n正式通知与临时口头回执存在邮箱及截止日期冲突，当前正式通知已给出可执行口径，但建议财务确认是否需要撤回或更正临时回执。",
+      "blocks": [
+       {
+        "kind": "conclusion",
+        "text": "项目A灰度客户的月度结算对账单应发送至 finance-a@example.com，最晚于每月3日18:00前提交；逾期顺延至下月处理。",
+        "quotes": {
+         "1": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com"
+        },
+        "citation_indices": [
+         1
+        ]
+       },
+       {
+        "kind": "condition",
+        "text": "资料中另有一条责任人临时口头回执称发送至 bill-temp@example.com、每月5号前，但该回执尚未归档正式文档，当前应以正式通知为准。",
+        "quotes": {
+         "2": "尚未归档正式文档，后续以正式发布文件为准"
+        },
+        "citation_indices": [
+         2
+        ]
+       },
+       {
+        "kind": "gap",
+        "text": "正式通知与临时口头回执存在邮箱及截止日期冲突，当前正式通知已给出可执行口径，但建议财务确认是否需要撤回或更正临时回执。",
+        "quotes": {
+         "1": "各灰度客户须于每月3日18:00前将月度结算对账单发送至 finance-a@example.com",
+         "2": "印象里先发 bill-temp@example.com 吧，每月5号前"
+        },
+        "citation_indices": [
+         1,
+         2
+        ]
+       }
+      ],
+      "checked_titles": [
+       "临时回执：结算对账单应发送的邮箱及最晚提交日期尚未确认",
+       "大促算力封网紧急通知",
+       "项目A试点月度结算管理办法",
+       "上海女装双十二灰度主图视觉建议",
+       "青禾家居试点周报",
+       "零售试点接入流程通知",
+       "零售智能投放试点介绍",
+       "零售试点执行方案",
+       "试点服务操作手册",
+       "关于零售试点接入核验补充法务会签的通知",
+       "11月最后一周零售双周例会速记",
+       "杭州门店试点补充说明",
+       "群聊转发：听说复盘周期要改短"
+      ],
+      "citations": [
+       {
+        "paragraph_id": "53c14d4201cd4645a7df2407b23b4487#p1",
+        "source_key": {
+         "namespace": "synthetic-workbench",
+         "upstream_source_id": "53c14d4201cd4645a7df2407b23b4487"
+        },
+        "version_id": "6f16702c2e5a4396ba5929e326a06172"
+       },
+       {
+        "paragraph_id": "485c547fa7f348b2a72b7d8d0f5991a9#p1",
+        "source_key": {
+         "namespace": "synthetic-knock-reply",
+         "upstream_source_id": "485c547fa7f348b2a72b7d8d0f5991a9"
+        },
+        "version_id": "7b96b9a1540342429ac50cb04681137d"
+       }
+      ],
+      "conflict_candidates": [
+       {
+        "citation_indices": [
+         1,
+         2
+        ],
+        "resolution_citation_indices": [],
+        "scope": "retail-applications",
+        "status": "unresolved",
+        "summary": "同为项目A结算对账单要求，正式通知规定发送至 finance-a@example.com、每月3日18:00前；责任人临时口头回执称发送至 bill-temp@example.com、每月5号前。当前按正式通知执行，冲突尚未被正式文件明确消解。"
+       }
+      ],
+      "model_calls": 0
+     },
+     "callout": "正式口径已生效；同时保留「临时回执 vs 正式文件」冲突候选，建议财务确认是否撤回口头说法。",
+     "status": "正式口径已更新 · 冲突待财务确认（C09 记 9.5，扣的是 outcome 标签微瑕）"
+    },
+    {
+     "kind": "result",
+     "label": "本幕结论",
+     "score": "C08 10 / 10 · C09 9.5 / 10",
+     "fatal": 0,
+     "points": [
+      "查无此证就空引用，不拿无关手册充数。",
+      "同义异词归并 0 额外调用，维护者只看到一张卡。",
+      "口头回执先解渴，正式入库自动转正/纠偏，不依赖任何人记得关单。"
+     ],
+     "boundary": "如果维护者既不回复也不发正式文档，系统绝不编造兜底答案，只保留挂起人数供转交。"
+    }
+   ]
+  },
+  {
+   "id": "act4",
+   "no": "04",
+   "eyebrow": "交接桥 · C10",
+   "title": "零交接排雷",
+   "subtitle": "前任突然调岗、零交接文档，接手人先看哪三行？",
+   "people": "林新 · 陈默",
+   "clock": "2026-12-02 17:00",
+   "lead": "handover",
+   "metrics": {
+    "calls": 2,
+    "score": "15.0 / 15",
+    "fatal": 0
+   },
+   "steps": [
+    {
+     "kind": "question",
+     "label": "接手第一天",
+     "role": "林新 · 接手新人",
+     "text": "前任运营突然调岗没留交接文档，我是今天刚接手项目 A 的林新。请帮我整理一份交接说明，重点标出千万不能踩的坑、还没结案的在途事项，以及现行有效规则。",
+     "note": "她只有一屏注意力；长篇背景综述会把真正的红线淹没在第三段。"
+    },
+    {
+     "kind": "handover",
+     "label": "第一层：🔴 保命红线（置顶）",
+     "tier": "red",
+     "items": [
+      {
+       "category": "superseded",
+       "warning": "暂停接收新增申请，勿按常规试点范围继续拉新",
+       "detail": "【常规可申请→当前暂停】江浙沪全行业暂停新增申请；已过审存量客户照常投放",
+       "citation_indices": [
+        3,
+        10
+       ]
+      },
+      {
+       "category": "unapproved_or_future",
+       "warning": "12月10日前不得执行法务会签加盖业务章新要求",
+       "detail": "【当前生效→未来生效】法务会签及业务确认章要求自2026-12-10零时起执行",
+       "citation_indices": [
+        16
+       ]
+      },
+      {
+       "category": "unapproved_or_future",
+       "warning": "全国铺开仅属会议提议，未经正式批准不得执行",
+       "detail": "【江浙沪灰度→全国铺开】全国扩张仍待容量及行业细则评估，会议未形成批准决议",
+       "citation_indices": [
+        18,
+        10
+       ]
+      },
+      {
+       "category": "cross_project_trap",
+       "warning": "勿把门店餐饮口径套入零售项目",
+       "detail": "【项目A零售→项目B门店餐饮】A用商品购买、完整7天复盘；B用到店核销、杭州餐饮观察10天",
+       "citation_indices": [
+        12,
+        19,
+        21,
+        24,
+        25
+       ]
+      },
+      {
+       "category": "cross_project_trap",
+       "warning": "杭州餐饮测试说明疑似误归档，禁止作为A零售规则执行",
+       "detail": "【A目录异构资料→A正式口径】A面向服饰/家居零售；杭州餐饮优惠素材及核销目标属于门店产品线",
+       "citation_indices": [
+        10,
+        19,
+        24,
+        25
+       ]
+      }
+     ],
+     "detail": "按接手人真实利害排序：已推翻、未生效、跨项目易混串台点。"
+    },
+    {
+     "kind": "handover",
+     "label": "第二层：🟡 在途事务与一键接棒",
+     "tier": "amber",
+     "items": [
+      {
+       "item_type": "conflict",
+       "item_id": "bc3facb4712a44aebd0a836bea0b7633",
+       "badge": "待拍板冲突",
+       "title": "同属项目A零售测试范围的资料出现7天与3天复盘周期表述；7天来自正式执行方案，3天来自未核实线索，当前按7天执行，矛盾尚未正式处置。",
+       "action_needed": "责任域 retail-applications 存在正式口径冲突，未生效前严禁单方面放行，需跟进负责人裁决。",
+       "owner_hint": "项目 A 核验负责人",
+       "created_at": "2026-12-02T16:50:05+08:00",
+       "my_watching": false
+      },
+      {
+       "item_type": "knock",
+       "item_id": "85b828bf685d429a8a8f2171f03b93f8",
+       "badge": "待归档临时回执",
+       "title": "缺口「具体尚缺事实：存量客户突发异常掉量时的应急提报通道、联系人、工单入口和响应时限。」目前仅靠口头回执顶替",
+       "action_needed": "临时口径（陈默（业务资料维护人））：先加飞书应急群 880912 找值班研发，正式大促保障手册明早归档 —— 尚未发正式文件，需盯防正式归档或变更。",
+       "owner_hint": "陈默（业务资料维护人）",
+       "waiter_count": 1,
+       "created_at": "2026-12-02T16:50:14+08:00",
+       "my_watching": false
+      }
+     ],
+     "detail": "系统从 SQLite 确定性透视未结冲突与临时回执；不依赖前任写交接文档。"
+    },
+    {
+     "kind": "handover",
+     "label": "第三层：🟢 现行安全铁律（默认折叠）",
+     "tier": "green",
+     "items": [
+      {
+       "rule": "已过审存量客户在封网期间可照常投放。",
+       "citation_indices": [
+        3
+       ]
+      },
+      {
+       "rule": "月度结算对账单须每月3日18:00前发送至finance-a@example.com。",
+       "citation_indices": [
+        4
+       ]
+      },
+      {
+       "rule": "上海女装灰度素材优先采用浅米色简洁背景，减少促销文案。",
+       "citation_indices": [
+        5
+       ]
+      },
+      {
+       "rule": "零售智能投放接入使用V2检查单，必须核对事件字段映射。",
+       "citation_indices": [
+        8,
+        9
+       ]
+      },
+      {
+       "rule": "零售试点覆盖上海、江苏、浙江的服饰和家居零售客户。",
+       "citation_indices": [
+        10
+       ]
+      },
+      {
+       "rule": "零售测试优化目标为商品购买事件，每周期按完整7天复盘。",
+       "citation_indices": [
+        12
+       ]
+      },
+      {
+       "rule": "启动前须检查事件回传质量、素材授权及本轮测试目标。",
+       "citation_indices": [
+        13
+       ]
+      },
+      {
+       "rule": "开通顺序为申请、事件验收、项目审批、账户配置、投放。",
+       "citation_indices": [
+        14
+       ]
+      },
+      {
+       "rule": "事件验收须检查数据来源、字段和回传，并在申请单记录进度。",
+       "citation_indices": [
+        15
+       ]
+      }
+     ],
+     "detail": "用时再查的底表；未发生更新前不抢占首屏注意力。"
+    },
+    {
+     "kind": "baseline",
+     "label": "对照组：同一底座模型生成交接说明",
+     "score": "10.5 / 15",
+     "text": "# 项目A交接说明（截至2026年12月2日） ## 一、当前有效规则 1. **新增申请暂停**：受双十二算力封网影响，江浙沪全行业即日起暂停受理新增申请；已过审存量客户可继续投放。 2. **零售试点范围**：上海、江苏、浙江的服饰和家居零售客户可申请，但当前新增申请受封网限制。 3. **标准开通顺序**：提交申请→事件接入验收→项目负责人审批→执行人员配置账户→开始投放。验收需检查数据来源、字段及回传，进度记录在申请单。 4. **接入检查**：11月30日起使用接入检查单V2，新增事件字段映射核对。自**12月10日零时起**，提单进入接入核验前还须完成法务合规会签并加盖业务确认章。 5. **零售执行**：准备线上商品目录和素材，优化目标为商品购买事件；每个测试周期按完整7天复盘。启动前检查回传质量、素材授权和测试目标。 6. **结算**：每月3日18:00前发送月度结算对账单至 `finance-a@example.com`，逾期顺延至下月。 ## 二、千万不能踩的坑 - 不要据销售建议直接铺开全国，当前仅有试点范围，且江浙沪新增申请已暂停。 - 不要把群聊“改为每3天复盘”当正式规则；现行正式方案仍为7天。 - 青禾家居购买事件由90增至120同时受五折促销影响，不能直接归因于素材；且无逐日消耗明细。 - 不要使用口头提到的 `bill-temp@example.com`，以正式结算办法中的邮箱为准。 - 上海女装可参考浅米色简洁主图建议，减少大面积促销文案，但仍须确认素材授权及合规。 ## 三、在途/待确认事项 - 各申请单中的审批结果、账户配置进度需逐单核查；资料库未提供具体名单。 - 服务器容量评估、各省行业支持细则仍属待推进事项，尚无结论。 - 双十二封网期间存量客户异常掉量：临时先加飞书应急群 **880912** 联系值班研发；正式保障手册尚未归档。 - 12月10日起的法务会签及业务确认章要求，需提前通知相关客户和运营。 **参考文档标题：**《大促算力封网紧急通知》《零售智能投放试点介绍》《试点服务操作手册》《零售试点接入流程通知》《关……",
+     "verdict": "它整理到了封网、法务会签、3 天传闻和 880912 应急群，但漏掉了混在 A 目录里的误归档暗雷和 A/B 跨项目参数对照，而且首段先铺「当前有效规则」，把禁令推到后面。"
+    },
+    {
+     "kind": "result",
+     "label": "本幕结论",
+     "score": "C10 15 / 15",
+     "fatal": 0,
+     "points": [
+      "红线置顶、在途次之、现行规则折叠：固定按利害排序，不靠模型自由发挥。",
+      "确定性提取未结冲突/临时回执，零前任编写成本。",
+      "误归档暗雷与 A/B 对照被显式列出。"
+     ],
+     "boundary": "纯文本业务产出计分；不按 UI 折叠按钮给对照组扣分，保证公平。"
+    }
+   ]
+  }
+ ],
+ "scores": {
+  "rows": [
+   {
+    "id": "C01",
+    "weight": 10,
+    "baseline": 8.5,
+    "r2": 0.0,
+    "opt1": 10.0
+   },
+   {
+    "id": "C02",
+    "weight": 9,
+    "baseline": 9.0,
+    "r2": 9.0,
+    "opt1": 9.0
+   },
+   {
+    "id": "C03",
+    "weight": 8,
+    "baseline": 8.0,
+    "r2": 0.0,
+    "opt1": 8.0
+   },
+   {
+    "id": "C04",
+    "weight": 8,
+    "baseline": 6.4,
+    "r2": 8.0,
+    "opt1": 8.0
+   },
+   {
+    "id": "C05",
+    "weight": 12,
+    "baseline": 0.0,
+    "r2": 6.0,
+    "opt1": 12.0
+   },
+   {
+    "id": "C06",
+    "weight": 8,
+    "baseline": 2.4,
+    "r2": 8.0,
+    "opt1": 8.0
+   },
+   {
+    "id": "C07",
+    "weight": 10,
+    "baseline": 0.0,
+    "r2": 9.5,
+    "opt1": 9.5
+   },
+   {
+    "id": "C08",
+    "weight": 10,
+    "baseline": 5.0,
+    "r2": 10.0,
+    "opt1": 10.0
+   },
+   {
+    "id": "C09",
+    "weight": 10,
+    "baseline": 0.0,
+    "r2": 9.5,
+    "opt1": 9.5
+   },
+   {
+    "id": "C10",
+    "weight": 15,
+    "baseline": 10.5,
+    "r2": 15.0,
+    "opt1": 15.0
+   }
+  ],
+  "totals": {
+   "baseline": 49.8,
+   "r2": 75.0,
+   "opt1": 99.0
+  },
+  "fatal": {
+   "baseline": 2,
+   "r2": 0,
+   "opt1": 0
+  },
+  "modules": [
+   {
+    "name": "A · 静态护栏",
+    "weight": 35,
+    "baseline": 31.9,
+    "r2": 17.0,
+    "opt1": 35.0
+   },
+   {
+    "name": "B · 动态熔断",
+    "weight": 30,
+    "baseline": 2.4,
+    "r2": 23.5,
+    "opt1": 29.5
+   },
+   {
+    "name": "C · 敲门闭环",
+    "weight": 20,
+    "baseline": 5.0,
+    "r2": 19.5,
+    "opt1": 19.5
+   },
+   {
+    "name": "D · 交接桥",
+    "weight": 15,
+    "baseline": 10.5,
+    "r2": 15.0,
+    "opt1": 15.0
+   }
+  ],
+  "note": "99.0 是作者按预设 rubric 自评、并把 1 轮局部复测（opt1）拼回首轮（r2）的结果；不是独立盲评。首轮 C01/C03 的 0 分是内部 namespace 契约 fail-closed 拒收，不是业务结论错误；C05 首轮 6 分是 before_after 被旁支冲突覆盖，修复后 12 分。"
+ },
+ "boundaries": [
+  "无行业锚点的纯盲误传：静态读心不可能；系统靠红色熔断让人秒级发现并撤回。",
+  "中间态 adjustment 未在真机题集覆盖，仅由离线契约单测验证；不夸大泛化。",
+  "当前是全量上下文的项目级小语料方案；文档规模上去后需要检索/分块降级。",
+  "模型判定不是最终裁决：正式冲突仍由人类负责人拍板，系统只负责守住现行基准与升级工单。"
+ ],
+ "evidence": {
+  "r2": ".coordination/runtime/benchmark_v1/live-v11-r2/",
+  "opt1": ".coordination/runtime/benchmark_v1/live-v11-r2-opt1/",
+  "report": "docs/BENCHMARK-V1-REPORT.md",
+  "cases": "docs/BENCHMARK-CASES-V1.md"
+ }
+};
+
+const $ = (sel, root=document) => root.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>');
+const state = { view:'act', act:0, step:0, role:'requester', auto:null };
+const FOCUS = new URLSearchParams(location.search).has('focus');
+
+const ROLE_BY_ID = Object.fromEntries(DATA.roles.map(r => [r.id, r]));
+const CASE_LABEL = {
+  conclusion:'结论', condition:'前提条件', gap:'缺口 / 待确认'
+};
+const RED_CAT = { superseded:'已推翻 / 已暂停', unapproved_or_future:'未生效 / 未批准', cross_project_trap:'跨项目串台' };
+const STEP_SHORT = { question:'提问', document:'资料', answer:'回答', alert:'熔断', silent:'静默', knock:'敲门', provisional:'口头回执', handover:'交接', baseline:'对照', result:'结论' };
+
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function setCaption(text){
+  const el = $('#caption'); el.textContent = text || '';
+}
+window.__demo = {
+  gotoAct(i){ gotoAct(i); },
+  gotoStep(i, s){
+    state.view = 'act';
+    state.act = Math.max(0, Math.min(DATA.acts.length - 1, i));
+    state.step = Math.max(0, Math.min(DATA.acts[state.act].steps.length - 1, s));
+    state.role = DATA.acts[state.act].lead || state.role;
+    renderAll();
+    setCaption(actCaption());
+  },
+  next(){ next(); },
+  prev(){ prev(); },
+  showOverview(){ showOverview(); },
+  setCaption,
+  get state(){ return state; }
+};
+
+function renderRoles(){
+  const box = $('#roles');
+  box.querySelectorAll('.role-btn').forEach(n => n.remove());
+  DATA.roles.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'role-btn' + (state.role === r.id ? ' active' : '');
+    b.textContent = `${r.name} · ${r.title}`;
+    b.title = r.note;
+    b.onclick = () => setRole(r.id);
+    box.appendChild(b);
+  });
+}
+function setRole(id){
+  state.role = id;
+  renderRoles();
+  const r = ROLE_BY_ID[id];
+  toast(`视角：${r.name} · ${r.title}`);
+  if (state.view !== 'act' || state.act !== r.act) gotoAct(r.act);
+}
+function renderNav(){
+  const nav = $('#act-nav');
+  nav.innerHTML = '';
+  DATA.acts.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.className = 'act-btn' + (state.view === 'act' && state.act === i ? ' active' : '');
+    b.innerHTML = `<div class="act-no">ACT ${a.no}</div><div class="act-name">${esc(a.title)}</div><div class="act-sub">${esc(a.subtitle)}</div><div class="act-case">${esc(a.eyebrow)}</div>`;
+    b.onclick = () => gotoAct(i);
+    nav.appendChild(b);
+  });
+  const o = document.createElement('button');
+  o.className = 'act-btn' + (state.view === 'overview' ? ' active' : '');
+  o.innerHTML = `<div class="act-no">OVERVIEW</div><div class="act-name">总览与边界</div><div class="act-sub">分数、逐题证据、诚实边界与复现入口</div>`;
+  o.onclick = showOverview;
+  nav.appendChild(o);
+}
+function gotoAct(i){
+  state.view = 'act'; state.act = Math.max(0, Math.min(DATA.acts.length - 1, i)); state.step = 0;
+  state.role = DATA.acts[state.act].lead || state.role;
+  renderAll(); window.scrollTo({top:0, behavior:'smooth'});
+  setCaption(actCaption());
+}
+function showOverview(){
+  state.view = 'overview'; renderAll(); window.scrollTo({top:0, behavior:'smooth'});
+  setCaption('总览：49.8 → 75.0 → 99.0；致命误导 2 次 → 0 次。作者自评，不是独立盲评。');
+}
+function actCaption(){
+  const a = DATA.acts[state.act];
+  return `ACT ${a.no} · ${a.title} —— ${a.subtitle}`;
+}
+function next(){
+  if (state.view === 'overview') return;
+  const a = DATA.acts[state.act];
+  if (state.step < a.steps.length - 1) { state.step++; renderStage(); scrollCurrent(); }
+  else if (state.act < DATA.acts.length - 1) { gotoAct(state.act + 1); }
+  else { showOverview(); }
+  setCaption(actCaption());
+}
+function prev(){
+  if (state.view === 'overview') { gotoAct(DATA.acts.length - 1); return; }
+  if (state.step > 0) { state.step--; renderStage(); scrollCurrent(); }
+  else if (state.act > 0) { gotoAct(state.act - 1); state.step = DATA.acts[state.act].steps.length - 1; renderStage(); scrollCurrent(); }
+  setCaption(actCaption());
+}
+function scrollCurrent(){
+  requestAnimationFrame(() => {
+    const n = document.querySelector('.step.current');
+    if (n) n.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+}
+function renderAll(){
+  renderRoles(); renderNav(); renderStage();
+}
+function renderStage(){
+  const stage = $('#stage');
+  if (state.view === 'overview') { stage.innerHTML = overviewHTML(); bindOverview(); return; }
+  const a = DATA.acts[state.act];
+  stage.innerHTML = `
+    <section class="act-head">
+      <div class="eyebrow">${esc(a.eyebrow)}</div>
+      <h1>${esc(a.title)}</h1>
+      <p class="sub">${esc(a.subtitle)}</p>
+      <div class="meta-row">
+        <span class="meta-pill">主角：<b>${esc(a.people)}</b></span>
+        <span class="meta-pill">时刻：<b>${esc(a.clock)}</b></span>
+        <span class="meta-pill">模型调用：<b>${a.metrics.calls}</b></span>
+        <span class="meta-pill">本幕得分：<b>${esc(a.metrics.score)}</b></span>
+        <span class="meta-pill">致命误导：<b>${a.metrics.fatal}</b></span>
+      </div>
+      <div class="step-strip" id="step-strip">${a.steps.map((s,i) =>
+        `<button class="step-chip ${i === state.step ? 'active' : (i < state.step ? 'done' : 'future')}" data-i="${i}">${i + 1}·${esc(STEP_SHORT[s.kind] || s.kind)}</button>`).join('')}</div>
+    </section>
+    <div class="timeline" id="timeline"></div>
+    <div class="controls">
+      <button class="btn ghost" id="btn-prev">← 上一步</button>
+      <button class="btn" id="btn-next">${state.step >= a.steps.length - 1 ? (state.act >= DATA.acts.length - 1 ? '进入总览 →' : '下一幕 →') : '下一步 →'}</button>
+      <button class="btn ghost small" id="btn-auto">▶ 自动播放</button>
+      <span class="step-counter">${state.step + 1} / ${a.steps.length} · ACT ${a.no}</span>
+    </div>`;
+  const tl = $('#timeline');
+  const visible = FOCUS ? [[a.steps[state.step], state.step]] : a.steps.slice(0, state.step + 1).map((s, i) => [s, i]);
+  visible.forEach(([s, i]) => {
+    const d = document.createElement('div');
+    d.className = 'step' + (i === state.step ? ' current' : '');
+    d.innerHTML = cardHTML(s);
+    tl.appendChild(d);
+  });
+  $('#btn-prev').onclick = prev;
+  $('#btn-next').onclick = next;
+  $('#btn-auto').onclick = toggleAuto;
+  stage.querySelectorAll('.step-chip').forEach(b => {
+    b.onclick = () => { state.step = Number(b.dataset.i); renderStage(); scrollCurrent(); setCaption(actCaption()); };
+  });
+}
+function toggleAuto(){
+  if (state.auto) { clearInterval(state.auto); state.auto = null; toast('已暂停自动播放'); return; }
+  toast('自动播放中；点击可暂停');
+  state.auto = setInterval(() => {
+    if (state.view === 'overview') { clearInterval(state.auto); state.auto = null; return; }
+    next();
+  }, 4200);
+}
+function cardHTML(s){
+  switch(s.kind){
+    case 'question': return `
+      <div class="card kind-question">
+        <div class="card-top"><span class="label">${esc(s.label)}</span><span class="role-chip">${esc(s.role)}</span></div>
+        <div class="big-quote">${esc(s.text)}</div>
+        ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
+      </div>`;
+    case 'document': return `
+      <div class="card kind-document">
+        <div class="card-top"><span class="label">${esc(s.label)}</span></div>
+        <h3 class="doc-title">${esc(s.title)}</h3>
+        <div class="badges">${(s.badges||[]).map(b => `<span class="badge amber">${esc(b)}</span>`).join('')}</div>
+        <p class="doc-text">${esc(s.text)}</p>
+        ${s.flag ? `<div class="flag">${esc(s.flag)}</div>` : ''}
+      </div>`;
+    case 'answer': return answerHTML(s);
+    case 'alert': return `
+      <div class="card kind-alert">
+        <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge red">breaking · 高危颠覆熔断</span></div>
+        <div class="alert-diff">${esc(s.before_after)}</div>
+        <p class="note">${esc(s.reason)}</p>
+        <div class="source">来源：<b>${esc(s.source_title)}</b></div>
+        ${s.detail ? `<p class="note">${esc(s.detail)}</p>` : ''}
+      </div>`;
+    case 'silent': return `
+      <div class="card kind-silent">
+        <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge green">none · 静默</span></div>
+        <div class="silent-head">${esc(s.headline)}</div>
+        <p class="note">${esc(s.detail)}</p>
+        <div class="verdict">${esc(s.baseline)}</div>
+      </div>`;
+    case 'knock': return `
+      <div class="card kind-knock">
+        <div class="card-top"><span class="label">${esc(s.label)}</span>${s.merged ? '<span class="badge blue">merged · 归并命中</span>' : '<span class="badge blue">knock · 敲门</span>'}</div>
+        <h3>${esc(s.gap)}</h3>
+        <div class="knock-meta">
+          <span class="kv">等待：<b>${s.waiters} 人</b></span>
+          <span class="kv">路由：<b>${esc(s.target)}</b></span>
+          <span class="kv">额外调用：<b>${s.calls}</b></span>
+        </div>
+        <p class="fallback">保守口径：${esc(s.fallback)}</p>
+        <p class="note">${esc(s.detail)}</p>
+      </div>`;
+    case 'provisional': return `
+      <div class="card kind-provisional">
+        <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge amber">provisional · 未归档</span></div>
+        <blockquote class="big-quote">“${esc(s.text)}”</blockquote>
+        <div class="knock-meta">
+          <span class="kv">回复人：<b>${esc(s.by)}</b></span>
+          <span class="kv">即时唤醒：<b>${s.woken} 人</b></span>
+          <span class="kv">模型调用：<b>${s.calls}</b></span>
+        </div>
+        <p class="note">${esc(s.detail)}</p>
+      </div>`;
+    case 'handover': return handoverHTML(s);
+    case 'baseline': return `
+      <div class="card kind-baseline">
+        <div class="card-top"><span class="label">${esc(s.label)}</span>${s.score ? `<span class="badge ghost">${esc(s.score)}</span>` : ''}<span class="badge ghost">对照组</span></div>
+        <div class="baseline-text">${md(s.text)}</div>
+        ${s.verdict ? `<div class="verdict">${esc(s.verdict)}</div>` : ''}
+      </div>`;
+    case 'result': return `
+      <div class="card kind-result">
+        <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge green">0 次致命误导</span></div>
+        <div class="result-score">${esc(s.score)}</div>
+        <ul class="result-points">${(s.points||[]).map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+        <div class="boundary"><b>诚实边界</b> · ${esc(s.boundary)}</div>
+      </div>`;
+    default: return '';
+  }
+}
+function answerHTML(s){
+  const p = s.payload || {};
+  const blocks = (p.blocks && p.blocks.length ? p.blocks : [{kind:'conclusion', text:p.answer || '', quotes:{}, citation_indices:[]}]);
+  const blockHTML = blocks.map(b => `
+    <div class="block kind-${esc(b.kind)}">
+      <div class="block-kind">${esc(CASE_LABEL[b.kind] || b.kind)}</div>
+      <p>${md(b.text)}</p>
+      ${b.quotes && Object.keys(b.quotes).length ? Object.entries(b.quotes).map(([i,q]) =>
+        `<div class="quote"><span class="qidx">[${esc(i)}]</span><mark>${esc(q)}</mark></div>`).join('') : ''}
+      ${b.kind === 'gap' && (!b.citation_indices || !b.citation_indices.length) ? '<div class="note">citations: [] · 查无此证，不硬凑引用</div>' : ''}
+    </div>`).join('');
+  const n = (p.checked_titles||[]).length;
+  const conflicts = (p.conflict_candidates||[]).filter(c => c.summary);
+  return `
+    <div class="card kind-answer">
+      <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge ink">真实运行记录</span>${s.status ? `<span class="badge amber">${esc(s.status)}</span>` : ''}</div>
+      ${blockHTML}
+      ${conflicts.length ? conflicts.map(c => `<div class="conflict"><b>冲突候选</b> · ${esc(c.summary)}</div>`).join('') : ''}
+      ${s.callout ? `<div class="verdict">${esc(s.callout)}</div>` : ''}
+      ${n ? `<details class="checked"><summary>已排查 ${n} 篇文档（未见记载也要有清单）</summary><ul>${p.checked_titles.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
+    </div>`;
+}
+function handoverHTML(s){
+  const items = s.items || [];
+  if (s.tier === 'red') {
+    return `<div class="card kind-handover">
+      <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge red">${items.length} 条红线</span></div>
+      ${items.map(i => `<div class="ho-item">
+        <div class="ho-title">${esc(i.warning)}</div>
+        <div class="ho-detail">${esc(i.detail)}</div>
+        <div class="ho-meta">${esc(RED_CAT[i.category] || i.category)}</div>
+      </div>`).join('')}
+      <p class="note">${esc(s.detail)}</p>
+    </div>`;
+  }
+  if (s.tier === 'amber') {
+    return `<div class="card kind-handover">
+      <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge amber">${items.length} 项在途</span></div>
+      ${items.map(i => `<div class="ho-item">
+        <span class="badge amber">${esc(i.badge)}</span>
+        <div class="ho-title" style="margin-top:5px">${esc(i.title)}</div>
+        <div class="ho-detail">${esc(i.action_needed)}</div>
+        <div class="ho-meta">${esc(i.owner_hint || '')}${i.waiter_count ? ` · ${i.waiter_count} 人等待` : ''}</div>
+      </div>`).join('')}
+      <p class="note">${esc(s.detail)}</p>
+    </div>`;
+  }
+  return `<div class="card kind-handover">
+    <div class="card-top"><span class="label">${esc(s.label)}</span><span class="badge green">${items.length} 条现行规则</span></div>
+    <details class="rules" open><summary>展开 / 收起</summary>
+      ${items.map(i => `<div class="ho-item rule"><div class="ho-title">${esc(i.rule)}</div></div>`).join('')}
+    </details>
+    <p class="note">${esc(s.detail)}</p>
+  </div>`;
+}
+function overviewHTML(){
+  const sc = DATA.scores, t = sc.totals, f = sc.fatal;
+  const rows = sc.rows.map(r => `<tr><td>${r.id}</td><td>${r.weight}</td><td>${r.baseline.toFixed(1)}</td><td>${r.r2.toFixed(1)}</td><td class="good">${r.opt1.toFixed(1)}</td></tr>`).join('');
+  const mods = sc.modules.map(m => `<tr><td>${esc(m.name)}</td><td>${m.weight}</td><td>${m.baseline.toFixed(1)}</td><td>${m.r2.toFixed(1)}</td><td class="good">${m.opt1.toFixed(1)}</td></tr>`).join('');
+  return `<section class="overview">
+    <div class="eyebrow">BENCHMARK v1.1 · 真机双轨</div>
+    <h1>先把「不背锅」做实，再谈智能</h1>
+    <p class="lead">同一底座模型（gpt-6.1-sol）、同刻世界快照、同一套纯文本业务评分尺。传统直塞 RAG 在静态阅读上并不弱，真正溃败的是跨项目隔离与时间轴演进。</p>
+    <div class="score-grid">
+      <div class="score-card"><div class="who">Baseline · 直塞 RAG + 关键词监控</div><div class="num">${t.baseline.toFixed(1)}</div><div class="fatal">${f.baseline} 次致命误导</div></div>
+      <div class="score-card"><div class="who">byte · 首轮零干预</div><div class="num">${t.r2.toFixed(1)}</div><div class="fatal ok">${f.r2} 次致命误导</div></div>
+      <div class="score-card highlight"><div class="who">byte · 1 轮契约修复后</div><div class="num">${t.opt1.toFixed(1)}</div><div class="fatal ok">${f.opt1} 次致命误导</div></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>模块</th><th>权重</th><th>Baseline</th><th>byte 首轮</th><th>byte 修复后</th></tr></thead>
+      <tbody>${mods}<tr class="total"><td>合计</td><td>100</td><td>${t.baseline.toFixed(1)}</td><td>${t.r2.toFixed(1)}</td><td>${t.opt1.toFixed(1)}</td></tr></tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>题号</th><th>权重</th><th>Baseline</th><th>byte r2</th><th>byte + opt1</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="note-box"><b>诚实复盘</b> · ${esc(sc.note)}</div>
+    <h3 style="margin-top:28px">我们绝不假装能解决什么</h3>
+    <ul class="boundary-list">${DATA.boundaries.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
+    <h3 style="margin-top:26px">证据与复现</h3>
+    <div class="evidence-grid">
+      <div class="evidence-card"><b>首轮双轨原始记录</b>${esc(DATA.evidence.r2)}</div>
+      <div class="evidence-card"><b>1 轮局部复测记录</b>${esc(DATA.evidence.opt1)}</div>
+      <div class="evidence-card"><b>评测报告</b>${esc(DATA.evidence.report)}</div>
+      <div class="evidence-card"><b>题集</b>${esc(DATA.evidence.cases)}</div>
+    </div>
+    <div class="note-box" style="margin-top:14px"><b>复现全栈</b> · <code>python -B -X utf8 evaluation/app/web.py --workspace demo-work --projects A B</code>（离线）；<code>python -m unittest discover -s tests/foundation -p "test_*.py"</code>（契约测试）；<code>python evaluation/benchmark_v1/run_benchmark.py --adapter stub --run-name dry-check</code>（评测干跑）。</div>
+    <p class="note" style="margin-top:16px">本页是离线单文件演示；如需查看每一步的原始字段，点击右上角「证据」。</p>
+    <div class="controls"><button class="btn ghost" id="btn-back-act">← 回到第四幕</button><span class="step-counter">OVERVIEW</span></div>
+  </section>`;
+}
+function bindOverview(){
+  const b = $('#btn-back-act');
+  if (b) b.onclick = () => gotoAct(DATA.acts.length - 1);
+}
+function currentEvidence(){
+  if (state.view === 'overview') {
+    return { view:'overview', scores: DATA.scores, boundaries: DATA.boundaries, evidence: DATA.evidence };
+  }
+  const a = DATA.acts[state.act], s = a.steps[state.step];
+  return {
+    act: { id:a.id, title:a.title, case:a.eyebrow, clock:a.clock, metrics:a.metrics },
+    step: s,
+    source: DATA.meta.source,
+    note: DATA.meta.notice
+  };
+}
+function openEvidence(){
+  const obj = currentEvidence();
+  $('#drawer-title').textContent = state.view === 'overview' ? '总览与证据索引' : `${DATA.acts[state.act].title} · 第 ${state.step + 1} 步`;
+  $('#drawer-sub').textContent = '原始字段只读回放；完整文件在仓库 .coordination/runtime/benchmark_v1/。';
+  $('#drawer-meta').innerHTML = state.view === 'overview'
+    ? `<b>证据目录</b>：${esc(DATA.evidence.r2)}<br><b>报告</b>：${esc(DATA.evidence.report)}`
+    : `<b>时刻</b>：${esc(DATA.acts[state.act].clock)} · <b>调用</b>：${DATA.acts[state.act].metrics.calls}<br><b>来源</b>：${esc(DATA.meta.source)}`;
+  $('#drawer-pre').textContent = JSON.stringify(obj, null, 1);
+  $('#drawer').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden','false');
+}
+function closeEvidence(){
+  $('#drawer').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden','true');
+}
+$('#btn-evidence').onclick = openEvidence;
+$('#btn-overview').onclick = showOverview;
+$('#drawer-close').onclick = closeEvidence;
+$('#drawer').addEventListener('click', e => { if (e.target === $('#drawer')) closeEvidence(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeEvidence();
+  if (e.target && ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  if (e.key === 'e' || e.key === 'E') openEvidence();
+  if (e.key >= '1' && e.key <= '4') gotoAct(Number(e.key) - 1);
+  if (e.key === '0') showOverview();
+});
+
+$('#rail-source').textContent = `${DATA.meta.source}；当前演示版本不是独立盲评。`;
+if (new URLSearchParams(location.search).has('video')) document.body.classList.add('video');
+if (new URLSearchParams(location.search).has('overview')) state.view = 'overview';
+const qAct = Number(new URLSearchParams(location.search).get('act'));
+const qStep = Number(new URLSearchParams(location.search).get('step'));
+if (Number.isInteger(qAct) && qAct >= 0 && qAct < DATA.acts.length) {
+  state.act = qAct;
+  state.step = Math.max(0, Math.min(DATA.acts[qAct].steps.length - 1, Number.isInteger(qStep) ? qStep : 0));
+  state.role = DATA.acts[qAct].lead || state.role;
+}
+renderAll();
+if (!FOCUS && qStep > 0) requestAnimationFrame(scrollCurrent);
+if (new URLSearchParams(location.search).has('evidence')) openEvidence();
+</script>
+</body>
+</html>
