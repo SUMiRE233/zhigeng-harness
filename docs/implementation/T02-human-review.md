@@ -4,7 +4,7 @@
 
 ## 导出与汇总
 
-在 `C:/Users/SUMiRE/Desktop/byte` 运行：
+在 `C:/Users/SUMiRE/Desktop/zhigeng` 运行：
 
 ```powershell
 python -B -X utf8 -m unittest discover -s tests/evaluation -p "test_*.py" -v
