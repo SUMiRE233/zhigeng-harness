@@ -1,7 +1,7 @@
 {
-  "input": "zhigeng-demo.mp4",
-  "output": "zhigeng-demo-bgm.mp4",
-  "duration": 130.2,
+  "input": "zhigeng-demo-full.mp4",
+  "output": "zhigeng-demo.mp4",
+  "duration": 170.066667,
   "music": "happy-beats-business-moves-vol-1-by-ende-dot-app.mp3",
   "musicLufs": -24,
   "cues": [
@@ -12,61 +12,67 @@
       "event": "第一幕开场"
     },
     {
-      "time": 29.4,
+      "time": 31.4,
       "file": "impact/impactSoft_medium_001.ogg",
       "gain": 0.4,
       "event": "第二幕转场"
     },
     {
-      "time": 43.05,
+      "time": 53.98,
       "file": "interface/bong_001.ogg",
       "gain": 0.5,
       "event": "封网红色警报"
     },
     {
-      "time": 56.8,
+      "time": 74.8,
       "file": "impact/impactSoft_medium_001.ogg",
       "gain": 0.4,
       "event": "第三幕转场"
     },
     {
-      "time": 66.1,
+      "time": 86.65,
       "file": "impact/impactWood_light_000.ogg",
       "gain": 0.35,
-      "event": "敲门归并"
+      "event": "一键敲门"
     },
     {
-      "time": 66.34,
+      "time": 86.89,
       "file": "impact/impactWood_light_000.ogg",
       "gain": 0.28,
       "event": "敲门第二响"
     },
     {
-      "time": 72.15,
+      "time": 94.68,
+      "file": "ui/click2.ogg",
+      "gain": 0.4,
+      "event": "同问归并"
+    },
+    {
+      "time": 99.38,
       "file": "ui/click2.ogg",
       "gain": 0.4,
       "event": "临时回执"
     },
     {
-      "time": 78.22,
+      "time": 108.05,
       "file": "interface/bong_001.ogg",
       "gain": 0.45,
       "event": "正式文件纠偏"
     },
     {
-      "time": 90.6,
+      "time": 124.23,
       "file": "impact/impactSoft_medium_001.ogg",
       "gain": 0.4,
       "event": "第四幕转场"
     },
     {
-      "time": 105.55,
+      "time": 136.75,
       "file": "ui/click2.ogg",
       "gain": 0.35,
       "event": "在途任务"
     },
     {
-      "time": 112.02,
+      "time": 155.42,
       "file": "impact/impactSoft_medium_001.ogg",
       "gain": 0.4,
       "event": "结果总览"

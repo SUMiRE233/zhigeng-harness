@@ -283,7 +283,7 @@ flowchart TB
    python -B -X utf8 evaluation/app/web.py --workspace live-work --adapter gateway --allow-real --projects A B
    ```
    启动后浏览器访问 `http://127.0.0.1:8765/` 即可体验完整「问答护栏 → 主动敲门 → 10秒口头回执 → 正式发文熔断 → 交接桥排雷」全链路。
-3. **2–3 分钟演示视频**：[demo/out/zhigeng-demo.mp4](../demo/out/zhigeng-demo.mp4)（Playwright 脚本录制，1080p，字幕，四幕报幕卡，2:10）。
+3. **2–3 分钟演示视频**：[demo/out/zhigeng-demo.mp4](../demo/out/zhigeng-demo.mp4)（Playwright 脚本录制，1080p，字幕与配乐，四幕报幕卡 + 全量 34 镜头，2:50；音乐 Sascha Ende CC BY 4.0、音效 Kenney CC0，署名见 `demo/out/zhigeng-demo-audio-credits.txt`）。
 4. **复现自动化契约测试与基准套件**
    ```powershell
    python run_tests.py

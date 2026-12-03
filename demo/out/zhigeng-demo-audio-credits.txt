@@ -2,7 +2,7 @@ Music: Sascha Ende, ende.app (CC BY 4.0)
 Track: Happy Beats / Business Moves Vol. 1
 Source: https://ende.app/en
 License: https://creativecommons.org/licenses/by/4.0/
-Treatment: trimmed to the video's duration, normalized and faded in/out.
+Treatment: extended with an 8-second crossfade, trimmed to the video's duration, normalized and faded in/out.
 
 Sound effects: Kenney (CC0), https://kenney.nl/
 impactSoft_medium_001, bong_001, impactWood_light_000, click2.

@@ -16,9 +16,10 @@
 | `demo-data.json` | 四幕演示数据（真实文本 + 少量演示元信息） |
 | `template.html` | 单文件 HTML/CSS/JS 模板（含 `/*__DATA__*/` 占位） |
 | `build.py` | 注入数据，生成根目录 `zhigeng-demo.html` |
-| `record_video.js` | Playwright 驱动 demo 录像：默认 22 镜头精剪版（4 张报幕卡，1.4×，约 2:10）；`DEMO_FULL=1` 为 34 镜头全量版（所有步骤，自适应倍速，约 2:50） |
-| `out/zhigeng-demo.mp4` | 2:10 精剪版（提交物，22 镜头含幕前报幕卡） |
-| `out/zhigeng-demo-full.mp4` | 2:50 全量版（34 镜头，逐步展示；未含 BGM） |
+| `record_video.js` | Playwright 驱动 demo 录像：默认 34 镜头全量版（所有步骤，自适应倍速，约 2:50）；`DEMO_CURATED=1` 为 22 镜头精剪版（1.4×，约 2:10） |
+| `out/zhigeng-demo.mp4` | **提交物**：2:50 全量版（34 镜头）+ 配乐；由静音全量版经 `add_audio.cjs --full` 合成 |
+| `out/zhigeng-demo-full.mp4` | 静音全量源（34 镜头，供重新配乐） |
+| `out/zhigeng-demo-audio-cues.json` / `-credits.txt` | 配乐时间点与 CC BY / CC0 署名 |
 
 ## 重建
 
@@ -34,8 +35,9 @@ python demo/build.py
 cd demo
 npm install              # 首次：playwright + ffmpeg-static（已 skip browser download，使用本机 Chrome）
 npx playwright install ffmpeg
-node record_video.js              # 精剪版：22 镜头，1.4×，约 2:10
-DEMO_FULL=1 node record_video.js  # 全量版：34 镜头，自适应倍速，约 2:50
+node record_video.js               # 全量静音源：34 镜头，自适应倍速，约 2:50 → out/zhigeng-demo-full.mp4
+node demo/add_audio.cjs --full     # 配乐合成 → out/zhigeng-demo.mp4（提交物）
+DEMO_CURATED=1 node record_video.js # 精剪静音版：22 镜头，1.4×，约 2:10
 ```
 
 输出：`demo/out/zhigeng-demo.mp4`。脚本使用 `?video=1&focus=1` 的专注模式与页面内字幕；如需改文案/节奏，编辑 `record_video.js` 的 `scenes` 数组。

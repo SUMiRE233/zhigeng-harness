@@ -79,8 +79,8 @@ const FULL = [
   { overview: true, ms: 8000, caption: '不假装能解决：盲误传、中间态泛化、规模边界。' },
 ];
 
-const FULL_MODE = process.env.DEMO_FULL === '1';
-const scenes = FULL_MODE ? FULL : CURATED;
+const CURATED_MODE = process.env.DEMO_CURATED === '1';
+const scenes = CURATED_MODE ? CURATED : FULL;
 
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
@@ -121,7 +121,7 @@ const scenes = FULL_MODE ? FULL : CURATED;
   await browser.close();
   const webm = await video.path();
   const raw = path.join(OUT, 'zhigeng-demo-raw.mp4');
-  const mp4 = path.join(OUT, process.env.DEMO_OUT || (FULL_MODE ? 'zhigeng-demo-full.mp4' : 'zhigeng-demo.mp4'));
+  const mp4 = path.join(OUT, process.env.DEMO_OUT || (CURATED_MODE ? 'zhigeng-demo-curated.mp4' : 'zhigeng-demo-full.mp4'));
   console.log('webm:', webm);
   execFileSync(ffmpeg, [
     '-y', '-i', webm,
@@ -129,9 +129,10 @@ const scenes = FULL_MODE ? FULL : CURATED;
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     raw,
   ], { stdio: 'inherit' });
-  // Curated cut: fixed 1.4x. Full cut: derive speed from the recording length to fit ~2:50.
+  // Full cut (default): derive speed from the recording length to fit ~2:50.
+  // Curated cut (DEMO_CURATED=1): fixed 1.4x.
   let speed = 1.4;
-  if (FULL_MODE) {
+  if (!CURATED_MODE) {
     const target = 170;
     const info = require('child_process').spawnSync(ffmpeg, ['-i', webm], { encoding: 'utf8' }).stderr || '';
     const m = /Duration: (\d+):(\d+):(\d+(?:\.\d+)?)/.exec(info);
