@@ -6,8 +6,8 @@
 
 | 材料 | 文件 | 规格 | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| 离线 Demo | `byte-demo.html` | 82 KB | `c1def780c026060ecdb3504a7715c6baabe9212be1445e1640d87840230fa900` |
-| 演示视频 | `demo/out/byte-demo.mp4` | 6033 KB | `734afcad392d0aa1757b290bc46b8cf0f739d27c2dbf3943e9814760c32a4880` |
+| 离线 Demo | `byte-demo.html` | 82 KB | `9b580144f02acd97e2e6f96d2647a1c316486bd8bd3bfeabcf281425c8e490a3` |
+| 演示视频 | `demo/out/byte-demo.mp4` | 6216 KB | `872f854c83bc76d72c35d8421310389b21e72fcfd26768187da28a753a8da2b4` |
 | 产品说明文档（源） | `docs/CONTEST-SUBMISSION.md` | 27 KB | `741c13dbe1102cd955a8883dcb851c655dcb56dd98037ca3ddc25070e101abde` |
 | 产品说明文档（Word） | `docs/CONTEST-SUBMISSION.docx` | 31 KB | `2379b19f384179432278907256d285df6d107e3a22e6d553aabfb459f0ad40f6` |
 
@@ -15,7 +15,7 @@
 
 | 材料 | 文件 | 规格 | SHA-256 |
 | :--- | :--- | :--- | :--- |
-| 全栈代码（已过滤 `.env` / `node_modules` / `.git` / 运行缓存） | `submission\byte-fullstack-code.zip` | 0.97 MB | `91f85a921cbba618d7acd2da9e38c8d5153741d92eb7ee40082c74a3ec0f8097` |
+| 全栈代码（已过滤 `.env` / `node_modules` / `.git` / 运行缓存） | `submission/byte-fullstack-code.zip` | 0.97 MB | `c48f08022e724074c519d2a73b540c59077588ca6f4c6450b3965485825cdfeb` |
 
 ## 提交前 5 分钟自检
 
