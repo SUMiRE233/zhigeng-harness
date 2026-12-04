@@ -339,3 +339,40 @@ none：排版措辞改写、无关地区/行业/项目，或语义无关。
 
 - **模型**：调用 `gpt-6.1-sol`；所有业务资料、问题与评分均为合成，不含真实企业或客户数据。
 - **演示**：`zhigeng-demo.html` 为真实运行记录的回放，不调用模型；视频由 Playwright 录制，非实况 API 演示。
+
+## 附录 D：真实工作台界面（离线演示工作区）
+
+> 以下截图取自真实工作台（Python + SQLite）的离线 stub 模式，工作区载入 `Benchmark v1.1` 的运行记录。提交的单文件 Demo 是同一批记录的叙事化回放，采用一致的纸感配色与红/琥珀/绿语义，但页面结构为演示重构；本附录展示实际工作台的布局与操作。截图中的未读计数、在途状态为演示工作区快照，业务结论与证据以 §5 和 `evidence/` 为准。
+
+### D.1 正式口径触发熔断（小王视角）
+
+<img src="figures/ui-breaking-crop.png" alt="小王被正式封网通知触发熔断" style="width:100%;border:1px solid #dccdb4;border-radius:6px" />
+
+- 顶部红色横幅不是普通警告：正式《大促算力封网紧急通知》触发 `breaking`，原结论被冻结引用，普通补充不能替代负责人裁决。
+- 回答正文的行内角标 `[1][4]` 对应逐字原句绑定；下方琥珀色块是“待补缺口 + 未确认前保守口径”，不会用无关手册凑引用。
+- 同屏还能看到跨项目误归档的排除说明，以及“向陈默敲门催办 / 升级负责人裁决”两个下一步动作。
+
+### D.2 陈默的敲门信箱（小王 + 林新同问）
+
+<img src="figures/ui-knock-open.png" alt="陈默收到的两人同问敲门卡" style="width:58%;display:block;margin:10px auto;border:1px solid #dccdb4;border-radius:6px" />
+
+- 右侧信箱把“待归档临时回执”和“待响应 · 2 人同问等待”分开；后者是运维小王与交接人林新对“结算邮箱及最晚提交日期”的同一缺口，只建一单。
+- 维护者不需要进入每个人的事项页：直接在卡片里回一句大白话，10 秒封装为临时回执并喂给所有等待者；也可以转交项目负责人。
+- 卡片同时列出“已核查无果文档”，让维护者知道系统不是没查，而是确实没有。
+
+### D.3 林新的交接桥
+
+<img src="figures/ui-handover-redlines.png" alt="交接桥红线层" style="width:100%;border:1px solid #dccdb4;border-radius:6px" />
+
+<img src="figures/ui-handover-inflight.png" alt="交接桥在途层与角色分组" style="width:100%;border:1px solid #dccdb4;border-radius:6px" />
+
+- 🔴 保命红线置顶：单点观察、未来生效、未立项议题、跨项目串台分别用红/琥珀标签区分，不需要前任写交接文档。
+- 🟡 在途事务按角色分派：接手人看到“我的待办（0）”和“我可盯防（3）”，每条可一键盯防；负责人拍板或维护者归档后自动通知，不把别人的待办伪装成自己的。
+- 🟢 现行安全铁律默认折叠，避免把稳定规则和待处理风险混在一起。
+
+### D.4 林岚的冲突裁决台
+
+<img src="figures/ui-verification-top.png" alt="林岚的冲突裁决台" style="width:100%;border:1px solid #dccdb4;border-radius:6px" />
+
+- 系统只负责把两方证据、责任域和适用范围摆清楚；每条依据单独选“维持 / 限定 / 取代”，再写适用边界。
+- 只有负责人发布正式裁决后，才会生成 `authorized_project_decision` 并唤醒下游钩子；普通贡献者没有这个入口。
